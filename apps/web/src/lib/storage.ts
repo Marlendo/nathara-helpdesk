@@ -1,6 +1,7 @@
 /**
- * S3-compatible storage (RustFS locally): attachments, article
- * images, workspace logo and favicon.
+ * S3-compatible (R2 PRODUCTION, bucket `nathara-helpdesk`): attachments, article
+ * images, workspace logo and favicon. FAIL-FAST bila env R2 kosong (tanpa
+ * default localhost/kredensial demo).
  * 10 MB limit per file (specs PT-04). Keys: {tenantId}/{messageId}/{uuid}-{name}.
  */
 import { randomUUID } from "node:crypto";
@@ -17,28 +18,47 @@ import { MAX_ATTACHMENT_BYTES, storeAttachments } from "@openhelpdesk/storage";
 
 export { MAX_ATTACHMENT_BYTES };
 
-const BUCKET = process.env.S3_BUCKET ?? "attachments";
+const BUCKET = process.env.S3_BUCKET ?? "nathara-helpdesk";
+const ENDPOINT = process.env.S3_ENDPOINT ?? "";
+const ACCESS_KEY = process.env.S3_ACCESS_KEY_ID ?? "";
+const SECRET_KEY = process.env.S3_SECRET_ACCESS_KEY ?? "";
+
+function requireR2Env(): void {
+  const missing = [
+    !ENDPOINT && "S3_ENDPOINT",
+    !ACCESS_KEY && "S3_ACCESS_KEY_ID",
+    !SECRET_KEY && "S3_SECRET_ACCESS_KEY",
+  ].filter(Boolean);
+  if (missing.length > 0) {
+    // FAIL-FAST: tanpa R2, upload lampiran tidak boleh diam-diam gagal.
+    throw new Error(`[storage] env R2 hilang: ${missing.join(", ")} (bucket ${BUCKET})`);
+  }
+}
 
 const s3 = new S3Client({
-  endpoint: process.env.S3_ENDPOINT ?? "http://localhost:9010",
-  region: process.env.S3_REGION ?? "us-east-1",
+  endpoint: ENDPOINT || "https://r2-not-configured.invalid",
+  region: process.env.S3_REGION ?? "auto",
   forcePathStyle: true,
   credentials: {
-    accessKeyId: process.env.S3_ACCESS_KEY_ID ?? "openhelpdesk",
-    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? "openhelpdesk",
+    accessKeyId: ACCESS_KEY || "missing",
+    secretAccessKey: SECRET_KEY || "missing",
   },
 });
 
 let bucketReady = false;
 async function ensureBucket() {
+  requireR2Env();
   if (bucketReady) return;
   try {
     await s3.send(new HeadBucketCommand({ Bucket: BUCKET }));
   } catch {
+    // R2 mendukung path-style + HeadBucket. Auto-create HANYA bila token FULL;
+    // create bucket = eskalasi human. Tanpa hak create, error asli diteruskan.
     try {
       await s3.send(new CreateBucketCommand({ Bucket: BUCKET }));
     } catch {
-      /* race with another instance — HeadBucket will revalidate */
+      /* tanpa hak create (token baca-tulis objek): HeadBucket berikutnya
+         yang menilai; bucket wajib dibuat human via Cloudflare. */
     }
   }
   bucketReady = true;

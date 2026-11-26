@@ -24,8 +24,8 @@ describe("AppIcon", () => {
     expect(html).not.toContain("<img");
   });
 
-  it("renders our own stroke mark for Open HelpDesk", () => {
-    const html = render({ name: "Open HelpDesk", iconKey: "openhelpdesk" });
+  it("renders our own stroke mark for Nathara HelpDesk", () => {
+    const html = render({ name: "Nathara HelpDesk", iconKey: "openhelpdesk" });
     expect(html).toContain('stroke="#0B5F46"');
     expect(html).not.toMatch(externalUrl);
   });

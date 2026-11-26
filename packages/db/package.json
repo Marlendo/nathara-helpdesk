@@ -10,14 +10,14 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "db:generate": "drizzle-kit generate",
-    "check:migrations": "node scripts/check-migrations.mjs",
-    "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio",
-    "db:seed": "tsx src/seed/demo.ts",
-    "db:seed:desk": "tsx src/seed/desk-run.ts",
-    "db:relocalize": "tsx src/seed/relocalize.ts",
-    "db:rls": "tsx src/apply-rls.ts"
+    "db:generate": "bun x drizzle-kit generate",
+    "check:migrations": "bun scripts/check-migrations.mjs",
+    "db:migrate": "bun x drizzle-kit migrate",
+    "db:studio": "bun x drizzle-kit studio",
+    "db:seed": "bun src/seed/demo.ts",
+    "db:seed:desk": "bun src/seed/desk-run.ts",
+    "db:relocalize": "bun src/seed/relocalize.ts",
+    "db:rls": "bun src/apply-rls.ts"
   },
   "dependencies": {
     "@openhelpdesk/config": "workspace:*",

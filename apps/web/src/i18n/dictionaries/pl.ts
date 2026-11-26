@@ -177,26 +177,11 @@ export const pl: Dictionary = {
 
   /* ---------- PT-07 Sign-in ---------- */
   "login.title": "Śledzenie zgłoszeń",
-  "login.magicIntro":
-    "Prosimy podać adres e-mail — wyślemy link do logowania. Nie trzeba pamiętać hasła.",
   "login.email": "E-mail",
-  "login.sendLink": "Wyślij link",
-  "login.sentTitle": "Prosimy sprawdzić skrzynkę pocztową",
-  "login.sentBody": "Link do logowania został wysłany na adres {email}. Wygasa po 15 minutach.",
-  "login.sentBodyNoEmail": "Link do logowania został wysłany. Wygasa po 15 minutach.",
-  "login.otherAddress": "Użyj innego adresu",
-  "login.expired": "Ten link wygasł lub jest nieprawidłowy. Prosimy wygenerować nowy.",
   "login.footer":
     "Nie mają Państwo jeszcze zgłoszeń? Konto zostanie utworzone automatycznie przy pierwszym zgłoszeniu.",
 
-  /* PT-07 — the magic-link email, sent from a server action so it leaves in
-     the workspace's language like every other portal message. The subject
-     keeps {workspace} detached after a dash: the name arrives exactly as it
-     was typed, and no language can decline it. */
-  "login.emailSubject": "Link do logowania — {workspace}",
-  "login.emailBody":
-    "Dzień dobry,\n\nProsimy kliknąć ten link, aby przejść do swoich zgłoszeń (link jest ważny 15 minut):\n{url}\n\nJeśli ta wiadomość jest nieoczekiwana, prosimy ją zignorować.\n\n{workspace}",
-
+  
   /* ---------- PT-08 My organisation ---------- */
   "org.intro": {
     one: "Mają Państwo uprawnienia administratora tej organizacji. Wsparcie zapewnia {tenant}, a ustawienia wprowadzone w tym miejscu dotyczą {count} osoby z organizacji {org}.",
@@ -1111,7 +1096,7 @@ export const pl: Dictionary = {
   "app.settings.email.auditSenderIdentity": "Zaktualizowano tożsamość nadawcy (wysyłka zarządzana)",
   "app.settings.email.managedTitle": "Wysyłka",
   "app.settings.email.managedIntro":
-    "Odpowiedzi są wysyłane za Państwa z adresu poniżej, przez własną uwierzytelnioną infrastrukturę Open HelpDesk. Nie ma nic do skonfigurowania ani żadnego rekordu DNS do dodania.",
+    "Odpowiedzi są wysyłane za Państwa z adresu poniżej, przez własną uwierzytelnioną infrastrukturę Nathara HelpDesk. Nie ma nic do skonfigurowania ani żadnego rekordu DNS do dodania.",
   "app.settings.email.managedFromLabel": "Odpowiedzi są wysyłane z adresu",
   "app.settings.email.managedOwnDomain":
     "Mają Państwo własny adres? Wystarczy przekierować go na adres powyżej — przychodzące wiadomości stają się zgłoszeniami, a odpowiedzi nadal wychodzą z tego adresu, więc wciąż docierają do odbiorców. Jeśli odpowiedzi mają wracać do Państwa skrzynki, prosimy ustawić poniżej adres odpowiedzi.",
@@ -1121,7 +1106,7 @@ export const pl: Dictionary = {
   "app.settings.email.connectionNoVerify": "Ten transport nie udostępnia testu połączenia.",
   "app.settings.email.testEmailSubject": "Test wysyłki — {name}",
   "app.settings.email.testEmailBody":
-    "Dzień dobry,\n\nTen e-mail potwierdza, że wysyłka działa w obszarze roboczym „{workspace}”.\n\nJeśli ta wiadomość dotarła, agenci mogą odpowiadać na zgłoszenia e-mailem, a klienci będą otrzymywać potwierdzenia odbioru, linki do logowania na portalu oraz ankiety satysfakcji.\n\nAdresat testu: {agent}\n\n— Open HelpDesk",
+    "Dzień dobry,\n\nTen e-mail potwierdza, że wysyłka działa w obszarze roboczym „{workspace}”.\n\nJeśli ta wiadomość dotarła, agenci mogą odpowiadać na zgłoszenia e-mailem, a klienci będą otrzymywać potwierdzenia odbioru, linki do logowania na portalu oraz ankiety satysfakcji.\n\nAdresat testu: {agent}\n\n— Nathara HelpDesk",
   "app.settings.email.sendFailed": "Nie można wysłać",
 
   /* --- settings.sso --- */
@@ -1138,7 +1123,7 @@ export const pl: Dictionary = {
   "app.settings.sso.statusConnected": "Połączono",
   "app.settings.sso.statusInactive": "Nieaktywne",
   "app.settings.sso.samlIntro":
-    "Agenci logują się przez Państwa dostawcę tożsamości. Role pozostają zarządzane w Open HelpDesk, o ile mapowanie atrybutów nie jest włączone.",
+    "Agenci logują się przez Państwa dostawcę tożsamości. Role pozostają zarządzane w Nathara HelpDesk, o ile mapowanie atrybutów nie jest włączone.",
   "app.settings.sso.idpSection": "Dostawca tożsamości",
   "app.settings.sso.issuerId": "Identyfikator wystawcy (Entity ID)",
   "app.settings.sso.ssoUrl": "Adres URL logowania SSO",
@@ -1155,7 +1140,7 @@ export const pl: Dictionary = {
   "app.settings.sso.spMetadataUrl": "Adres URL metadanych SP",
   "app.settings.sso.spNameIdFormat": "Format NameID",
   "app.settings.sso.attrSection": "Mapowanie atrybutów",
-  "app.settings.sso.colOhdField": "Pole Open HelpDesk",
+  "app.settings.sso.colOhdField": "Pole Nathara HelpDesk",
   "app.settings.sso.colSamlAttribute": "Atrybut SAML",
   "app.settings.sso.required": "Wymagane",
   "app.settings.sso.optional": "Opcjonalne",
@@ -1432,13 +1417,12 @@ export const pl: Dictionary = {
   "app.settings.portal.enabledHint": "Dostępny pod adresem {host}/help",
   "app.settings.portal.kbPublishedLabel": "Baza wiedzy opublikowana",
   "app.settings.portal.kbPublishedHint": "Opublikowane artykuły są widoczne bez logowania.",
-  "app.settings.portal.hidePoweredByLabel": "Ukryj „Obsługiwane przez Open HelpDesk”",
+  "app.settings.portal.hidePoweredByLabel": "Ukryj „Obsługiwane przez Nathara HelpDesk”",
   "app.settings.portal.hidePoweredByHint": "Dostępne z edycją Enterprise Edition.",
   "app.settings.portal.kbVisibilityLabel": "Widoczność bazy wiedzy",
   "app.settings.portal.kbVisibilityPublic": "Publiczna",
   "app.settings.portal.kbVisibilityAuthenticated": "Po zalogowaniu",
   "app.settings.portal.contactAuthLabel": "Uwierzytelnianie kontaktów",
-  "app.settings.portal.contactAuthMagicLink": "Link magiczny w e-mailu",
   "app.settings.portal.contactAuthSso": "SSO organizacji",
   "app.settings.portal.welcomeLabel": "Tekst powitalny",
   "app.settings.portal.welcomeDefault": "Jak możemy pomóc?",
@@ -1491,7 +1475,7 @@ export const pl: Dictionary = {
   "app.settings.portal.csatSatisfied": "Zadowalająca",
   "app.settings.portal.csatDissatisfied": "Niezadowalająca",
   "app.settings.portal.csatCommentPlaceholder": "Komentarz? (opcjonalnie)",
-  "app.settings.portal.csatPoweredBy": "Obsługiwane przez Open HelpDesk",
+  "app.settings.portal.csatPoweredBy": "Obsługiwane przez Nathara HelpDesk",
   "app.settings.portal.csatExclusionsPlaceholder": "Dodaj tag lub formularz…",
   "app.settings.portal.csatExclusionsAdd": "Dodaj wyjątek",
   "app.settings.portal.csatExclusionRemove": "Usuń wyjątek {name}",
@@ -1585,7 +1569,7 @@ export const pl: Dictionary = {
     "Osiągnięto limit stanowisk ({quota}). Prosimy dezaktywować agenta lub dodać stanowiska.",
   "app.settings.workspace.inviteEmailSubject": "Zaproszenie do workspace'u {workspace}",
   "app.settings.workspace.inviteEmailBody":
-    "Otrzymano zaproszenie do workspace'u {workspace} w Open HelpDesk.\n\nProsimy aktywować dostęp: {url}\n\nLink wygasa za 7 dni. Jeśli to zaproszenie jest nieoczekiwane, prosimy zignorować tę wiadomość.",
+    "Otrzymano zaproszenie do workspace'u {workspace} w Nathara HelpDesk.\n\nProsimy aktywować dostęp: {url}\n\nLink wygasa za 7 dni. Jeśli to zaproszenie jest nieoczekiwane, prosimy zignorować tę wiadomość.",
   "app.settings.workspace.diagTitle": "Stan instalacji",
   "app.settings.workspace.diagHint":
     "Sprawdza bazę danych, pocztę wychodzącą i przychodzącą, magazyn plików, kolejki i szyfrowanie. Sonda magazynu zapisuje, a następnie usuwa obiekt testowy.",
@@ -1618,7 +1602,7 @@ export const pl: Dictionary = {
     "Redis odpowiada, ale worker wydaje się zatrzymany — ostatni przebieg: {time}.",
   "app.settings.workspace.diagQueueWorkerOk": "Worker aktywny — ostatni przebieg: {time}.",
   "app.settings.workspace.diagCryptoDerived":
-    "Klucz wyprowadzony z BETTER_AUTH_SECRET: prosimy ustawić dedykowany ENCRYPTION_KEY.",
+    "Legacy derived key: set a dedicated ENCRYPTION_KEY.",
   "app.settings.workspace.diagCryptoDev":
     "Publiczny klucz deweloperski: prosimy ustawić ENCRYPTION_KEY.",
   "app.settings.workspace.diagMs": "{ms} ms",
@@ -2142,7 +2126,7 @@ export const pl: Dictionary = {
   "app.settings.assistant.providerModel": "Model",
   "app.settings.assistant.providerRegion": "Region",
   "app.settings.assistant.providerOwn": "Państwa własny model",
-  "app.settings.assistant.noTraining": "Open HelpDesk nigdy nie trenuje niczego na Państwa danych — i dostawca nie robi tego w naszym imieniu.",
+  "app.settings.assistant.noTraining": "Nathara HelpDesk nigdy nie trenuje niczego na Państwa danych — i dostawca nie robi tego w naszym imieniu.",
   "app.settings.assistant.redactionNote": "Adresy e-mail, numery telefonów, numery kart, numery IBAN, adresy IP i wszystko, co przypomina dane poufne, są usuwane, zanim prompt opuści tę instancję. Dziennik poniżej zlicza to, co zostało usunięte.",
 
   "app.settings.assistant.masterCard": "Wyłącznik główny",
@@ -2387,34 +2371,20 @@ export const pl: Dictionary = {
   /* --- AG-01 Agent sign-in --- */
   "app.login.email": "E-mail",
   "app.login.emailPlaceholder": "jan.kowalski@firma.pl",
-  "app.login.password": "Hasło",
   "app.login.forgot": "Zapomniane hasło?",
   "app.login.suspended":
     "To workspace jest zawieszone — prosimy skontaktować się z administratorem.",
   "app.login.invited": "Zaproszenie przyjęte — prosimy się zalogować, aby kontynuować.",
   "app.invite.title": "Dołącz do workspace'u {workspace}",
-  "app.invite.subtitle": "Zaproszenie dla {email} — prosimy wybrać hasło, aby aktywować dostęp.",
+  "app.invite.subtitle": "Invitation for {email} — activate, then sign in with Nathara SSO.",
   "app.invite.invalidTitle": "Nieprawidłowe lub wygasłe zaproszenie",
   "app.invite.invalidText":
     "Prosimy poprosić administratora workspace'u o wysłanie nowego zaproszenia.",
   "app.invite.nameLabel": "Wyświetlana nazwa",
-  "app.invite.passwordLabel": "Hasło",
   "app.invite.submit": "Aktywuj mój dostęp",
-  "app.invite.passwordTooShort": "Hasło musi mieć co najmniej 8 znaków.",
   "app.invite.failed":
     "Aktywacja nie powiodła się. Prosimy spróbować ponownie lub poprosić o nowy link.",
-  "app.login.submit": "Zaloguj się",
-  "app.login.pending": "Logowanie…",
-  "app.login.or": "LUB",
-  "app.login.google": "Kontynuuj z Google",
-  "app.login.microsoft": "Kontynuuj z Microsoft",
-  "app.login.badCredentials": "Nieprawidłowe dane logowania.",
-  "app.login.emailNotVerified":
-    "Najpierw zweryfikuj swój adres e-mail — wysłaliśmy Ci link przy rejestracji.",
-  "app.login.rateLimited":
-    "Zbyt wiele prób logowania. Prosimy odczekać kilka sekund przed ponowną próbą.",
   "app.login.notAMember": "Ta tożsamość nie jest członkiem tego obszaru roboczego.",
-  "app.login.providerMissing": "Ten dostawca nie jest skonfigurowany w tej instancji.",
   "app.forgot.title": "Zresetuj hasło",
   "app.forgot.body": "Podaj swój adres e-mail, a wyślemy Ci link do ustawienia nowego hasła.",
   "app.forgot.submit": "Wyślij link resetujący",
@@ -2439,13 +2409,10 @@ export const pl: Dictionary = {
      and the accent colour come from elsewhere; the Owner / Admin / Agent /
      Viewer roles are not translated. */
 
-
   "app.onboarding.stepTeam": "Zespół",
   "app.onboarding.stepTeamHint": "Zaproszenie agentów",
 
-
   "app.onboarding.emailTitle": "Odbieranie e-maili",
-
 
   /* {address} is rendered in a monospace font: the sentence is split
      around the parameter, so it must remain a single sentence. */
@@ -2466,7 +2433,7 @@ export const pl: Dictionary = {
   "app.onboarding.itemEmailDone": "{address} już zamienia otrzymane wiadomości w zgłoszenia.",
   "app.onboarding.ownAddressStep2":
     "Wyślij wiadomość testową: pierwszy odebrany e-mail potwierdzi przekierowanie.",
-  "app.onboarding.ownAddressLabel": "Adres wsparcia Open HelpDesk",
+  "app.onboarding.ownAddressLabel": "Adres wsparcia Nathara HelpDesk",
   "app.onboarding.ownAddressStep1":
     "W ustawieniach tej skrzynki (Gmail, Microsoft 365…) dodaj przekierowanie na:",
   "app.onboarding.ownAddressLede":
@@ -2475,7 +2442,6 @@ export const pl: Dictionary = {
   "app.onboarding.checklistBody":
     "Cztery kroki do pierwszego zgłoszenia. Wszystko można też zrobić później w administracji.",
   "app.onboarding.welcome": "Witaj, {name} 👋",
-
 
   /* ================= Text formerly hard-coded in French ================= */
 
@@ -2561,4 +2527,13 @@ export const pl: Dictionary = {
   "app.kb.tplReleaseTitle": "Nowości: [data lub wersja]",
   "app.kb.tplReleaseBody": "## Nowości\n\n- **[Nazwa funkcji]** — [co umożliwia użytkownikowi].\n\n## Ulepszenia\n\n- [Co staje się prostsze lub szybsze.]\n\n## Poprawki\n\n- [Naprawiony problem, opisany tak, jak odczuwał go klient.]\n\n> Te zmiany są już aktywne w Państwa obszarze roboczym i nie wymagają\n> żadnych działań z Państwa strony.\n",
   ...desk_pl,
+  "login.ssoTitle": "Sign in with Nathara SSO",
+  "login.ssoHint": "The only way in — no password.",
+  "app.login.sso": "Sign in with Nathara SSO",
+  "app.login.ssoHint": "The only way in — no password.",
+  "app.forgot.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.reset.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.forbidden.title": "No HelpDesk access",
+  "app.forbidden.body": "Your SSO sign-in is valid, but this account has no HelpDesk access — contact the HelpDesk admin.",
+  "app.forbidden.backToLogin": "Back to sign in",
 };

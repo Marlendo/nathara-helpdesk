@@ -1098,141 +1098,85 @@ function buildPaths() {
       },
     },
 
-    /* ----- Mobile app: signing in on a device, then being one ----- */
+    /* ----- SSO Nathara (pengganti login lokal/mobile lama) ----- */
+
+    "/api/auth/login": {
+      get: {
+        tags: ["SSO"],
+        summary: "Mulai login SSO Nathara",
+        description:
+          "Redirect ke IdP prod (Supabase) dengan state + PKCE S256. Callback: /api/auth/callback.",
+        security: [],
+        responses: {
+          302: { description: "Redirect ke IdP prod." },
+          503: errorRef("SSO belum dikonfigurasi di server."),
+        },
+      },
+    },
+    "/api/auth/callback": {
+      get: {
+        tags: ["SSO"],
+        summary: "Callback SSO (tukar code, validasi JWT, buat sesi app)",
+        description:
+          "Menukar authorization code (PKCE + anon key), memvalidasi JWT RS256 via JWKS prod (iss+aud+expiry), auto-provision app.users by supabase_sub, membuat cookie sesi app (sliding 24 jam), guard admin/HELPDESK exact-match — selain itu 403.",
+        security: [],
+        responses: {
+          302: { description: "Redirect ke /app (atau 403 bila klaim tak cocok)." },
+        },
+      },
+    },
+    "/api/auth/logout": {
+      get: {
+        tags: ["SSO"],
+        summary: "Keluar (hapus sesi app)",
+        description: "Menghapus cookie sesi aplikasi, lalu kembali ke /login.",
+        security: [],
+        responses: { 302: { description: "Redirect ke /login." } },
+      },
+      post: {
+        tags: ["SSO"],
+        summary: "Keluar (hapus sesi app)",
+        description: "Menghapus cookie sesi aplikasi.",
+        security: [],
+        responses: { 200: { description: "Sesi dihapus." } },
+      },
+    },
+    /* ----- Mobile app lama: DINONAKTIFKAN fase-1 (410, diganti SSO) ----- */
 
     "/auth/login": {
       post: {
         tags: ["Mobile"],
-        summary: "Sign in on a device",
-        description: [
-          "Exchanges an agent's credentials for a token bound to this phone, revocable on",
-          "its own. Call it on the workspace's own address (`{slug}.$BASE_DOMAIN`): the",
-          "workspace comes from the host, never from the body.",
-          "",
-          "Unauthenticated, so it is limited separately — ten attempts per address and forty",
-          "per source every five minutes.",
-        ].join("\n"),
+        summary: "DINONAKTIFKAN fase-1 — diganti SSO",
+        description: "Login password mobile non-aktif. Satu-satunya jalan masuk = SSO Supabase prod.",
         security: [],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                required: ["email", "password"],
-                properties: {
-                  email: { type: "string", format: "email", examples: ["sarah@acme.fr"] },
-                  password: { type: "string", format: "password" },
-                  device: {
-                    type: "object",
-                    description: "For the session list — a label, never an identity.",
-                    properties: {
-                      name: { type: "string", examples: ["Sarah's iPhone"] },
-                      platform: { type: "string", enum: ["ios", "android"] },
-                      app_version: { type: "string", examples: ["1.0.0 (42)"] },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
-        responses: {
-          201: ok("Session", "Signed in."),
-          400: { $ref: "#/components/responses/BadRequest" },
-          401: errorRef("Wrong email or password."),
-          403: errorRef("Not an agent of this workspace, or the address is unconfirmed."),
-          404: errorRef("No workspace at this address."),
-          429: { $ref: "#/components/responses/RateLimited" },
-        },
+        responses: { 410: { description: "Endpoint dimatikan." } },
       },
     },
     "/auth/authorize": {
       get: {
         tags: ["Mobile"],
-        summary: "Start an SSO sign-in from the app",
-        description: [
-          "The browser leg of a single sign-on. Open the workspace's login page in a system",
-          "browser with `?next=/api/v1/auth/authorize?code_challenge=…`; once the identity",
-          "provider has signed the agent in, this route redirects to the app's URL scheme",
-          "carrying a one-time code, which the app spends on `/auth/exchange`.",
-          "",
-          "The destination is the scheme configured on the instance — there is no",
-          "`redirect_uri` parameter, by design. PKCE S256 is required: a custom scheme is not",
-          "exclusive to one installed app.",
-        ].join("\n"),
+        summary: "DINONAKTIFKAN fase-1 — diganti SSO",
+        description: "SSO handover mobile non-aktif fase-1.",
         security: [],
-        parameters: [
-          {
-            name: "code_challenge",
-            in: "query",
-            required: true,
-            schema: { type: "string", minLength: 43, maxLength: 43 },
-            description: "base64url(SHA-256(verifier)).",
-          },
-          {
-            name: "state",
-            in: "query",
-            schema: { type: "string", maxLength: 128 },
-            description: "Echoed back untouched.",
-          },
-        ],
-        responses: {
-          303: {
-            description:
-              "Redirect to `openhelpdesk://auth?code=…`, or to the login page when the browser has no session yet.",
-          },
-          400: errorRef("The challenge is missing or is not S256."),
-        },
+        responses: { 410: { description: "Endpoint dimatikan." } },
       },
     },
     "/auth/exchange": {
       post: {
         tags: ["Mobile"],
-        summary: "Finish an SSO sign-in",
-        description:
-          "Trades the one-time code for a device session. Single use, two minutes, and worthless without the verifier the app kept.",
+        summary: "DINONAKTIFKAN fase-1 — diganti SSO",
+        description: "Code exchange mobile non-aktif fase-1.",
         security: [],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                required: ["code", "code_verifier"],
-                properties: {
-                  code: { type: "string" },
-                  code_verifier: { type: "string", minLength: 43, maxLength: 128 },
-                  device: {
-                    type: "object",
-                    properties: {
-                      name: { type: "string" },
-                      platform: { type: "string", enum: ["ios", "android"] },
-                      app_version: { type: "string" },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
-        responses: {
-          201: ok("Session", "Signed in."),
-          400: { $ref: "#/components/responses/BadRequest" },
-          401: errorRef("The code is expired, already spent, or the verifier does not match."),
-          403: errorRef("The workspace is suspended, or the account is no longer an agent."),
-          429: { $ref: "#/components/responses/RateLimited" },
-        },
+        responses: { 410: { description: "Endpoint dimatikan." } },
       },
     },
     "/auth/logout": {
       post: {
         tags: ["Mobile"],
-        summary: "Sign this device out",
-        description:
-          "Revokes the session the call is made with, and its push registrations. Other devices and browser sessions are untouched.",
-        security: [{ ApiKey: ["read"] }],
-        responses: { 204: { description: "Signed out." }, ...ERRORS },
+        summary: "DINONAKTIFKAN fase-1 — diganti SSO",
+        description: "Logout mobile non-aktif fase-1.",
+        security: [],
+        responses: { 410: { description: "Endpoint dimatikan." } },
       },
     },
     "/me": {
@@ -1323,128 +1267,42 @@ function buildPaths() {
     },
     /* ----- Customer app: a person's own requests, and nothing else ----- */
 
+    /* ----- Customer portal auth lama: DINONAKTIFKAN fase-1 (410, diganti SSO) ----- */
+
     "/portal/auth/request-link": {
       post: {
         tags: ["Customer app"],
-        summary: "Email a customer their sign-in link",
-        description: [
-          "Customers have no password — the portal signs them in by emailed link, and the app",
-          "uses the same one. The link lands in a browser, which hands the session to the app",
-          "through `/portal/auth/handoff`, so generate a PKCE verifier first and pass its",
-          "challenge here: it is what the handover code will be bound to.",
-          "",
-          "Always 202. An address with no account, a blocked one and a real one are",
-          "indistinguishable in the answer — anything else would turn this into a directory of",
-          "a workspace's customers.",
-        ].join("\n"),
+        summary: "DINONAKTIFKAN fase-1 — diganti SSO",
+        description: "Tautan surel portal non-aktif. Satu-satunya jalan masuk = SSO Supabase prod.",
         security: [],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                required: ["email", "code_challenge"],
-                properties: {
-                  email: { type: "string", format: "email" },
-                  code_challenge: {
-                    type: "string",
-                    minLength: 43,
-                    maxLength: 43,
-                    description: "base64url(SHA-256(verifier)).",
-                  },
-                },
-              },
-            },
-          },
-        },
-        responses: {
-          202: {
-            description: "The link is on its way, if that address can receive one.",
-            content: {
-              "application/json": {
-                schema: {
-                  type: "object",
-                  properties: { sent: { type: "boolean" }, email: { type: "string" } },
-                },
-              },
-            },
-          },
-          400: { $ref: "#/components/responses/BadRequest" },
-          404: errorRef("No workspace at this address, or its portal is switched off."),
-          429: { $ref: "#/components/responses/RateLimited" },
-        },
+        responses: { 410: { description: "Endpoint dimatikan." } },
       },
     },
     "/portal/auth/handoff": {
       get: {
         tags: ["Customer app"],
-        summary: "Hand an emailed sign-in over to the app",
-        description:
-          "Where the magic link ends up. With the portal cookie the browser just received, it redirects to the app's URL scheme carrying a one-time code. Not called by the app itself — the app waits for the deep link.",
+        summary: "DINONAKTIFKAN fase-1 — diganti SSO",
+        description: "Handoff portal non-aktif fase-1.",
         security: [],
-        parameters: [
-          {
-            name: "code_challenge",
-            in: "query",
-            required: true,
-            schema: { type: "string", minLength: 43, maxLength: 43 },
-            description: "The challenge the link was built with.",
-          },
-          { name: "state", in: "query", schema: { type: "string", maxLength: 128 } },
-        ],
-        responses: {
-          303: { description: "Redirect to `openhelpdesk://portal-auth?code=…`." },
-          400: errorRef("The challenge is missing or is not S256."),
-          401: errorRef("The link expired or was already used."),
-          404: errorRef("This workspace serves no customer portal."),
-        },
+        responses: { 410: { description: "Endpoint dimatikan." } },
       },
     },
     "/portal/auth/exchange": {
       post: {
         tags: ["Customer app"],
-        summary: "Finish a customer sign-in",
-        description: "Trades the handover code for a session bound to this phone. Single use, two minutes.",
+        summary: "DINONAKTIFKAN fase-1 — diganti SSO",
+        description: "Exchange portal non-aktif fase-1.",
         security: [],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                required: ["code", "code_verifier"],
-                properties: {
-                  code: { type: "string" },
-                  code_verifier: { type: "string", minLength: 43, maxLength: 128 },
-                  device: {
-                    type: "object",
-                    properties: {
-                      name: { type: "string" },
-                      platform: { type: "string", enum: ["ios", "android"] },
-                      app_version: { type: "string" },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
-        responses: {
-          201: ok("PortalSession", "Signed in."),
-          400: { $ref: "#/components/responses/BadRequest" },
-          401: errorRef("The code is expired, already spent, or the verifier does not match."),
-          403: errorRef("This address cannot sign in to this workspace."),
-          429: { $ref: "#/components/responses/RateLimited" },
-        },
+        responses: { 410: { description: "Endpoint dimatikan." } },
       },
     },
     "/portal/auth/logout": {
       post: {
         tags: ["Customer app"],
-        summary: "Sign this device out",
-        security: [{ PortalSession: [] }],
-        responses: { 204: { description: "Signed out." }, ...ERRORS },
+        summary: "DINONAKTIFKAN fase-1 — diganti SSO",
+        description: "Logout portal non-aktif fase-1.",
+        security: [],
+        responses: { 410: { description: "Endpoint dimatikan." } },
       },
     },
     "/portal/me": {
@@ -1667,7 +1525,7 @@ export function openApiDocument(origin: string, extraServers: string[] = []) {
   return {
     openapi: "3.1.0",
     info: {
-      title: "Open HelpDesk API",
+      title: "Nathara HelpDesk API",
       version: "1.0.0",
       summary: "Read and write everything a support workspace holds.",
       description: [

@@ -8,19 +8,19 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "turbo run dev",
-    "build": "turbo run build",
-    "typecheck": "turbo run typecheck",
-    "lint": "turbo run lint",
-    "db:generate": "pnpm --filter @openhelpdesk/db db:generate",
-    "db:migrate": "pnpm --filter @openhelpdesk/db db:migrate",
-    "db:seed": "pnpm --filter @openhelpdesk/db db:seed",
-    "db:relocalize": "pnpm --filter @openhelpdesk/db db:relocalize",
-    "db:seed:auth": "pnpm --filter @openhelpdesk/auth seed",
-    "test": "vitest run --project unit --coverage",
-    "test:db": "vitest run --project db",
-    "test:watch": "vitest --project unit",
-    "test:fast": "vitest run --project unit"
+    "dev": "bun --filter '*' dev",
+    "build": "bun --filter '*' build",
+    "typecheck": "bun --filter '*' typecheck",
+    "lint": "bun --filter '*' lint",
+    "db:generate": "bun --filter @openhelpdesk/db db:generate",
+    "db:migrate": "bun --filter @openhelpdesk/db db:migrate",
+    "db:seed": "bun --filter @openhelpdesk/db db:seed",
+    "db:relocalize": "bun --filter @openhelpdesk/db db:relocalize",
+    "db:seed:auth": "bun --filter @openhelpdesk/auth seed",
+    "test": "bun x vitest run --project unit --coverage",
+    "test:db": "bun x vitest run --project db",
+    "test:watch": "bun x vitest --project unit",
+    "test:fast": "bun x vitest run --project unit"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.0.0",
@@ -36,5 +36,17 @@
       "nodemailer": ">=9.1.0",
       "deepmerge-ts": ">=8.0.0"
     }
-  }
+  },
+  "overrides": {
+    "next": ">=16.3.4",
+    "sharp": ">=0.35.4",
+    "postcss": ">=8.5.18",
+    "nodemailer": ">=9.1.0",
+    "deepmerge-ts": ">=8.0.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "ee/*"
+  ]
 }

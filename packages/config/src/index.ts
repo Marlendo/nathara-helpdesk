@@ -86,7 +86,7 @@ export const PUBLIC_EMAIL_DOMAINS = [
  * Sane fallback when self-hosted: the instance's BASE_DOMAIN, without the port.
  */
 export function managedMailDomain(): string {
-  const raw = process.env.MANAGED_MAIL_DOMAIN ?? process.env.BASE_DOMAIN ?? "open-helpdesk.local";
+  const raw = process.env.MANAGED_MAIL_DOMAIN ?? process.env.BASE_DOMAIN ?? "help-desk.nathara.ac.id";
   return raw.split(":")[0] ?? raw;
 }
 

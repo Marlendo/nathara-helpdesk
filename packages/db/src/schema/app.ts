@@ -222,6 +222,16 @@ export const users = app.table(
      */
     tourSeenAt: timestamp("tour_seen_at", { withTimezone: true }),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+    /**
+     * Nathara HelpDesk SSO (Supabase prod) — subject IdP (`sub`), unik global.
+     * Auto-provision/upsert by kolom ini; NULL = akun pra-SSO yang belum
+     * ditautkan (ditautkan saat login SSO pertama via email).
+     */
+    supabaseSub: text("supabase_sub"),
+    /** Login SSO terakhir yang sukses (audit operasional, bukan sesi). */
+    ssoLastLoginAt: timestamp("sso_last_login_at", { withTimezone: true }),
+    /** Scope SSO saat provision (`HELPDESK` untuk admin agen). */
+    ssoScope: text("sso_scope"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("users_tenant_email").on(t.tenantId, t.email)],
@@ -598,7 +608,7 @@ export const emailDeliveries = app.table(
     toAddress: text("to_address").notNull(),
     subject: text("subject").notNull(),
     /**
-     * "ticket_reply", "csat", "magic_link", "rule", "test"… plus "admin":
+     * "ticket_reply", "csat", "portal", "rule", "test"… plus "admin":
      * a message to the workspace's own people about the workspace itself,
      * which keeps being sent while the workspace is suspended.
      */
@@ -1157,13 +1167,13 @@ export const deviceSessions = app.table(
  * The one-time code that carries a browser sign-in over to the app.
  *
  * A native app cannot read the session cookie that an identity provider's
- * redirect — or a magic link opened in the mail app — lands on, so the browser
+ * redirect — or a portal link opened in the mail app — lands on, so the browser
  * leg ends on a code the app exchanges for a device session. Short-lived,
  * single-use, and bound to a PKCE challenge the app kept to itself: a custom
  * URL scheme is not exclusive to one installed app, so a code intercepted on
  * its way back is worthless without the verifier.
  *
- * Both handovers use it — an agent's SSO round trip and a customer's magic
+ * Both handovers use it — an agent's SSO round trip and a customer's portal
  * link — with the same "exactly one owner" rule as the sessions it mints.
  */
 export const deviceAuthCodes = app.table(
@@ -1200,7 +1210,7 @@ export const deviceAuthCodes = app.table(
  * workspace, so re-registering the same token updates it instead of leaving
  * duplicates that would deliver the same notification twice.
  *
- * `contactId` is here for the client app (MC-xx), which signs in by magic link
+ * `contactId` is here for the client app (MC-xx), which signs in via the portal
  * rather than password; exactly one of the two owners is set.
  */
 export const pushDevices = app.table(

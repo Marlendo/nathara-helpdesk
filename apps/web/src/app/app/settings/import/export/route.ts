@@ -65,7 +65,7 @@ export async function GET(_request: NextRequest) {
   return new NextResponse(stream, {
     headers: {
       "content-type": "application/x-ndjson; charset=utf-8",
-      "content-disposition": `attachment; filename="open-helpdesk-${tenant.slug}-${stamp}.ndjson"`,
+      "content-disposition": `attachment; filename="nathara-helpdesk-${tenant.slug}-${stamp}.ndjson"`,
       "cache-control": "no-store",
     },
   });

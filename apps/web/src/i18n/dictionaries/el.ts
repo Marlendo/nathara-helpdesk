@@ -148,26 +148,11 @@ export const el: Dictionary = {
 
   /* ---------- PT-07 Sign-in ---------- */
   "login.title": "Παρακολουθήστε τα αιτήματά σας",
-  "login.magicIntro":
-    "Δώστε το email σας και θα σας στείλουμε έναν σύνδεσμο σύνδεσης. Δεν χρειάζεται να θυμάστε κωδικό.",
   "login.email": "Email",
-  "login.sendLink": "Στείλτε μου τον σύνδεσμο",
-  "login.sentTitle": "Ελέγξτε τα εισερχόμενά σας",
-  "login.sentBody": "Στείλαμε έναν σύνδεσμο σύνδεσης στο {email}. Λήγει σε 15 λεπτά.",
-  "login.sentBodyNoEmail": "Σας στείλαμε έναν σύνδεσμο σύνδεσης. Λήγει σε 15 λεπτά.",
-  "login.otherAddress": "Χρήση άλλης διεύθυνσης",
-  "login.expired": "Ο σύνδεσμος έχει λήξει ή δεν είναι έγκυρος. Ζητήστε νέον.",
   "login.footer":
     "Δεν έχετε ακόμη αίτημα; Ο λογαριασμός σας δημιουργείται αυτόματα με την πρώτη υποβολή.",
 
-  /* PT-07 — the magic-link email, sent from a server action so it leaves in
-     the workspace's language like every other portal message. The subject
-     keeps {workspace} detached after a dash: the name arrives exactly as it
-     was typed, and no language can decline it. */
-  "login.emailSubject": "Ο σύνδεσμος σύνδεσής σας — {workspace}",
-  "login.emailBody":
-    "Γεια σας,\n\nΚάντε κλικ σε αυτόν τον σύνδεσμο για να δείτε τα αιτήματά σας (ισχύει για 15 λεπτά):\n{url}\n\nΑν δεν ζητήσατε εσείς τον σύνδεσμο, αγνοήστε αυτό το email.\n\n{workspace}",
-
+  
   /* ---------- PT-08 My organisation ---------- */
   "org.intro": {
     one: "Είστε διαχειριστής αυτού του οργανισμού. Όσα ρυθμίζετε εδώ ισχύουν για {count} άτομο του οργανισμού {org} που χρησιμοποιεί την υποστήριξη {tenant}.",
@@ -1003,7 +988,7 @@ export const el: Dictionary = {
     "Ενημερώθηκε η ταυτότητα αποστολέα (διαχειριζόμενη αποστολή)",
   "app.settings.email.managedTitle": "Αποστολή",
   "app.settings.email.managedIntro":
-    "Οι απαντήσεις αποστέλλονται για εσάς από τη διεύθυνση παρακάτω, μέσω της πιστοποιημένης υποδομής του Open HelpDesk. Δεν υπάρχει κάτι να ρυθμίσετε ούτε εγγραφή DNS να προσθέσετε.",
+    "Οι απαντήσεις αποστέλλονται για εσάς από τη διεύθυνση παρακάτω, μέσω της πιστοποιημένης υποδομής του Nathara HelpDesk. Δεν υπάρχει κάτι να ρυθμίσετε ούτε εγγραφή DNS να προσθέσετε.",
   "app.settings.email.managedFromLabel": "Οι απαντήσεις αποστέλλονται από",
   "app.settings.email.managedOwnDomain":
     "Χρησιμοποιείτε τη δική σας διεύθυνση; Προωθήστε την στη διεύθυνση παραπάνω: τα εισερχόμενα μηνύματα γίνονται τικέτ και οι απαντήσεις εξακολουθούν να φεύγουν από αυτήν τη διεύθυνση, ώστε να συνεχίσουν να φτάνουν. Ορίστε παρακάτω μια διεύθυνση απάντησης, αν προτιμάτε οι απαντήσεις να επιστρέφουν στο δικό σας γραμματοκιβώτιο.",
@@ -1015,7 +1000,7 @@ export const el: Dictionary = {
     "Αυτός ο τρόπος μεταφοράς δεν προσφέρει δοκιμή σύνδεσης.",
   "app.settings.email.testEmailSubject": "Δοκιμή αποστολής — {name}",
   "app.settings.email.testEmailBody":
-    "Γεια σας {agent},\n\nΑυτό το email επιβεβαιώνει ότι η αποστολή λειτουργεί για τον χώρο εργασίας «{workspace}».\n\nΑν το λάβετε, οι χειριστές σας μπορούν να απαντούν στα τικέτ με email και οι πελάτες σας θα λαμβάνουν τις βεβαιώσεις παραλαβής, τους συνδέσμους σύνδεσης στην πύλη και τις έρευνες ικανοποίησης.\n\n— Open HelpDesk",
+    "Γεια σας {agent},\n\nΑυτό το email επιβεβαιώνει ότι η αποστολή λειτουργεί για τον χώρο εργασίας «{workspace}».\n\nΑν το λάβετε, οι χειριστές σας μπορούν να απαντούν στα τικέτ με email και οι πελάτες σας θα λαμβάνουν τις βεβαιώσεις παραλαβής, τους συνδέσμους σύνδεσης στην πύλη και τις έρευνες ικανοποίησης.\n\n— Nathara HelpDesk",
   "app.settings.email.sendFailed": "Αδύνατη η αποστολή",
 
   /* --- settings.sso --- */
@@ -1034,7 +1019,7 @@ export const el: Dictionary = {
   "app.settings.sso.statusConnected": "Συνδεδεμένο",
   "app.settings.sso.statusInactive": "Ανενεργό",
   "app.settings.sso.samlIntro":
-    "Οι χειριστές σας συνδέονται μέσω του παρόχου ταυτότητάς σας. Οι ρόλοι εξακολουθούν να διαχειρίζονται στο Open HelpDesk, εκτός αν είναι ενεργή η αντιστοίχιση χαρακτηριστικών.",
+    "Οι χειριστές σας συνδέονται μέσω του παρόχου ταυτότητάς σας. Οι ρόλοι εξακολουθούν να διαχειρίζονται στο Nathara HelpDesk, εκτός αν είναι ενεργή η αντιστοίχιση χαρακτηριστικών.",
   "app.settings.sso.idpSection": "Πάροχος ταυτότητας",
   "app.settings.sso.issuerId": "Αναγνωριστικό εκδότη (Entity ID)",
   "app.settings.sso.ssoUrl": "URL σύνδεσης SSO",
@@ -1051,7 +1036,7 @@ export const el: Dictionary = {
   "app.settings.sso.spMetadataUrl": "URL μεταδεδομένων SP",
   "app.settings.sso.spNameIdFormat": "Μορφή NameID",
   "app.settings.sso.attrSection": "Αντιστοίχιση χαρακτηριστικών",
-  "app.settings.sso.colOhdField": "Πεδίο Open HelpDesk",
+  "app.settings.sso.colOhdField": "Πεδίο Nathara HelpDesk",
   "app.settings.sso.colSamlAttribute": "Χαρακτηριστικό SAML",
   "app.settings.sso.required": "Απαιτείται",
   "app.settings.sso.optional": "Προαιρετικό",
@@ -1288,13 +1273,12 @@ export const el: Dictionary = {
   "app.settings.portal.enabledHint": "Προσβάσιμη στο {host}/help",
   "app.settings.portal.kbPublishedLabel": "Βάση γνώσης δημοσιευμένη",
   "app.settings.portal.kbPublishedHint": "Τα δημοσιευμένα άρθρα είναι ορατά χωρίς σύνδεση.",
-  "app.settings.portal.hidePoweredByLabel": "Απόκρυψη του «Με την τεχνολογία Open HelpDesk»",
+  "app.settings.portal.hidePoweredByLabel": "Απόκρυψη του «Με την τεχνολογία Nathara HelpDesk»",
   "app.settings.portal.hidePoweredByHint": "Διαθέσιμο με την έκδοση Enterprise Edition.",
   "app.settings.portal.kbVisibilityLabel": "Ορατότητα της βάσης γνώσης",
   "app.settings.portal.kbVisibilityPublic": "Δημόσια",
   "app.settings.portal.kbVisibilityAuthenticated": "Μόνο μετά από σύνδεση",
   "app.settings.portal.contactAuthLabel": "Έλεγχος ταυτότητας των επαφών",
-  "app.settings.portal.contactAuthMagicLink": "Μαγικός σύνδεσμος με email",
   "app.settings.portal.contactAuthSso": "SSO του οργανισμού",
   "app.settings.portal.welcomeLabel": "Κείμενο υποδοχής",
   "app.settings.portal.welcomeDefault": "Πώς μπορούμε να σας βοηθήσουμε;",
@@ -1344,7 +1328,7 @@ export const el: Dictionary = {
   "app.settings.portal.csatSatisfied": "Ικανοποιητική",
   "app.settings.portal.csatDissatisfied": "Μη ικανοποιητική",
   "app.settings.portal.csatCommentPlaceholder": "Κάποιο σχόλιο; (προαιρετικό)",
-  "app.settings.portal.csatPoweredBy": "Με την τεχνολογία Open HelpDesk",
+  "app.settings.portal.csatPoweredBy": "Με την τεχνολογία Nathara HelpDesk",
   "app.settings.portal.csatExclusionsPlaceholder": "Προσθέστε μια ετικέτα ή μια φόρμα…",
   "app.settings.portal.csatExclusionsAdd": "Προσθήκη εξαίρεσης",
   "app.settings.portal.csatExclusionRemove": "Αφαίρεση {name}",
@@ -1429,7 +1413,7 @@ export const el: Dictionary = {
     "Συμπληρώθηκε το όριο θέσεων ({quota}). Απενεργοποιήστε έναν χειριστή ή προσθέστε θέσεις.",
   "app.settings.workspace.inviteEmailSubject": "Πρόσκληση στο workspace {workspace}",
   "app.settings.workspace.inviteEmailBody":
-    "Έχετε προσκληθεί στο workspace {workspace} στο Open HelpDesk.\n\nΕνεργοποιήστε την πρόσβασή σας: {url}\n\nΟ σύνδεσμος λήγει σε 7 ημέρες. Αν δεν περιμένατε αυτήν την πρόσκληση, αγνοήστε αυτό το email.",
+    "Έχετε προσκληθεί στο workspace {workspace} στο Nathara HelpDesk.\n\nΕνεργοποιήστε την πρόσβασή σας: {url}\n\nΟ σύνδεσμος λήγει σε 7 ημέρες. Αν δεν περιμένατε αυτήν την πρόσκληση, αγνοήστε αυτό το email.",
   "app.settings.workspace.diagTitle": "Υγεία της εγκατάστασης",
   "app.settings.workspace.diagHint":
     "Ελέγχει τη βάση δεδομένων, την εξερχόμενη και εισερχόμενη αλληλογραφία, την αποθήκευση αρχείων, τις ουρές και την κρυπτογράφηση. Ο έλεγχος αποθήκευσης γράφει και μετά διαγράφει ένα δοκιμαστικό αντικείμενο.",
@@ -1463,7 +1447,7 @@ export const el: Dictionary = {
   "app.settings.workspace.diagQueueWorkerOk":
     "Ο worker είναι ενεργός — τελευταία εκτέλεση: {time}.",
   "app.settings.workspace.diagCryptoDerived":
-    "Κλειδί παράγωγο του BETTER_AUTH_SECRET: ορίστε αποκλειστικό ENCRYPTION_KEY.",
+    "Legacy derived key: set a dedicated ENCRYPTION_KEY.",
   "app.settings.workspace.diagCryptoDev": "Δημόσιο κλειδί ανάπτυξης: ορίστε ENCRYPTION_KEY.",
   "app.settings.workspace.diagMs": "{ms} ms",
   "app.settings.workspace.diagTotal": "Σύνολο: {ms} ms",
@@ -1966,7 +1950,7 @@ export const el: Dictionary = {
   "app.settings.assistant.providerModel": "Μοντέλο",
   "app.settings.assistant.providerRegion": "Περιοχή",
   "app.settings.assistant.providerOwn": "Το δικό σας μοντέλο",
-  "app.settings.assistant.noTraining": "Το Open HelpDesk δεν εκπαιδεύει ποτέ τίποτα στα δεδομένα σας, ούτε το κάνει ο πάροχος για λογαριασμό μας.",
+  "app.settings.assistant.noTraining": "Το Nathara HelpDesk δεν εκπαιδεύει ποτέ τίποτα στα δεδομένα σας, ούτε το κάνει ο πάροχος για λογαριασμό μας.",
   "app.settings.assistant.redactionNote": "Τα email, οι αριθμοί τηλεφώνου, οι αριθμοί καρτών, τα IBAN, οι διευθύνσεις IP και οτιδήποτε μοιάζει με μυστικό αφαιρούνται προτού ένα prompt φύγει από αυτήν την εγκατάσταση. Η καταγραφή παρακάτω μετρά όσα αφαιρέθηκαν.",
 
   "app.settings.assistant.masterCard": "Γενικός διακόπτης",
@@ -2204,7 +2188,6 @@ export const el: Dictionary = {
   /* --- AG-01 Agent sign-in --- */
   "app.login.email": "Email",
   "app.login.emailPlaceholder": "onoma@etaireia.gr",
-  "app.login.password": "Κωδικός πρόσβασης",
   "app.login.forgot": "Ξεχάσατε τον κωδικό σας;",
   "app.login.suspended": "Αυτό το workspace έχει ανασταλεί — επικοινωνήστε με τον διαχειριστή σας.",
   "app.login.invited": "Η πρόσκληση έγινε αποδεκτή — συνδεθείτε για να συνεχίσετε.",
@@ -2214,23 +2197,9 @@ export const el: Dictionary = {
   "app.invite.invalidTitle": "Μη έγκυρη ή ληγμένη πρόσκληση",
   "app.invite.invalidText": "Ζητήστε από έναν διαχειριστή του workspace να στείλει νέα πρόσκληση.",
   "app.invite.nameLabel": "Εμφανιζόμενο όνομα",
-  "app.invite.passwordLabel": "Κωδικός πρόσβασης",
   "app.invite.submit": "Ενεργοποίηση της πρόσβασής μου",
-  "app.invite.passwordTooShort": "Ο κωδικός πρόσβασης πρέπει να έχει τουλάχιστον 8 χαρακτήρες.",
   "app.invite.failed": "Η ενεργοποίηση απέτυχε. Δοκιμάστε ξανά ή ζητήστε νέο σύνδεσμο.",
-  "app.login.submit": "Σύνδεση",
-  "app.login.pending": "Σύνδεση…",
-  "app.login.or": "Ή",
-  "app.login.google": "Συνέχεια με Google",
-  "app.login.microsoft": "Συνέχεια με Microsoft",
-  "app.login.badCredentials": "Λανθασμένα στοιχεία σύνδεσης.",
-  "app.login.emailNotVerified":
-    "Επαληθεύστε πρώτα τη διεύθυνση email σας — σας στείλαμε έναν σύνδεσμο κατά την εγγραφή.",
-  "app.login.rateLimited":
-    "Υπερβολικά πολλές προσπάθειες σύνδεσης. Περιμένετε λίγα δευτερόλεπτα προτού δοκιμάσετε ξανά.",
   "app.login.notAMember": "Αυτή η ταυτότητα δεν είναι μέλος αυτού του χώρου εργασίας.",
-  "app.login.providerMissing":
-    "Ο πάροχος αυτός δεν είναι ρυθμισμένος σε αυτήν την εγκατάσταση.",
   "app.forgot.title": "Επαναφορά του κωδικού πρόσβασης",
   "app.forgot.body": "Εισαγάγετε το email σας και θα σας στείλουμε έναν σύνδεσμο για να ορίσετε νέο κωδικό πρόσβασης.",
   "app.forgot.submit": "Αποστολή συνδέσμου επαναφοράς",
@@ -2255,13 +2224,10 @@ export const el: Dictionary = {
      preview (home.title), the workspace name, the accent colour and the
      Owner / Admin / Agent / Viewer roles come from elsewhere. */
 
-
   "app.onboarding.stepTeam": "Ομάδα",
   "app.onboarding.stepTeamHint": "Πρόσκληση των χειριστών",
 
-
   "app.onboarding.emailTitle": "Λήψη των email σας",
-
 
   /* {address} is rendered in a monospace font: the sentence is split around
      the parameter, so it must remain a single sentence. */
@@ -2282,7 +2248,7 @@ export const el: Dictionary = {
   "app.onboarding.itemEmailDone": "Το {address} μετατρέπει ήδη τα εισερχόμενα email σε τικέτ.",
   "app.onboarding.ownAddressStep2":
     "Στείλτε ένα δοκιμαστικό μήνυμα: το πρώτο email που θα ληφθεί επιβεβαιώνει την προώθηση.",
-  "app.onboarding.ownAddressLabel": "Διεύθυνση υποστήριξης Open HelpDesk",
+  "app.onboarding.ownAddressLabel": "Διεύθυνση υποστήριξης Nathara HelpDesk",
   "app.onboarding.ownAddressStep1":
     "Στις ρυθμίσεις αυτού του γραμματοκιβωτίου (Gmail, Microsoft 365…) προσθέστε προώθηση προς:",
   "app.onboarding.ownAddressLede":
@@ -2291,7 +2257,6 @@ export const el: Dictionary = {
   "app.onboarding.checklistBody":
     "Τέσσερα βήματα για το πρώτο τικέτ. Όλα μπορούν να γίνουν και αργότερα από τη διαχείριση.",
   "app.onboarding.welcome": "Καλώς ορίσατε, {name} 👋",
-
 
   /* ================= Text formerly hard-coded in French ================= */
 
@@ -2375,4 +2340,13 @@ export const el: Dictionary = {
   "app.kb.tplReleaseTitle": "Τι νέο υπάρχει στο [ημερομηνία ή έκδοση]",
   "app.kb.tplReleaseBody": "## Νέες δυνατότητες\n\n- **[Όνομα της λειτουργίας]** — [τι επιτρέπει, από την πλευρά του χρήστη].\n\n## Βελτιώσεις\n\n- [Τι γίνεται πιο απλό ή πιο γρήγορο.]\n\n## Διορθώσεις\n\n- [Το πρόβλημα που διορθώθηκε, διατυπωμένο όπως το βίωνε ο πελάτης.]\n\n> Αυτές οι αλλαγές είναι ήδη ενεργές στον χώρο σας, δεν απαιτείται καμία\n> ενέργεια από την πλευρά σας.\n",
   ...desk_el,
+  "login.ssoTitle": "Sign in with Nathara SSO",
+  "login.ssoHint": "The only way in — no password.",
+  "app.login.sso": "Sign in with Nathara SSO",
+  "app.login.ssoHint": "The only way in — no password.",
+  "app.forgot.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.reset.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.forbidden.title": "No HelpDesk access",
+  "app.forbidden.body": "Your SSO sign-in is valid, but this account has no HelpDesk access — contact the HelpDesk admin.",
+  "app.forbidden.backToLogin": "Back to sign in",
 };

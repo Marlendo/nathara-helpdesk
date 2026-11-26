@@ -7,11 +7,15 @@ import { contacts, db, tenants, tickets } from "@openhelpdesk/db";
 import { and, eq, isNull } from "drizzle-orm";
 import { sendTenantEmail } from "@openhelpdesk/mail";
 
-const SECRET = process.env.BETTER_AUTH_SECRET ?? "dev-secret-change-me";
+// Migrasi: Better Auth dimatikan, diganti SSO. Link CSAT memakai secret khusus;
+// link CSAT lama yang beredar jadi invalid — dapat diterima (CSAT dikirim ulang
+// per tiket resolved).
+const SECRET = process.env.CSAT_SECRET ?? process.env.ENCRYPTION_KEY ?? "";
 const BASE_DOMAIN = process.env.BASE_DOMAIN ?? "localhost:3000";
 const PROTOCOL = BASE_DOMAIN.includes("localhost") ? "http" : "https";
 
 export function csatSignature(ticketId: string, score: string): string {
+  if (!SECRET) throw new Error("[csat] CSAT_SECRET/ENCRYPTION_KEY kosong");
   return createHmac("sha256", SECRET).update(`csat:${ticketId}:${score}`).digest("hex").slice(0, 32);
 }
 

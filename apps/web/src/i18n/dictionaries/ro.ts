@@ -159,25 +159,10 @@ export const ro: Dictionary = {
 
   /* ---------- PT-07 Sign-in ---------- */
   "login.title": "Urmăriți-vă solicitările",
-  "login.magicIntro":
-    "Introduceți adresa dvs. de email: vă trimitem un link de conectare. Nicio parolă de reținut.",
   "login.email": "Email",
-  "login.sendLink": "Trimiteți-mi linkul",
-  "login.sentTitle": "Verificați-vă căsuța de email",
-  "login.sentBody": "Am trimis un link de conectare la {email}. Expiră în 15 minute.",
-  "login.sentBodyNoEmail": "Am trimis un link de conectare. Expiră în 15 minute.",
-  "login.otherAddress": "Folosiți o altă adresă",
-  "login.expired": "Acest link a expirat sau nu este valid. Solicitați unul nou.",
   "login.footer": "Încă nicio solicitare? Contul dvs. se creează automat la prima trimitere.",
 
-  /* PT-07 — the magic-link email, sent from a server action so it leaves in
-     the workspace's language like every other portal message. The subject
-     keeps {workspace} detached after a dash: the name arrives exactly as it
-     was typed, and no language can decline it. */
-  "login.emailSubject": "Linkul dvs. de conectare — {workspace}",
-  "login.emailBody":
-    "Bună ziua,\n\nApăsați pe acest link pentru a accesa solicitările dvs. (valabil 15 minute):\n{url}\n\nDacă nu ați solicitat acest link, ignorați acest email.\n\n{workspace}",
-
+  
   /* ---------- PT-08 My organisation ---------- */
   "org.intro": {
     one: "Sunteți administrator al acestei organizații. Ce configurați aici se aplică pentru {count} persoană din {org} care folosește asistența {tenant}.",
@@ -1066,7 +1051,7 @@ export const ro: Dictionary = {
     "Identitatea expeditorului a fost actualizată (trimitere administrată)",
   "app.settings.email.managedTitle": "Trimitere",
   "app.settings.email.managedIntro":
-    "Răspunsurile sunt trimise în numele dvs. de la adresa de mai jos, prin infrastructura autentificată a Open HelpDesk. Nu aveți nimic de configurat și nicio înregistrare DNS de adăugat.",
+    "Răspunsurile sunt trimise în numele dvs. de la adresa de mai jos, prin infrastructura autentificată a Nathara HelpDesk. Nu aveți nimic de configurat și nicio înregistrare DNS de adăugat.",
   "app.settings.email.managedFromLabel": "Răspunsurile sunt trimise de la",
   "app.settings.email.managedOwnDomain":
     "Folosiți propria dvs. adresă? Redirecționați-o către adresa de mai sus: emailurile primite devin tichete, iar răspunsurile pleacă în continuare de la această adresă, așa că ajung fără probleme. Dacă preferați ca răspunsurile să revină în propria dvs. căsuță, configurați mai jos o adresă de răspuns.",
@@ -1076,7 +1061,7 @@ export const ro: Dictionary = {
   "app.settings.email.connectionNoVerify": "Acest transport nu oferă un test de conexiune.",
   "app.settings.email.testEmailSubject": "Test de trimitere — {name}",
   "app.settings.email.testEmailBody":
-    "Bună ziua, {agent},\n\nAcest email confirmă că trimiterea funcționează pentru spațiul de lucru „{workspace}”.\n\nDacă îl primiți, agenții dvs. pot răspunde la tichete prin email, iar clienții dvs. vor primi confirmările de primire, linkurile de conectare la portal și sondajele de satisfacție.\n\n— Open HelpDesk",
+    "Bună ziua, {agent},\n\nAcest email confirmă că trimiterea funcționează pentru spațiul de lucru „{workspace}”.\n\nDacă îl primiți, agenții dvs. pot răspunde la tichete prin email, iar clienții dvs. vor primi confirmările de primire, linkurile de conectare la portal și sondajele de satisfacție.\n\n— Nathara HelpDesk",
   "app.settings.email.sendFailed": "Trimitere imposibilă",
 
   /* --- settings.sso --- */
@@ -1093,7 +1078,7 @@ export const ro: Dictionary = {
   "app.settings.sso.statusConnected": "Conectat",
   "app.settings.sso.statusInactive": "Inactiv",
   "app.settings.sso.samlIntro":
-    "Agenții dvs. se conectează prin furnizorul dvs. de identitate. Rolurile rămân administrate în Open HelpDesk, cu excepția cazului în care maparea atributelor este activă.",
+    "Agenții dvs. se conectează prin furnizorul dvs. de identitate. Rolurile rămân administrate în Nathara HelpDesk, cu excepția cazului în care maparea atributelor este activă.",
   "app.settings.sso.idpSection": "Furnizor de identitate",
   "app.settings.sso.issuerId": "Identificatorul emitentului (Entity ID)",
   "app.settings.sso.ssoUrl": "URL de conectare SSO",
@@ -1110,7 +1095,7 @@ export const ro: Dictionary = {
   "app.settings.sso.spMetadataUrl": "URL de metadate SP",
   "app.settings.sso.spNameIdFormat": "Format NameID",
   "app.settings.sso.attrSection": "Maparea atributelor",
-  "app.settings.sso.colOhdField": "Câmp Open HelpDesk",
+  "app.settings.sso.colOhdField": "Câmp Nathara HelpDesk",
   "app.settings.sso.colSamlAttribute": "Atribut SAML",
   "app.settings.sso.required": "Obligatoriu",
   "app.settings.sso.optional": "Opțional",
@@ -1379,13 +1364,12 @@ export const ro: Dictionary = {
   "app.settings.portal.enabledHint": "Accesibil la {host}/help",
   "app.settings.portal.kbPublishedLabel": "Bază de cunoștințe publicată",
   "app.settings.portal.kbPublishedHint": "Articolele publicate sunt vizibile fără conectare.",
-  "app.settings.portal.hidePoweredByLabel": "Ascundeți „Propulsat de Open HelpDesk”",
+  "app.settings.portal.hidePoweredByLabel": "Ascundeți „Propulsat de Nathara HelpDesk”",
   "app.settings.portal.hidePoweredByHint": "Disponibil cu Enterprise Edition.",
   "app.settings.portal.kbVisibilityLabel": "Vizibilitatea bazei de cunoștințe",
   "app.settings.portal.kbVisibilityPublic": "Publică",
   "app.settings.portal.kbVisibilityAuthenticated": "După conectare",
   "app.settings.portal.contactAuthLabel": "Autentificarea contactelor",
-  "app.settings.portal.contactAuthMagicLink": "Link magic prin email",
   "app.settings.portal.contactAuthSso": "SSO de organizație",
   "app.settings.portal.welcomeLabel": "Text de întâmpinare",
   "app.settings.portal.welcomeDefault": "Cum vă putem ajuta?",
@@ -1437,7 +1421,7 @@ export const ro: Dictionary = {
   "app.settings.portal.csatSatisfied": "Mulțumit",
   "app.settings.portal.csatDissatisfied": "Nemulțumit",
   "app.settings.portal.csatCommentPlaceholder": "Un comentariu? (opțional)",
-  "app.settings.portal.csatPoweredBy": "Propulsat de Open HelpDesk",
+  "app.settings.portal.csatPoweredBy": "Propulsat de Nathara HelpDesk",
   "app.settings.portal.csatExclusionsPlaceholder": "Adăugați o etichetă sau un formular…",
   "app.settings.portal.csatExclusionsAdd": "Adăugați o excludere",
   "app.settings.portal.csatExclusionRemove": "Eliminați {name}",
@@ -1525,7 +1509,7 @@ export const ro: Dictionary = {
     "Limita de licențe a fost atinsă ({quota}). Dezactivați un agent sau adăugați licențe.",
   "app.settings.workspace.inviteEmailSubject": "Invitație în workspace-ul {workspace}",
   "app.settings.workspace.inviteEmailBody":
-    "Ați fost invitat în workspace-ul {workspace} pe Open HelpDesk.\n\nActivați-vă accesul: {url}\n\nLinkul expiră în 7 zile. Dacă nu așteptați această invitație, ignorați acest email.",
+    "Ați fost invitat în workspace-ul {workspace} pe Nathara HelpDesk.\n\nActivați-vă accesul: {url}\n\nLinkul expiră în 7 zile. Dacă nu așteptați această invitație, ignorați acest email.",
   "app.settings.workspace.diagTitle": "Starea instalării",
   "app.settings.workspace.diagHint":
     "Verifică baza de date, emailul de ieșire și de intrare, stocarea fișierelor, cozile și criptarea. Sonda stocării scrie și apoi șterge un obiect de test.",
@@ -1557,7 +1541,7 @@ export const ro: Dictionary = {
     "Redis răspunde, dar workerul pare oprit — ultima trecere: {time}.",
   "app.settings.workspace.diagQueueWorkerOk": "Worker activ — ultima trecere: {time}.",
   "app.settings.workspace.diagCryptoDerived":
-    "Cheie derivată din BETTER_AUTH_SECRET: definiți o ENCRYPTION_KEY dedicată.",
+    "Legacy derived key: set a dedicated ENCRYPTION_KEY.",
   "app.settings.workspace.diagCryptoDev": "Cheie de dezvoltare publică: definiți ENCRYPTION_KEY.",
   "app.settings.workspace.diagMs": "{ms} ms",
   "app.settings.workspace.diagTotal": "Total: {ms} ms",
@@ -2078,7 +2062,7 @@ export const ro: Dictionary = {
   "app.settings.assistant.providerModel": "Model",
   "app.settings.assistant.providerRegion": "Regiune",
   "app.settings.assistant.providerOwn": "Propriul dvs. model",
-  "app.settings.assistant.noTraining": "Open HelpDesk nu antrenează niciodată nimic pe datele dvs., iar nici furnizorul nu o face în numele nostru.",
+  "app.settings.assistant.noTraining": "Nathara HelpDesk nu antrenează niciodată nimic pe datele dvs., iar nici furnizorul nu o face în numele nostru.",
   "app.settings.assistant.redactionNote": "Adresele de email, numerele de telefon, numerele de card, IBAN-urile, adresele IP și orice seamănă cu un secret sunt eliminate înainte ca un prompt să părăsească această instanță. Jurnalul de mai jos numără ce a fost eliminat.",
 
   "app.settings.assistant.masterCard": "Comutator general",
@@ -2317,32 +2301,18 @@ export const ro: Dictionary = {
   /* --- AG-01 Agent sign-in --- */
   "app.login.email": "Email",
   "app.login.emailPlaceholder": "dvs@companie.ro",
-  "app.login.password": "Parolă",
   "app.login.forgot": "Ați uitat parola?",
   "app.login.suspended": "Acest workspace este suspendat — contactați administratorul.",
   "app.login.invited": "Invitație acceptată — autentificați-vă pentru a continua.",
   "app.invite.title": "Alăturați-vă workspace-ului {workspace}",
-  "app.invite.subtitle": "Invitație pentru {email} — alegeți o parolă pentru a vă activa accesul.",
+  "app.invite.subtitle": "Invitation for {email} — activate, then sign in with Nathara SSO.",
   "app.invite.invalidTitle": "Invitație nevalidă sau expirată",
   "app.invite.invalidText":
     "Cereți unui administrator al workspace-ului să trimită o invitație nouă.",
   "app.invite.nameLabel": "Nume afișat",
-  "app.invite.passwordLabel": "Parolă",
   "app.invite.submit": "Activează-mi accesul",
-  "app.invite.passwordTooShort": "Parola trebuie să aibă cel puțin 8 caractere.",
   "app.invite.failed": "Activarea a eșuat. Încercați din nou sau cereți un link nou.",
-  "app.login.submit": "Conectare",
-  "app.login.pending": "Se conectează…",
-  "app.login.or": "SAU",
-  "app.login.google": "Continuați cu Google",
-  "app.login.microsoft": "Continuați cu Microsoft",
-  "app.login.badCredentials": "Date de conectare incorecte.",
-  "app.login.emailNotVerified":
-    "Verifică mai întâi adresa de email — ți-am trimis un link la înscriere.",
-  "app.login.rateLimited":
-    "Prea multe încercări de conectare. Așteptați câteva secunde înainte de a încerca din nou.",
   "app.login.notAMember": "Această identitate nu este membră a acestui spațiu de lucru.",
-  "app.login.providerMissing": "Acest furnizor nu este configurat pe această instanță.",
   "app.forgot.title": "Resetați-vă parola",
   "app.forgot.body": "Introduceți adresa de e-mail și vă trimitem un link pentru a seta o parolă nouă.",
   "app.forgot.submit": "Trimiteți linkul de resetare",
@@ -2369,13 +2339,10 @@ export const ro: Dictionary = {
      and the accent colour (the same controls as in ST-01), and the Owner /
      Admin / Agent / Viewer roles, which are not translated. */
 
-
   "app.onboarding.stepTeam": "Echipă",
   "app.onboarding.stepTeamHint": "Invitați agenții",
 
-
   "app.onboarding.emailTitle": "Primirea emailurilor dvs.",
-
 
   /* {address} is rendered in a monospace font: the sentence is split
      around the parameter, so it must remain a single sentence. */
@@ -2397,7 +2364,7 @@ export const ro: Dictionary = {
   "app.onboarding.itemEmailDone": "{address} transformă deja e-mailurile primite în tichete.",
   "app.onboarding.ownAddressStep2":
     "Trimiteți un mesaj de test: primul e-mail primit confirmă redirecționarea.",
-  "app.onboarding.ownAddressLabel": "Adresa de asistență Open HelpDesk",
+  "app.onboarding.ownAddressLabel": "Adresa de asistență Nathara HelpDesk",
   "app.onboarding.ownAddressStep1":
     "În setările acelei căsuțe (Gmail, Microsoft 365…), adăugați o redirecționare către:",
   "app.onboarding.ownAddressLede":
@@ -2406,7 +2373,6 @@ export const ro: Dictionary = {
   "app.onboarding.checklistBody":
     "Patru pași până la primul tichet. Toate se pot face și mai târziu, din administrare.",
   "app.onboarding.welcome": "Bun venit, {name} 👋",
-
 
   /* ================= Text formerly hard-coded in French ================= */
 
@@ -2489,4 +2455,13 @@ export const ro: Dictionary = {
   "app.kb.tplReleaseTitle": "Noutăți în [data sau versiunea]",
   "app.kb.tplReleaseBody": "## Noutăți\n\n- **[Numele funcționalității]** — [ce permite, din perspectiva utilizatorului].\n\n## Îmbunătățiri\n\n- [Ce devine mai simplu sau mai rapid.]\n\n## Corecții\n\n- [Problema corectată, formulată așa cum o resimțea clientul.]\n\n> Aceste modificări sunt deja active în spațiul dvs., nu este necesară nicio\n> acțiune din partea dvs.\n",
   ...desk_ro,
+  "login.ssoTitle": "Sign in with Nathara SSO",
+  "login.ssoHint": "The only way in — no password.",
+  "app.login.sso": "Sign in with Nathara SSO",
+  "app.login.ssoHint": "The only way in — no password.",
+  "app.forgot.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.reset.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.forbidden.title": "No HelpDesk access",
+  "app.forbidden.body": "Your SSO sign-in is valid, but this account has no HelpDesk access — contact the HelpDesk admin.",
+  "app.forbidden.backToLogin": "Back to sign in",
 };

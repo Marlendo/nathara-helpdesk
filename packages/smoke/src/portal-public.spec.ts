@@ -201,16 +201,16 @@ test.describe("Public portal", () => {
     // The copyright is always there, whatever the setting.
     await expect(footer).toContainText(new RegExp(`© ${new Date().getFullYear()}`));
 
-    // “Powered by Open HelpDesk” depends on ST-09 (“Hide Powered by”, gated by
+    // “Powered by Nathara HelpDesk” depends on ST-09 (“Hide Powered by”, gated by
     // an entitlement): a smoke test must not presume a setting it does not
     // drive. So only consistency is checked — if the mention is there, the
     // sentence is glued back together around its link, which is the real risk
     // (it is split up to keep each language's word order). Hiding it is covered
     // by settings-toggles.
-    const mention = footer.getByRole("link", { name: "Open HelpDesk" });
+    const mention = footer.getByRole("link", { name: "Nathara HelpDesk" });
     if ((await mention.count()) > 0) {
-      await expect(footer).toContainText("Powered by Open HelpDesk");
-      await expect(mention).toHaveAttribute("href", "https://open-helpdesk.com");
+      await expect(footer).toContainText("Powered by Nathara HelpDesk");
+      await expect(mention).toHaveAttribute("href", "https://help-desk.nathara.ac.id");
     }
   });
 });

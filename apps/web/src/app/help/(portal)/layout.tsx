@@ -185,8 +185,8 @@ export default async function PortalChromeLayout({ children }: { children: React
                position so that each language keeps its own word order. */
             <span>
               {poweredBefore}
-              <a href="https://open-helpdesk.com" className="pt-link">
-                Open HelpDesk
+              <a href="https://help-desk.nathara.ac.id" className="pt-link">
+                Nathara HelpDesk
               </a>
               {poweredAfter}
             </span>

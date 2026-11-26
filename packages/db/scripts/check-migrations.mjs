@@ -46,7 +46,7 @@ const journal = join(META, "_journal.json");
 const journalBefore = readFileSync(journal, "utf8");
 
 try {
-  execFileSync("pnpm", ["exec", "drizzle-kit", "generate"], {
+  execFileSync("bun", ["x", "drizzle-kit", "generate"], {
     cwd: ROOT,
     stdio: "pipe",
     env: {

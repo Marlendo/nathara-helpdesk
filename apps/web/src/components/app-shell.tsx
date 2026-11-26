@@ -23,7 +23,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useT } from "@/i18n/client";
-import { authClient } from "@/lib/auth-client";
 import { setAvailability, markNotificationsRead } from "@/app/app/shell-actions";
 
 export type ShellCounts = {
@@ -744,7 +743,7 @@ export function TopBar({
                 type="button"
                 onClick={async () => {
                   setOpen("none");
-                  await authClient.signOut();
+                  await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
                   router.push("/login");
                   router.refresh();
                 }}

@@ -143,25 +143,10 @@ export const bg: Dictionary = {
 
   /* ---------- PT-07 Sign-in ---------- */
   "login.title": "Проследяване на заявките Ви",
-  "login.magicIntro":
-    "Въведете имейла си и ще Ви изпратим линк за вход. Няма парола за помнене.",
   "login.email": "Имейл",
-  "login.sendLink": "Получаване на линка",
-  "login.sentTitle": "Проверете входящата си поща",
-  "login.sentBody": "Изпратихме линк за вход на {email}. Той изтича след 15 минути.",
-  "login.sentBodyNoEmail": "Изпратихме Ви линк за вход. Той изтича след 15 минути.",
-  "login.otherAddress": "Използване на друг адрес",
-  "login.expired": "Този линк е изтекъл или е невалиден. Заявете нов.",
   "login.footer": "Още нямате заявки? Профилът Ви се създава автоматично при първата заявка.",
 
-  /* PT-07 — the magic-link email, sent from a server action so it leaves in
-     the workspace's language like every other portal message. The subject
-     keeps {workspace} detached after a dash: the name arrives exactly as it
-     was typed, and no language can decline it. */
-  "login.emailSubject": "Вашият линк за вход — {workspace}",
-  "login.emailBody":
-    "Здравейте,\n\nНатиснете този линк, за да отворите заявките си (валиден 15 минути):\n{url}\n\nАко не сте заявили това, игнорирайте този имейл.\n\n{workspace}",
-
+  
   /* ---------- PT-08 My organisation ---------- */
   "org.intro": {
     one: "Вие сте администратор на тази организация. Настройките, които правите тук, се прилагат за {count} служител от {org}, който използва поддръжката на {tenant}.",
@@ -981,7 +966,7 @@ export const bg: Dictionary = {
     "Обновена самоличност на изпращача (управлявано изпращане)",
   "app.settings.email.managedTitle": "Изпращане",
   "app.settings.email.managedIntro":
-    "Отговорите се изпращат от Ваше име от адреса по-долу, през собствената удостоверена инфраструктура на Open HelpDesk. Няма нищо за конфигуриране и няма DNS запис за добавяне.",
+    "Отговорите се изпращат от Ваше име от адреса по-долу, през собствената удостоверена инфраструктура на Nathara HelpDesk. Няма нищо за конфигуриране и няма DNS запис за добавяне.",
   "app.settings.email.managedFromLabel": "Отговорите се изпращат от",
   "app.settings.email.managedOwnDomain":
     "Използвате свой собствен адрес? Пренасочете го към адреса по-горе: входящата поща се превръща в тикети, а отговорите продължават да излизат от този адрес, така че да продължават да пристигат. Задайте адрес за отговор по-долу, ако предпочитате отговорите да се връщат във Вашата пощенска кутия.",
@@ -992,7 +977,7 @@ export const bg: Dictionary = {
   "app.settings.email.connectionNoVerify": "Този транспорт не предлага тест на връзката.",
   "app.settings.email.testEmailSubject": "Тест на изпращането — {name}",
   "app.settings.email.testEmailBody":
-    "Здравейте, {agent},\n\nТози имейл потвърждава, че изпращането работи за работното пространство „{workspace}“.\n\nАко го получавате, Вашите агенти могат да отговарят на тикети по имейл, а клиентите Ви ще получават потвърждения за получаване, линкове за вход в портала и анкети за удовлетвореност.\n\n— Open HelpDesk",
+    "Здравейте, {agent},\n\nТози имейл потвърждава, че изпращането работи за работното пространство „{workspace}“.\n\nАко го получавате, Вашите агенти могат да отговарят на тикети по имейл, а клиентите Ви ще получават потвърждения за получаване, линкове за вход в портала и анкети за удовлетвореност.\n\n— Nathara HelpDesk",
   "app.settings.email.sendFailed": "Изпращането е невъзможно",
 
   /* --- settings.sso --- */
@@ -1009,7 +994,7 @@ export const bg: Dictionary = {
   "app.settings.sso.statusConnected": "Свързано",
   "app.settings.sso.statusInactive": "Неактивно",
   "app.settings.sso.samlIntro":
-    "Агентите Ви влизат през Вашия доставчик на идентичност. Ролите продължават да се управляват в Open HelpDesk, освен ако съпоставянето на атрибути е активно.",
+    "Агентите Ви влизат през Вашия доставчик на идентичност. Ролите продължават да се управляват в Nathara HelpDesk, освен ако съпоставянето на атрибути е активно.",
   "app.settings.sso.idpSection": "Доставчик на идентичност",
   "app.settings.sso.issuerId": "Идентификатор на издателя (Entity ID)",
   "app.settings.sso.ssoUrl": "URL за вход чрез SSO",
@@ -1026,7 +1011,7 @@ export const bg: Dictionary = {
   "app.settings.sso.spMetadataUrl": "URL на SP метаданните",
   "app.settings.sso.spNameIdFormat": "Формат на NameID",
   "app.settings.sso.attrSection": "Съпоставяне на атрибутите",
-  "app.settings.sso.colOhdField": "Поле в Open HelpDesk",
+  "app.settings.sso.colOhdField": "Поле в Nathara HelpDesk",
   "app.settings.sso.colSamlAttribute": "SAML атрибут",
   "app.settings.sso.required": "Задължително",
   "app.settings.sso.optional": "По желание",
@@ -1257,13 +1242,12 @@ export const bg: Dictionary = {
   "app.settings.portal.enabledHint": "Достъпен на {host}/help",
   "app.settings.portal.kbPublishedLabel": "Базата знания е публикувана",
   "app.settings.portal.kbPublishedHint": "Публикуваните статии се виждат без вход.",
-  "app.settings.portal.hidePoweredByLabel": "Скриване на „Задвижвано от Open HelpDesk“",
+  "app.settings.portal.hidePoweredByLabel": "Скриване на „Задвижвано от Nathara HelpDesk“",
   "app.settings.portal.hidePoweredByHint": "Достъпно с Enterprise Edition.",
   "app.settings.portal.kbVisibilityLabel": "Видимост на базата знания",
   "app.settings.portal.kbVisibilityPublic": "Публична",
   "app.settings.portal.kbVisibilityAuthenticated": "Само след вход",
   "app.settings.portal.contactAuthLabel": "Удостоверяване на контактите",
-  "app.settings.portal.contactAuthMagicLink": "Магически линк по имейл",
   "app.settings.portal.contactAuthSso": "SSO на организацията",
   "app.settings.portal.welcomeLabel": "Приветстващ текст",
   "app.settings.portal.welcomeDefault": "Как можем да Ви помогнем?",
@@ -1311,7 +1295,7 @@ export const bg: Dictionary = {
   "app.settings.portal.csatSatisfied": "Доволен",
   "app.settings.portal.csatDissatisfied": "Недоволен",
   "app.settings.portal.csatCommentPlaceholder": "Имате ли коментар? (по желание)",
-  "app.settings.portal.csatPoweredBy": "Задвижвано от Open HelpDesk",
+  "app.settings.portal.csatPoweredBy": "Задвижвано от Nathara HelpDesk",
   "app.settings.portal.csatExclusionsPlaceholder": "Добавяне на етикет или формуляр…",
   "app.settings.portal.csatExclusionsAdd": "Добавяне на изключение",
   "app.settings.portal.csatExclusionRemove": "Премахване на {name}",
@@ -1393,7 +1377,7 @@ export const bg: Dictionary = {
     "Достигнат е лимитът на местата ({quota}). Деактивирайте агент или добавете места.",
   "app.settings.workspace.inviteEmailSubject": "Покана за работното пространство {workspace}",
   "app.settings.workspace.inviteEmailBody":
-    "Поканени сте в работното пространство {workspace} в Open HelpDesk.\n\nАктивирайте достъпа си: {url}\n\nВръзката изтича след 7 дни. Ако не сте очаквали тази покана, игнорирайте този имейл.",
+    "Поканени сте в работното пространство {workspace} в Nathara HelpDesk.\n\nАктивирайте достъпа си: {url}\n\nВръзката изтича след 7 дни. Ако не сте очаквали тази покана, игнорирайте този имейл.",
   "app.settings.workspace.diagTitle": "Състояние на инсталацията",
   "app.settings.workspace.diagHint":
     "Проверява базата данни, изходящата и входящата поща, файловото хранилище, опашките и шифроването. Сондата на хранилището записва и после изтрива тестов обект.",
@@ -1425,7 +1409,7 @@ export const bg: Dictionary = {
     "Redis отговаря, но worker-ът изглежда спрян — последно преминаване: {time}.",
   "app.settings.workspace.diagQueueWorkerOk": "Worker-ът е активен — последно преминаване: {time}.",
   "app.settings.workspace.diagCryptoDerived":
-    "Ключ, извлечен от BETTER_AUTH_SECRET: задайте отделен ENCRYPTION_KEY.",
+    "Legacy derived key: set a dedicated ENCRYPTION_KEY.",
   "app.settings.workspace.diagCryptoDev": "Публичен ключ за разработка: задайте ENCRYPTION_KEY.",
   "app.settings.workspace.diagMs": "{ms} ms",
   "app.settings.workspace.diagTotal": "Общо: {ms} ms",
@@ -1907,7 +1891,7 @@ export const bg: Dictionary = {
   "app.settings.assistant.providerModel": "Модел",
   "app.settings.assistant.providerRegion": "Регион",
   "app.settings.assistant.providerOwn": "Ваш собствен модел",
-  "app.settings.assistant.noTraining": "Open HelpDesk никога не обучава нищо върху Вашите данни, нито доставчикът прави това от наше име.",
+  "app.settings.assistant.noTraining": "Nathara HelpDesk никога не обучава нищо върху Вашите данни, нито доставчикът прави това от наше име.",
   "app.settings.assistant.redactionNote": "Имейл адреси, телефонни номера, номера на карти, IBAN, IP адреси и всичко, което изглежда като тайна, се премахват, преди промптът да напусне тази инстанция. Дневникът по-долу отчита какво е премахнато.",
 
   "app.settings.assistant.masterCard": "Главен превключвател",
@@ -2143,7 +2127,6 @@ export const bg: Dictionary = {
   /* --- AG-01 Agent sign-in --- */
   "app.login.email": "Имейл",
   "app.login.emailPlaceholder": "ivan@firma.bg",
-  "app.login.password": "Парола",
   "app.login.forgot": "Забравена парола?",
   "app.login.suspended": "Това работно пространство е спряно — свържете се с вашия администратор.",
   "app.login.invited": "Поканата е приета — влезте, за да продължите.",
@@ -2153,22 +2136,9 @@ export const bg: Dictionary = {
   "app.invite.invalidText":
     "Помолете администратор на работното пространство да изпрати нова покана.",
   "app.invite.nameLabel": "Показвано име",
-  "app.invite.passwordLabel": "Парола",
   "app.invite.submit": "Активиране на достъпа ми",
-  "app.invite.passwordTooShort": "Паролата трябва да съдържа поне 8 знака.",
   "app.invite.failed": "Активирането не бе успешно. Опитайте отново или поискайте нова връзка.",
-  "app.login.submit": "Вход",
-  "app.login.pending": "Влизане…",
-  "app.login.or": "ИЛИ",
-  "app.login.google": "Продължаване с Google",
-  "app.login.microsoft": "Продължаване с Microsoft",
-  "app.login.badCredentials": "Неправилни данни за вход.",
-  "app.login.emailNotVerified":
-    "Първо потвърдете имейл адреса си — изпратихме ви линк при регистрацията.",
-  "app.login.rateLimited":
-    "Твърде много опити за вход. Изчакайте няколко секунди, преди да опитате отново.",
   "app.login.notAMember": "Тази идентичност не е член на това работно пространство.",
-  "app.login.providerMissing": "Този доставчик не е конфигуриран в тази инстанция.",
   "app.forgot.title": "Нулиране на паролата",
   "app.forgot.body": "Въведете имейла си и ще ви изпратим връзка за задаване на нова парола.",
   "app.forgot.submit": "Изпращане на връзката за нулиране",
@@ -2190,13 +2160,10 @@ export const bg: Dictionary = {
 
   /* ===================== AG-02 Onboarding ===================== */
 
-
   "app.onboarding.stepTeam": "Екип",
   "app.onboarding.stepTeamHint": "Поканване на агентите",
 
-
   "app.onboarding.emailTitle": "Получаване на Вашите имейли",
-
 
   "app.onboarding.openInbox": "Отваряне на входящите",
   "app.onboarding.setUp": "Настройване",
@@ -2215,7 +2182,7 @@ export const bg: Dictionary = {
   "app.onboarding.itemEmailDone": "{address} вече превръща получените имейли в тикети.",
   "app.onboarding.ownAddressStep2":
     "Изпратете тестово съобщение: първият получен имейл потвърждава пренасочването.",
-  "app.onboarding.ownAddressLabel": "Адрес за поддръжка Open HelpDesk",
+  "app.onboarding.ownAddressLabel": "Адрес за поддръжка Nathara HelpDesk",
   "app.onboarding.ownAddressStep1":
     "В настройките на тази пощенска кутия (Gmail, Microsoft 365…) добавете пренасочване към:",
   "app.onboarding.ownAddressLede":
@@ -2224,7 +2191,6 @@ export const bg: Dictionary = {
   "app.onboarding.checklistBody":
     "Четири стъпки до първия тикет. Всичко може да се направи и по-късно от администрацията.",
   "app.onboarding.welcome": "Добре дошли, {name} 👋",
-
 
 /* ================= Text formerly hard-coded in French ================= */
 
@@ -2295,4 +2261,13 @@ export const bg: Dictionary = {
   "app.kb.tplReleaseTitle": "Новото в [дата или версия]",
   "app.kb.tplReleaseBody": "## Новости\n\n- **[Име на функционалността]** — [какво позволява тя за потребителя].\n\n## Подобрения\n\n- [Какво става по-лесно или по-бързо.]\n\n## Корекции\n\n- [Отстраненият проблем, формулиран както клиентът го е усещал.]\n\n> Тези промени вече са активни във Вашето работно пространство, не е\n> необходимо действие от Ваша страна.\n",
   ...desk_bg,
+  "login.ssoTitle": "Sign in with Nathara SSO",
+  "login.ssoHint": "The only way in — no password.",
+  "app.login.sso": "Sign in with Nathara SSO",
+  "app.login.ssoHint": "The only way in — no password.",
+  "app.forgot.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.reset.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.forbidden.title": "No HelpDesk access",
+  "app.forbidden.body": "Your SSO sign-in is valid, but this account has no HelpDesk access — contact the HelpDesk admin.",
+  "app.forbidden.backToLogin": "Back to sign in",
 };

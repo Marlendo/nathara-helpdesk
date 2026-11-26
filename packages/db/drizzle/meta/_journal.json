@@ -211,6 +211,13 @@
       "when": 1790451781514,
       "tag": "0029_wide_darkstar",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1795704654216,
+      "tag": "0030_whole_millenium_guard",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { forbidden } from "next/navigation";
 import { headers } from "next/headers";
 import { and, count, eq, inArray, isNull } from "drizzle-orm";
 import {
@@ -11,6 +12,7 @@ import {
   tickets,
 } from "@openhelpdesk/db";
 import { isManager, requireAgent } from "@/lib/session";
+import { isSsoAdmin } from "@/lib/sso";
 import { requireTenant } from "@/lib/tenant";
 import { billingOf, entitlementsFor } from "@/lib/entitlements";
 
@@ -32,7 +34,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // Ahead of requireAgent, which would send an invented subdomain to /login
   // instead of answering the 404 it deserves (see requireTenant).
   await requireTenant();
-  const { tenant, agent } = await requireAgent();
+  const { tenant, agent, sso } = await requireAgent();
+  // Guard kanonis SSO: role == 'admin' AND scope == 'HELPDESK' (exact-match,
+  // default deny). Selain itu → 403 jelas (forbidden.tsx), bukan login loop.
+  if (!isSsoAdmin(sso.role, sso.scope)) {
+    forbidden();
+  }
   const t0 = await getT();
 
   // Suspended workspace (unpaid, trial over…): everything is blocked, except —

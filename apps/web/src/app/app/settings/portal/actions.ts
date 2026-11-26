@@ -12,7 +12,7 @@ type PortalConfig = {
   kbPublished?: boolean;
   hidePoweredBy?: boolean;
   kbVisibility?: "public" | "authenticated";
-  contactAuth?: "magic_link" | "sso";
+  contactAuth?: "sso";
   welcomeText?: string;
   widget?: { enabled?: boolean; color?: string; position?: "right" | "left"; title?: string };
 };
@@ -33,7 +33,7 @@ export async function savePortalConfig(formData: FormData) {
       // "Hide Powered by" — available from the Pro plan only.
       hidePoweredBy: ent.multiBrand ? formData.get("hidePoweredBy") === "on" : false,
       kbVisibility: formData.get("kbVisibility") === "authenticated" ? "authenticated" : "public",
-      contactAuth: formData.get("contactAuth") === "sso" ? "sso" : "magic_link",
+      contactAuth: "sso",
       welcomeText:
         String(formData.get("welcomeText") ?? "").trim().slice(0, 200) || undefined,
     };

@@ -165,26 +165,11 @@ export const lv: Dictionary = {
 
   /* ---------- PT-07 Sign-in ---------- */
   "login.title": "Sekojiet saviem pieprasījumiem",
-  "login.magicIntro":
-    "Norādiet savu e-pasta adresi — nosūtīsim pieteikšanās saiti. Parole nav jāatceras.",
   "login.email": "E-pasts",
-  "login.sendLink": "Saņemt saiti",
-  "login.sentTitle": "Pārbaudiet savu iesūtni",
-  "login.sentBody": "Nosūtījām pieteikšanās saiti uz {email}. Tā zaudē spēku pēc 15 minūtēm.",
-  "login.sentBodyNoEmail": "Nosūtījām jums pieteikšanās saiti. Tā zaudē spēku pēc 15 minūtēm.",
-  "login.otherAddress": "Izmantot citu adresi",
-  "login.expired": "Šī saite ir novecojusi vai nederīga. Pieprasiet jaunu.",
   "login.footer":
     "Vēl nav neviena pieprasījuma? Konts tiek izveidots automātiski līdz ar pirmo pieprasījumu.",
 
-  /* PT-07 — the magic-link email, sent from a server action so it leaves in
-     the workspace's language like every other portal message. The subject
-     keeps {workspace} detached after a dash: the name arrives exactly as it
-     was typed, and no language can decline it. */
-  "login.emailSubject": "Jūsu pieteikšanās saite — {workspace}",
-  "login.emailBody":
-    "Sveicināti!\n\nNoklikšķiniet uz šīs saites, lai piekļūtu saviem pieprasījumiem (saite ir derīga 15 minūtes):\n{url}\n\nJa neesat šo saiti pieprasījis, ignorējiet šo e-pastu.\n\n{workspace}",
-
+  
   /* ---------- PT-08 My organisation ---------- */
   "org.intro": {
     zero: "Jums ir šīs organizācijas administratora tiesības. Atbalsta dienestu „{tenant}“ izmanto {count} organizācijas „{org}“ darbinieku, un šeit veiktie iestatījumi attiecas uz viņiem.",
@@ -1062,7 +1047,7 @@ export const lv: Dictionary = {
     "Atjaunināta sūtītāja identitāte (pārvaldīta nosūtīšana)",
   "app.settings.email.managedTitle": "Nosūtīšana",
   "app.settings.email.managedIntro":
-    "Atbildes jūsu vietā tiek sūtītas no zemāk norādītās adreses, izmantojot pašas Open HelpDesk autentificēto infrastruktūru. Nekas nav jākonfigurē un nav jāpievieno neviens DNS ieraksts.",
+    "Atbildes jūsu vietā tiek sūtītas no zemāk norādītās adreses, izmantojot pašas Nathara HelpDesk autentificēto infrastruktūru. Nekas nav jākonfigurē un nav jāpievieno neviens DNS ieraksts.",
   "app.settings.email.managedFromLabel": "Atbildes tiek sūtītas no",
   "app.settings.email.managedOwnDomain":
     "Vai izmantojat savu adresi? Pārsūtiet to uz augstāk norādīto adresi: ienākošais pasts kļūst par pieteikumiem, un atbildes joprojām tiek sūtītas no šīs adreses, tāpēc tās turpina nonākt pie adresātiem. Ja vēlaties, lai atbildes atgrieztos jūsu pastkastē, zemāk norādiet atbildes adresi.",
@@ -1072,7 +1057,7 @@ export const lv: Dictionary = {
   "app.settings.email.connectionNoVerify": "Šim transportam nav savienojuma pārbaudes.",
   "app.settings.email.testEmailSubject": "Nosūtīšanas pārbaude — {name}",
   "app.settings.email.testEmailBody":
-    "Sveicināti!\n\nSaņēmējs: {agent}\n\nŠis e-pasts apliecina, ka nosūtīšana darbvietā „{workspace}“ darbojas.\n\nJa to saņemat, jūsu aģenti var atbildēt uz pieteikumiem e-pastā, bet klienti saņems saņemšanas apstiprinājumus, portāla pieteikšanās saites un apmierinātības aptaujas.\n\n— Open HelpDesk",
+    "Sveicināti!\n\nSaņēmējs: {agent}\n\nŠis e-pasts apliecina, ka nosūtīšana darbvietā „{workspace}“ darbojas.\n\nJa to saņemat, jūsu aģenti var atbildēt uz pieteikumiem e-pastā, bet klienti saņems saņemšanas apstiprinājumus, portāla pieteikšanās saites un apmierinātības aptaujas.\n\n— Nathara HelpDesk",
   "app.settings.email.sendFailed": "Nosūtīšana neizdevās",
 
   /* --- settings.sso --- */
@@ -1089,7 +1074,7 @@ export const lv: Dictionary = {
   "app.settings.sso.statusConnected": "Savienots",
   "app.settings.sso.statusInactive": "Neaktīvs",
   "app.settings.sso.samlIntro":
-    "Jūsu aģenti piesakās caur jūsu identitātes nodrošinātāju. Lomas joprojām tiek pārvaldītas Open HelpDesk, ja vien nav ieslēgta atribūtu kartēšana.",
+    "Jūsu aģenti piesakās caur jūsu identitātes nodrošinātāju. Lomas joprojām tiek pārvaldītas Nathara HelpDesk, ja vien nav ieslēgta atribūtu kartēšana.",
   "app.settings.sso.idpSection": "Identitātes nodrošinātājs",
   "app.settings.sso.issuerId": "Izsniedzēja ID (Entity ID)",
   "app.settings.sso.ssoUrl": "SSO pieteikšanās URL",
@@ -1106,7 +1091,7 @@ export const lv: Dictionary = {
   "app.settings.sso.spMetadataUrl": "SP metadatu URL",
   "app.settings.sso.spNameIdFormat": "NameID formāts",
   "app.settings.sso.attrSection": "Atribūtu kartēšana",
-  "app.settings.sso.colOhdField": "Open HelpDesk lauks",
+  "app.settings.sso.colOhdField": "Nathara HelpDesk lauks",
   "app.settings.sso.colSamlAttribute": "SAML atribūts",
   "app.settings.sso.required": "Obligāts",
   "app.settings.sso.optional": "Neobligāts",
@@ -1374,13 +1359,12 @@ export const lv: Dictionary = {
   "app.settings.portal.enabledHint": "Pieejams: {host}/help",
   "app.settings.portal.kbPublishedLabel": "Zināšanu bāze publicēta",
   "app.settings.portal.kbPublishedHint": "Publicētie raksti ir redzami bez pieteikšanās.",
-  "app.settings.portal.hidePoweredByLabel": "Slēpt „Nodrošina Open HelpDesk“",
+  "app.settings.portal.hidePoweredByLabel": "Slēpt „Nodrošina Nathara HelpDesk“",
   "app.settings.portal.hidePoweredByHint": "Pieejams ar izdevumu Enterprise Edition.",
   "app.settings.portal.kbVisibilityLabel": "Zināšanu bāzes redzamība",
   "app.settings.portal.kbVisibilityPublic": "Publiska",
   "app.settings.portal.kbVisibilityAuthenticated": "Tikai pēc pieteikšanās",
   "app.settings.portal.contactAuthLabel": "Kontaktpersonu autentifikācija",
-  "app.settings.portal.contactAuthMagicLink": "Maģiskā saite e-pastā",
   "app.settings.portal.contactAuthSso": "Organizācijas SSO",
   "app.settings.portal.welcomeLabel": "Sveiciena teksts",
   "app.settings.portal.welcomeDefault": "Kā varam palīdzēt?",
@@ -1430,7 +1414,7 @@ export const lv: Dictionary = {
   "app.settings.portal.csatSatisfied": "Apmierināts",
   "app.settings.portal.csatDissatisfied": "Neapmierināts",
   "app.settings.portal.csatCommentPlaceholder": "Vai vēlaties kaut ko piebilst? (nav obligāti)",
-  "app.settings.portal.csatPoweredBy": "Nodrošina Open HelpDesk",
+  "app.settings.portal.csatPoweredBy": "Nodrošina Nathara HelpDesk",
   "app.settings.portal.csatExclusionsPlaceholder": "Pievienot birku vai veidlapu…",
   "app.settings.portal.csatExclusionsAdd": "Pievienot izņēmumu",
   "app.settings.portal.csatExclusionRemove": "Noņemt izņēmumu „{name}“",
@@ -1520,7 +1504,7 @@ export const lv: Dictionary = {
     "Sasniegts licenču limits ({quota}). Deaktivizējiet aģentu vai pievienojiet licences.",
   "app.settings.workspace.inviteEmailSubject": "Ielūgums darbvietā {workspace}",
   "app.settings.workspace.inviteEmailBody":
-    "Jūs esat uzaicināts darbvietā {workspace} platformā Open HelpDesk.\n\nAktivizējiet savu piekļuvi: {url}\n\nSaite zaudēs spēku pēc 7 dienām. Ja šo ielūgumu negaidījāt, ignorējiet šo e-pastu.",
+    "Jūs esat uzaicināts darbvietā {workspace} platformā Nathara HelpDesk.\n\nAktivizējiet savu piekļuvi: {url}\n\nSaite zaudēs spēku pēc 7 dienām. Ja šo ielūgumu negaidījāt, ignorējiet šo e-pastu.",
   "app.settings.workspace.diagTitle": "Instalācijas stāvoklis",
   "app.settings.workspace.diagHint":
     "Pārbauda datubāzi, izejošo un ienākošo e-pastu, failu krātuvi, rindas un šifrēšanu. Krātuves zonde ieraksta un pēc tam izdzēš testa objektu.",
@@ -1553,7 +1537,7 @@ export const lv: Dictionary = {
     "Redis atbild, bet worker šķiet apturēts — pēdējā izpilde: {time}.",
   "app.settings.workspace.diagQueueWorkerOk": "Worker aktīvs — pēdējā izpilde: {time}.",
   "app.settings.workspace.diagCryptoDerived":
-    "Atslēga atvasināta no BETTER_AUTH_SECRET: iestatiet atsevišķu ENCRYPTION_KEY.",
+    "Legacy derived key: set a dedicated ENCRYPTION_KEY.",
   "app.settings.workspace.diagCryptoDev": "Publiska izstrādes atslēga: iestatiet ENCRYPTION_KEY.",
   "app.settings.workspace.diagMs": "{ms} ms",
   "app.settings.workspace.diagTotal": "Kopā: {ms} ms",
@@ -2068,7 +2052,7 @@ export const lv: Dictionary = {
   "app.settings.assistant.providerModel": "Modelis",
   "app.settings.assistant.providerRegion": "Reģions",
   "app.settings.assistant.providerOwn": "Nodrošina šī darbvieta",
-  "app.settings.assistant.noTraining": "Open HelpDesk nekad neapmāca neko ar jūsu datiem, un nodrošinātājs mūsu vārdā to arī nedara.",
+  "app.settings.assistant.noTraining": "Nathara HelpDesk nekad neapmāca neko ar jūsu datiem, un nodrošinātājs mūsu vārdā to arī nedara.",
   "app.settings.assistant.redactionNote": "E-pasta adreses, tālruņa numuri, kartes numuri, IBAN, IP adreses un viss, kas izskatās pēc noslēpuma, tiek izņemts, pirms uzvedne atstāj šo instanci. Zemāk esošais žurnāls uzskaita, kas tika izņemts.",
 
   "app.settings.assistant.masterCard": "Galvenais slēdzis",
@@ -2306,32 +2290,17 @@ export const lv: Dictionary = {
   /* --- AG-01 Agent sign-in --- */
   "app.login.email": "E-pasts",
   "app.login.emailPlaceholder": "jus@uznemums.lv",
-  "app.login.password": "Parole",
   "app.login.forgot": "Aizmirsāt paroli?",
   "app.login.suspended": "Šī darbvieta ir apturēta — sazinieties ar savu administratoru.",
   "app.login.invited": "Ielūgums pieņemts — pierakstieties, lai turpinātu.",
   "app.invite.title": "Pievienoties darbvietai {workspace}",
-  "app.invite.subtitle":
-    "Ielūgums adresātam {email} — izvēlieties paroli, lai aktivizētu piekļuvi.",
+  "app.invite.subtitle": "Invitation for {email} — activate, then sign in with Nathara SSO.",
   "app.invite.invalidTitle": "Nederīgs vai beidzies ielūgums",
   "app.invite.invalidText": "Palūdziet darbvietas administratoram nosūtīt jaunu ielūgumu.",
   "app.invite.nameLabel": "Attēlotais vārds",
-  "app.invite.passwordLabel": "Parole",
   "app.invite.submit": "Aktivizēt manu piekļuvi",
-  "app.invite.passwordTooShort": "Parolei jābūt vismaz 8 rakstzīmes garai.",
   "app.invite.failed": "Aktivizēšana neizdevās. Mēģiniet vēlreiz vai pieprasiet jaunu saiti.",
-  "app.login.submit": "Pieteikties",
-  "app.login.pending": "Notiek pieteikšanās…",
-  "app.login.or": "VAI",
-  "app.login.google": "Turpināt ar Google",
-  "app.login.microsoft": "Turpināt ar Microsoft",
-  "app.login.badCredentials": "Nepareizi pieteikšanās dati.",
-  "app.login.emailNotVerified":
-    "Vispirms apstipriniet savu e-pasta adresi — reģistrējoties nosūtījām jums saiti.",
-  "app.login.rateLimited":
-    "Pārāk daudz pieteikšanās mēģinājumu. Pagaidiet dažas sekundes, pirms mēģināt vēlreiz.",
   "app.login.notAMember": "Šī identitāte nav šīs darbvietas dalībnieks.",
-  "app.login.providerMissing": "Šis nodrošinātājs šajā instancē nav konfigurēts.",
   "app.forgot.title": "Atiestatiet paroli",
   "app.forgot.body": "Ievadiet savu e-pastu, un mēs nosūtīsim jums saiti jaunas paroles iestatīšanai.",
   "app.forgot.submit": "Nosūtīt atiestatīšanas saiti",
@@ -2358,13 +2327,10 @@ export const lv: Dictionary = {
      and the accent colour (the same controls as in ST-01), and the Owner /
      Admin / Agent / Viewer roles. */
 
-
   "app.onboarding.stepTeam": "Komanda",
   "app.onboarding.stepTeamHint": "Uzaicināt aģentus",
 
-
   "app.onboarding.emailTitle": "Saņemiet savus e-pastus",
-
 
   /* {address} is rendered in a monospace font: the sentence is split
      around the parameter, so it must remain a single sentence. */
@@ -2385,7 +2351,7 @@ export const lv: Dictionary = {
   "app.onboarding.itemEmailDone": "{address} jau pārvērš saņemtos e-pastus pieteikumos.",
   "app.onboarding.ownAddressStep2":
     "Nosūtiet testa ziņojumu: pirmais saņemtais e-pasts apstiprinās pāradresāciju.",
-  "app.onboarding.ownAddressLabel": "Open HelpDesk atbalsta adrese",
+  "app.onboarding.ownAddressLabel": "Nathara HelpDesk atbalsta adrese",
   "app.onboarding.ownAddressStep1":
     "Šīs pastkastes iestatījumos (Gmail, Microsoft 365…) pievienojiet pāradresāciju uz:",
   "app.onboarding.ownAddressLede":
@@ -2394,8 +2360,6 @@ export const lv: Dictionary = {
   "app.onboarding.checklistBody":
     "Četri soļi līdz pirmajam pieteikumam. To visu var izdarīt arī vēlāk administrācijā.",
   "app.onboarding.welcome": "Sveicināti, {name} 👋",
-
-
 
 /* ================= Text formerly hard-coded in French ================= */
 
@@ -2481,4 +2445,13 @@ export const lv: Dictionary = {
   "app.kb.tplReleaseTitle": "Jaunumi laidienā [datums vai versija]",
   "app.kb.tplReleaseBody": "## Jaunumi\n\n- **[Funkcijas nosaukums]** — [ko tā ļauj darīt lietotājam].\n\n## Uzlabojumi\n\n- [Kas kļūst vienkāršāks vai ātrāks.]\n\n## Labojumi\n\n- [Novērstā problēma, formulēta tā, kā to izjuta klients.]\n\n> Šīs izmaiņas jūsu darbvietā jau ir aktīvas, no jūsu puses nekas nav\n> jādara.\n",
   ...desk_lv,
+  "login.ssoTitle": "Sign in with Nathara SSO",
+  "login.ssoHint": "The only way in — no password.",
+  "app.login.sso": "Sign in with Nathara SSO",
+  "app.login.ssoHint": "The only way in — no password.",
+  "app.forgot.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.reset.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.forbidden.title": "No HelpDesk access",
+  "app.forbidden.body": "Your SSO sign-in is valid, but this account has no HelpDesk access — contact the HelpDesk admin.",
+  "app.forbidden.backToLogin": "Back to sign in",
 };

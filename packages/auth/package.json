@@ -9,12 +9,11 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "seed": "tsx src/seed.ts"
+    "seed": "bun src/seed.ts"
   },
   "dependencies": {
     "@openhelpdesk/db": "workspace:*",
-    "@openhelpdesk/mail": "workspace:*",
-    "better-auth": "^1.7.3"
+    "@openhelpdesk/mail": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.4.1",

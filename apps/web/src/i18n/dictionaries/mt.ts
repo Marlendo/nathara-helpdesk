@@ -185,26 +185,11 @@ export const mt: Dictionary = {
 
   /* ---------- PT-07 Sign-in ---------- */
   "login.title": "Segwi t-talbiet tiegħek",
-  "login.magicIntro":
-    "Daħħal l-email tiegħek: nibgħatulek link biex tidħol. L-ebda password x'tiftakar.",
   "login.email": "Email",
-  "login.sendLink": "Ibgħatli l-link",
-  "login.sentTitle": "Iċċekkja l-inbox tiegħek",
-  "login.sentBody": "Bgħatna link tad-dħul fuq {email}. Jiskadi fi 15 minuta.",
-  "login.sentBodyNoEmail": "Bgħatnielek link tad-dħul. Jiskadi fi 15 minuta.",
-  "login.otherAddress": "Uża indirizz ieħor",
-  "login.expired": "Dan il-link skada jew mhux validu. Itlob wieħed ġdid.",
   "login.footer":
     "Għadek ma bgħattx talba? Il-kont tiegħek jinħoloq awtomatikament mal-ewwel waħda.",
 
-  /* PT-07 — the magic-link email, sent from a server action so it leaves in
-     the workspace's language like every other portal message. The subject
-     keeps {workspace} detached after a dash: the name arrives exactly as it
-     was typed, and no language can decline it. */
-  "login.emailSubject": "Il-link tad-dħul tiegħek — {workspace}",
-  "login.emailBody":
-    "Bonġu,\n\nAgħfas dan il-link biex tara t-talbiet tiegħek (validu għal 15 minuta):\n{url}\n\nJekk ma tlabtx dan il-link, injora din l-email.\n\n{workspace}",
-
+  
   /* ---------- PT-08 My organisation ---------- */
   "org.intro": {
     one: "Inti amministratur ta' din l-organizzazzjoni. Dak li tikkonfigura hawn japplika għall-persuna tal-organizzazzjoni {org} li tuża s-support ta' {tenant}.",
@@ -1146,7 +1131,7 @@ export const mt: Dictionary = {
   "app.settings.email.auditSenderIdentity": "Identità tal-mittent aġġornata (bgħit immexxi)",
   "app.settings.email.managedTitle": "Bgħit",
   "app.settings.email.managedIntro":
-    "It-tweġibiet jintbagħtu għalik mill-indirizz hawn taħt, permezz tal-infrastruttura awtentikata ta' Open HelpDesk stess. Ma hemm xejn x'tikkonfigura u l-ebda rekord DNS x'iżżid.",
+    "It-tweġibiet jintbagħtu għalik mill-indirizz hawn taħt, permezz tal-infrastruttura awtentikata ta' Nathara HelpDesk stess. Ma hemm xejn x'tikkonfigura u l-ebda rekord DNS x'iżżid.",
   "app.settings.email.managedFromLabel": "It-tweġibiet jintbagħtu minn",
   "app.settings.email.managedOwnDomain":
     "Qed tuża indirizz tiegħek? Ittrasferih lejn l-indirizz hawn fuq: l-email li tidħol issir ticket, u t-tweġibiet xorta jitilqu minn dan l-indirizz, biex jibqgħu jaslu. Issettja indirizz “Wieġeb lil” hawn taħt jekk tippreferi li t-tweġibiet jaslu fil-kaxxa tal-posta tiegħek stess.",
@@ -1156,7 +1141,7 @@ export const mt: Dictionary = {
   "app.settings.email.connectionNoVerify": "Dan it-trasport ma joffrix test tal-konnessjoni.",
   "app.settings.email.testEmailSubject": "Test tal-bgħit — {name}",
   "app.settings.email.testEmailBody":
-    "Bonġu {agent},\n\nDan l-email jikkonferma li l-bgħit jaħdem għall-ispazju tax-xogħol “{workspace}”.\n\nJekk tirċevih, l-aġenti tiegħek jistgħu jwieġbu t-tickets bl-email, u l-klijenti tiegħek jirċievu l-konfermi tal-irċevuta, il-links tad-dħul fil-portal u l-istħarriġ tas-sodisfazzjon.\n\n— Open HelpDesk",
+    "Bonġu {agent},\n\nDan l-email jikkonferma li l-bgħit jaħdem għall-ispazju tax-xogħol “{workspace}”.\n\nJekk tirċevih, l-aġenti tiegħek jistgħu jwieġbu t-tickets bl-email, u l-klijenti tiegħek jirċievu l-konfermi tal-irċevuta, il-links tad-dħul fil-portal u l-istħarriġ tas-sodisfazzjon.\n\n— Nathara HelpDesk",
   "app.settings.email.sendFailed": "Il-bgħit ma rnexxiex",
 
   /* --- settings.sso --- */
@@ -1175,7 +1160,7 @@ export const mt: Dictionary = {
   "app.settings.sso.statusConnected": "Konness",
   "app.settings.sso.statusInactive": "Inattiv",
   "app.settings.sso.samlIntro":
-    "L-aġenti tiegħek jidħlu permezz tal-fornitur tal-identità tiegħek. Ir-rwoli jibqgħu mmexxija f'Open HelpDesk sakemm ma jkunx attiv il-mappar tal-attributi.",
+    "L-aġenti tiegħek jidħlu permezz tal-fornitur tal-identità tiegħek. Ir-rwoli jibqgħu mmexxija f'Nathara HelpDesk sakemm ma jkunx attiv il-mappar tal-attributi.",
   "app.settings.sso.idpSection": "Fornitur tal-identità",
   "app.settings.sso.issuerId": "Identifikatur tal-emittent (Entity ID)",
   "app.settings.sso.ssoUrl": "URL tad-dħul SSO",
@@ -1191,7 +1176,7 @@ export const mt: Dictionary = {
   "app.settings.sso.spMetadataUrl": "URL tal-metadata SP",
   "app.settings.sso.spNameIdFormat": "Format tan-NameID",
   "app.settings.sso.attrSection": "Korrispondenza tal-attributi",
-  "app.settings.sso.colOhdField": "Kamp ta' Open HelpDesk",
+  "app.settings.sso.colOhdField": "Kamp ta' Nathara HelpDesk",
   "app.settings.sso.colSamlAttribute": "Attribut SAML",
   "app.settings.sso.required": "Meħtieġ",
   "app.settings.sso.optional": "Fakultattiv",
@@ -1479,13 +1464,12 @@ export const mt: Dictionary = {
   "app.settings.portal.enabledHint": "Aċċessibbli fuq {host}/help",
   "app.settings.portal.kbPublishedLabel": "Bażi tal-għarfien ippubblikata",
   "app.settings.portal.kbPublishedHint": "L-artikli ppubblikati jidhru mingħajr dħul.",
-  "app.settings.portal.hidePoweredByLabel": "Aħbi “Imħaddem minn Open HelpDesk”",
+  "app.settings.portal.hidePoweredByLabel": "Aħbi “Imħaddem minn Nathara HelpDesk”",
   "app.settings.portal.hidePoweredByHint": "Disponibbli mal-edizzjoni Enterprise Edition.",
   "app.settings.portal.kbVisibilityLabel": "Viżibbiltà tal-bażi tal-għarfien",
   "app.settings.portal.kbVisibilityPublic": "Pubblika",
   "app.settings.portal.kbVisibilityAuthenticated": "Wara d-dħul",
   "app.settings.portal.contactAuthLabel": "Awtentikazzjoni tal-kuntatti",
-  "app.settings.portal.contactAuthMagicLink": "Link maġiku bl-email",
   "app.settings.portal.contactAuthSso": "SSO tal-organizzazzjoni",
   "app.settings.portal.welcomeLabel": "Test tal-merħba",
   "app.settings.portal.welcomeDefault": "Kif nistgħu ngħinuk?",
@@ -1540,7 +1524,7 @@ export const mt: Dictionary = {
   "app.settings.portal.csatSatisfied": "Sodisfatt",
   "app.settings.portal.csatDissatisfied": "Mhux sodisfatt",
   "app.settings.portal.csatCommentPlaceholder": "Xi kumment? (mhux obbligatorju)",
-  "app.settings.portal.csatPoweredBy": "Imħaddem minn Open HelpDesk",
+  "app.settings.portal.csatPoweredBy": "Imħaddem minn Nathara HelpDesk",
   "app.settings.portal.csatExclusionsPlaceholder": "Żid tag jew formola…",
   "app.settings.portal.csatExclusionsAdd": "Żid esklużjoni",
   "app.settings.portal.csatExclusionRemove": "Neħħi {name}",
@@ -1637,7 +1621,7 @@ export const mt: Dictionary = {
     "Intlaħaq il-limitu tal-postijiet ({quota}). Iddiżattiva aġent jew żid postijiet.",
   "app.settings.workspace.inviteEmailSubject": "Stedina għall-workspace {workspace}",
   "app.settings.workspace.inviteEmailBody":
-    "Ġejt mistieden għall-workspace {workspace} fuq Open HelpDesk.\n\nAttiva l-aċċess tiegħek: {url}\n\nIl-link jiskadi fi żmien 7 ijiem. Jekk ma kontx qed tistenna din l-istedina, injora din l-email.",
+    "Ġejt mistieden għall-workspace {workspace} fuq Nathara HelpDesk.\n\nAttiva l-aċċess tiegħek: {url}\n\nIl-link jiskadi fi żmien 7 ijiem. Jekk ma kontx qed tistenna din l-istedina, injora din l-email.",
   "app.settings.workspace.diagTitle": "Saħħa tal-installazzjoni",
   "app.settings.workspace.diagHint":
     "Jiċċekkja d-database, l-email ħiereġ u dieħel, il-ħażna tal-fajls, il-kjuwijiet u l-kriptaġġ. Is-sonda tal-ħażna tikteb u mbagħad tħassar oġġett tat-test.",
@@ -1669,7 +1653,7 @@ export const mt: Dictionary = {
     "Redis iwieġeb, iżda l-worker jidher imwaqqaf — l-aħħar esekuzzjoni: {time}.",
   "app.settings.workspace.diagQueueWorkerOk": "Worker attiv — l-aħħar esekuzzjoni: {time}.",
   "app.settings.workspace.diagCryptoDerived":
-    "Ċavetta derivata minn BETTER_AUTH_SECRET: issettja ENCRYPTION_KEY dedikata.",
+    "Legacy derived key: set a dedicated ENCRYPTION_KEY.",
   "app.settings.workspace.diagCryptoDev": "Ċavetta pubblika tal-iżvilupp: issettja ENCRYPTION_KEY.",
   "app.settings.workspace.diagMs": "{ms} ms",
   "app.settings.workspace.diagTotal": "Total: {ms} ms",
@@ -2202,7 +2186,7 @@ export const mt: Dictionary = {
   "app.settings.assistant.providerModel": "Mudell",
   "app.settings.assistant.providerRegion": "Reġjun",
   "app.settings.assistant.providerOwn": "Ipprovdut minn dan l-ispazju tax-xogħol",
-  "app.settings.assistant.noTraining": "Open HelpDesk qatt ma jħarreġ xejn fuq id-data tiegħek, u lanqas il-fornitur ma jagħmel dan f'isimna.",
+  "app.settings.assistant.noTraining": "Nathara HelpDesk qatt ma jħarreġ xejn fuq id-data tiegħek, u lanqas il-fornitur ma jagħmel dan f'isimna.",
   "app.settings.assistant.redactionNote": "L-indirizzi tal-email, in-numri tat-telefon, in-numri tal-kards, l-IBAN, l-indirizzi IP u kull ma jixbah sigriet jitneħħew qabel ma prompt joħroġ minn din l-istanza. Ir-reġistru hawn taħt jgħodd dak li tneħħa.",
 
   "app.settings.assistant.masterCard": "Swiċċ prinċipali",
@@ -2451,31 +2435,17 @@ export const mt: Dictionary = {
   /* --- AG-01 Agent sign-in --- */
   "app.login.email": "Email",
   "app.login.emailPlaceholder": "inti@kumpanija.com.mt",
-  "app.login.password": "Password",
   "app.login.forgot": "Insejt il-password?",
   "app.login.suspended": "Dan il-workspace huwa sospiż — ikkuntattja lill-amministratur tiegħek.",
   "app.login.invited": "L-istedina ġiet aċċettata — idħol biex tkompli.",
   "app.invite.title": "Ingħaqad mal-workspace {workspace}",
-  "app.invite.subtitle": "Stedina għal {email} — agħżel password biex tattiva l-aċċess tiegħek.",
+  "app.invite.subtitle": "Invitation for {email} — activate, then sign in with Nathara SSO.",
   "app.invite.invalidTitle": "Stedina invalida jew skaduta",
   "app.invite.invalidText": "Itlob lil amministratur tal-workspace jibgħat stedina ġdida.",
   "app.invite.nameLabel": "Isem muri",
-  "app.invite.passwordLabel": "Password",
   "app.invite.submit": "Attiva l-aċċess tiegħi",
-  "app.invite.passwordTooShort": "Il-password trid ikollha mill-inqas 8 karattri.",
   "app.invite.failed": "L-attivazzjoni falliet. Erġa' pprova jew itlob link ġdid.",
-  "app.login.submit": "Idħol",
-  "app.login.pending": "Qed tidħol…",
-  "app.login.or": "JEW",
-  "app.login.google": "Kompli b'Google",
-  "app.login.microsoft": "Kompli b'Microsoft",
-  "app.login.badCredentials": "Kredenzjali żbaljati.",
-  "app.login.emailNotVerified":
-    "L-ewwel ivverifika l-indirizz tal-email tiegħek — bgħatnielek link mar-reġistrazzjoni.",
-  "app.login.rateLimited":
-    "Wisq tentattivi ta' dħul. Stenna ftit sekondi qabel terġa' tipprova.",
   "app.login.notAMember": "Din l-identità mhijiex membru ta' dan l-ispazju tax-xogħol.",
-  "app.login.providerMissing": "Dan il-fornitur mhux ikkonfigurat fuq din l-istanza.",
   "app.forgot.title": "Irrisettja l-password tiegħek",
   "app.forgot.body": "Daħħal l-email tiegħek u nibagħtulek link biex tissettja password ġdida.",
   "app.forgot.submit": "Ibgħat il-link tar-risettjar",
@@ -2501,13 +2471,10 @@ export const mt: Dictionary = {
      name and the accent colour (the same controls as in ST-01), and the
      Owner / Admin / Agent / Viewer roles, which are not translated. */
 
-
   "app.onboarding.stepTeam": "Tim",
   "app.onboarding.stepTeamHint": "Stieden l-aġenti",
 
-
   "app.onboarding.emailTitle": "Irċievi l-emails tiegħek",
-
 
   /* {address} is rendered in a monospace font: the sentence is split
      around the parameter, so it must remain a single sentence. */
@@ -2528,7 +2495,7 @@ export const mt: Dictionary = {
   "app.onboarding.itemEmailDone": "{address} diġà jibdel l-emails li jaslu f'tickets.",
   "app.onboarding.ownAddressStep2":
     "Ibgħat messaġġ ta' prova: l-ewwel email li tasal tikkonferma l-forward.",
-  "app.onboarding.ownAddressLabel": "Indirizz tas-support Open HelpDesk",
+  "app.onboarding.ownAddressLabel": "Indirizz tas-support Nathara HelpDesk",
   "app.onboarding.ownAddressStep1":
     "Fis-settings ta' dik il-kaxxa (Gmail, Microsoft 365…), żid forward lejn:",
   "app.onboarding.ownAddressLede":
@@ -2537,7 +2504,6 @@ export const mt: Dictionary = {
   "app.onboarding.checklistBody":
     "Erba' passi għall-ewwel ticket. Tista' tagħmel dan kollu wkoll aktar tard mill-amministrazzjoni.",
   "app.onboarding.welcome": "Merħba, {name} 👋",
-
 
   /* ================= Text formerly hard-coded in French ================= */
 
@@ -2618,4 +2584,13 @@ export const mt: Dictionary = {
   "app.kb.tplReleaseBody": "## Funzjonijiet ġodda\n\n- **[Isem tal-funzjoni]** — [x'tippermetti li jagħmel l-utent].\n\n## Titjib\n\n- [Dak li jsir aktar sempliċi jew aktar mgħaġġel.]\n\n## Korrezzjonijiet\n\n- [Il-problema li ssewwiet, imfissra kif kien qed jgħaddi minnha l-klijent.]\n\n> Dawn il-bidliet diġà huma attivi fl-ispazju tax-xogħol tiegħek, ma hemmx\n> bżonn tagħmel xejn.\n",
 
   ...desk_mt,
+  "login.ssoTitle": "Sign in with Nathara SSO",
+  "login.ssoHint": "The only way in — no password.",
+  "app.login.sso": "Sign in with Nathara SSO",
+  "app.login.ssoHint": "The only way in — no password.",
+  "app.forgot.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.reset.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.forbidden.title": "No HelpDesk access",
+  "app.forbidden.body": "Your SSO sign-in is valid, but this account has no HelpDesk access — contact the HelpDesk admin.",
+  "app.forbidden.backToLogin": "Back to sign in",
 };

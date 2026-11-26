@@ -36,7 +36,7 @@ function flag(name: string): string | undefined {
 }
 
 const out = flag("out") ?? "openapi.json";
-const origin = flag("origin") ?? "https://{workspace}.open-helpdesk.com";
+const origin = flag("origin") ?? "https://{workspace}.help-desk.nathara.ac.id";
 /**
  * `--local <origin>` adds a second server to the document. Used when serving
  * the documentation on a laptop: the playground then offers the running

@@ -1,6 +1,6 @@
 /**
  * Embeddable widget (ST-09): script served from the tenant's subdomain.
- * Client snippet: <script src="https://{slug}.open-helpdesk.com/api/widget" async></script>
+ * Client snippet: <script src="https://{slug}.help-desk.nathara.ac.id/api/widget" async></script>
  * Configurable floating button → iframe to /widget (compact form).
  */
 import { NextResponse, type NextRequest } from "next/server";

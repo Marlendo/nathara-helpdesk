@@ -6,10 +6,14 @@
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-const SECRET = process.env.BETTER_AUTH_SECRET ?? "dev-secret-change-me";
+// Migrasi: Better Auth dimatikan, diganti SSO. Token undangan memakai secret
+// khusus; link undangan lama yang beredar jadi invalid — dapat diterima
+// (undangan dikirim ulang per kebutuhan).
+const SECRET = process.env.INVITE_TOKEN_SECRET ?? process.env.ENCRYPTION_KEY ?? "";
 const INVITE_TTL_MS = 7 * 24 * 3600 * 1000; // 7 days
 
 function sign(payload: string): string {
+  if (!SECRET) throw new Error("[invite] INVITE_TOKEN_SECRET/ENCRYPTION_KEY kosong");
   return createHmac("sha256", SECRET).update(payload).digest("hex").slice(0, 32);
 }
 

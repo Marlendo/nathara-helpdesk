@@ -50,7 +50,7 @@ const PRIORITY = z.enum(["low", "normal", "high", "urgent"]);
 
 export function createServer(config: ClientConfig): McpServer {
   const api = new HelpdeskClient(config);
-  const server = new McpServer({ name: "open-helpdesk", version: "0.2.0" });
+  const server = new McpServer({ name: "nathara-helpdesk", version: "0.2.0" });
 
   /* ---------- Finding and reading ---------- */
 

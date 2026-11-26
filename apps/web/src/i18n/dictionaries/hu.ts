@@ -144,27 +144,10 @@ export const hu: Dictionary = {
 
   /* ---------- PT-07 Sign-in ---------- */
   "login.title": "Kérései követése",
-  "login.magicIntro":
-    "Adja meg az e-mail-címét: küldünk egy bejelentkezési hivatkozást. Nem kell jelszót megjegyeznie.",
   "login.email": "E-mail",
-  "login.sendLink": "Hivatkozás kérése",
-  "login.sentTitle": "Nézze meg a postafiókját",
-  "login.sentBody":
-    "Bejelentkezési hivatkozást küldtünk a következő címre: {email}. A hivatkozás 15 perc múlva lejár.",
-  "login.sentBodyNoEmail":
-    "Bejelentkezési hivatkozást küldtünk Önnek. A hivatkozás 15 perc múlva lejár.",
-  "login.otherAddress": "Másik cím használata",
-  "login.expired": "Ez a hivatkozás lejárt vagy érvénytelen. Kérjen újat.",
   "login.footer": "Még nincs kérése? A fiókja automatikusan létrejön az első beküldéskor.",
 
-  /* PT-07 — the magic-link email, sent from a server action so it leaves in
-     the workspace's language like every other portal message. The subject
-     keeps {workspace} detached after a dash: the name arrives exactly as it
-     was typed, and no language can decline it. */
-  "login.emailSubject": "Bejelentkezési hivatkozása — {workspace}",
-  "login.emailBody":
-    "Tisztelt Ügyfelünk!\n\nA kéréseit az alábbi hivatkozásra kattintva érheti el (15 percig érvényes):\n{url}\n\nHa nem Ön kérte ezt a hivatkozást, hagyja figyelmen kívül ezt az e-mailt.\n\n{workspace}",
-
+  
   /* ---------- PT-08 My organisation ---------- */
   "org.intro": {
     one: "Ön ennek a szervezetnek az adminisztrátora. Az itt megadott beállítások a(z) {org} azon munkatársára érvényesek, aki a(z) {tenant} támogatását használja.",
@@ -997,7 +980,7 @@ export const hu: Dictionary = {
     "A feladó adatai frissítve (kezelt küldés)",
   "app.settings.email.managedTitle": "Küldés",
   "app.settings.email.managedIntro":
-    "A válaszokat Ön helyett az alábbi címről küldjük, az Open HelpDesk saját hitelesített infrastruktúráján. Nincs mit beállítani, és nem kell DNS-rekordot hozzáadni.",
+    "A válaszokat Ön helyett az alábbi címről küldjük, az Nathara HelpDesk saját hitelesített infrastruktúráján. Nincs mit beállítani, és nem kell DNS-rekordot hozzáadni.",
   "app.settings.email.managedFromLabel": "A válaszok feladási címe",
   "app.settings.email.managedOwnDomain":
     "Saját címet használ? Továbbítsa a fenti címre: a beérkező levelekből jegyek lesznek, a válaszok pedig továbbra is erről a címről indulnak, így ugyanúgy megérkeznek. Ha inkább a saját postafiókjába szeretné a válaszokat, állítson be lentebb válaszcímet.",
@@ -1007,7 +990,7 @@ export const hu: Dictionary = {
   "app.settings.email.connectionNoVerify": "Ez az átvitel nem kínál kapcsolattesztet.",
   "app.settings.email.testEmailSubject": "Küldési teszt — {name}",
   "app.settings.email.testEmailBody":
-    "Kedves {agent}!\n\nEz az e-mail megerősíti, hogy a küldés működik a(z) „{workspace}” munkaterületen.\n\nHa megkapta, ügyintézői e-mailben válaszolhatnak a jegyekre, ügyfelei pedig megkapják a visszaigazolásokat, a portál bejelentkezési hivatkozásait és az elégedettségi kérdőíveket.\n\n— Open HelpDesk",
+    "Kedves {agent}!\n\nEz az e-mail megerősíti, hogy a küldés működik a(z) „{workspace}” munkaterületen.\n\nHa megkapta, ügyintézői e-mailben válaszolhatnak a jegyekre, ügyfelei pedig megkapják a visszaigazolásokat, a portál bejelentkezési hivatkozásait és az elégedettségi kérdőíveket.\n\n— Nathara HelpDesk",
   "app.settings.email.sendFailed": "A küldés nem sikerült",
 
   /* --- settings.sso --- */
@@ -1025,7 +1008,7 @@ export const hu: Dictionary = {
   "app.settings.sso.statusConnected": "Csatlakoztatva",
   "app.settings.sso.statusInactive": "Inaktív",
   "app.settings.sso.samlIntro":
-    "Ügyintézői az Önök identitásszolgáltatóján keresztül lépnek be. A szerepköröket továbbra is az Open HelpDesk kezeli, kivéve ha az attribútum-hozzárendelés aktív.",
+    "Ügyintézői az Önök identitásszolgáltatóján keresztül lépnek be. A szerepköröket továbbra is az Nathara HelpDesk kezeli, kivéve ha az attribútum-hozzárendelés aktív.",
   "app.settings.sso.idpSection": "Identitásszolgáltató",
   "app.settings.sso.issuerId": "A kibocsátó azonosítója (Entity ID)",
   "app.settings.sso.ssoUrl": "SSO bejelentkezési URL",
@@ -1042,7 +1025,7 @@ export const hu: Dictionary = {
   "app.settings.sso.spMetadataUrl": "SP metaadat-URL",
   "app.settings.sso.spNameIdFormat": "NameID formátuma",
   "app.settings.sso.attrSection": "Attribútumok hozzárendelése",
-  "app.settings.sso.colOhdField": "Open HelpDesk mező",
+  "app.settings.sso.colOhdField": "Nathara HelpDesk mező",
   "app.settings.sso.colSamlAttribute": "SAML-attribútum",
   "app.settings.sso.required": "Kötelező",
   "app.settings.sso.optional": "Nem kötelező",
@@ -1275,13 +1258,12 @@ export const hu: Dictionary = {
   "app.settings.portal.enabledHint": "Elérhető itt: {host}/help",
   "app.settings.portal.kbPublishedLabel": "A tudásbázis közzétéve",
   "app.settings.portal.kbPublishedHint": "A közzétett cikkek bejelentkezés nélkül is láthatók.",
-  "app.settings.portal.hidePoweredByLabel": "A „Működteti: Open HelpDesk” felirat elrejtése",
+  "app.settings.portal.hidePoweredByLabel": "A „Működteti: Nathara HelpDesk” felirat elrejtése",
   "app.settings.portal.hidePoweredByHint": "Az Enterprise Edition kiadással érhető el.",
   "app.settings.portal.kbVisibilityLabel": "A tudásbázis láthatósága",
   "app.settings.portal.kbVisibilityPublic": "Nyilvános",
   "app.settings.portal.kbVisibilityAuthenticated": "Bejelentkezés után",
   "app.settings.portal.contactAuthLabel": "A kapcsolattartók hitelesítése",
-  "app.settings.portal.contactAuthMagicLink": "E-mailes bejelentkezési hivatkozás",
   "app.settings.portal.contactAuthSso": "Szervezeti SSO",
   "app.settings.portal.welcomeLabel": "Köszöntő szöveg",
   "app.settings.portal.welcomeDefault": "Miben segíthetünk?",
@@ -1328,7 +1310,7 @@ export const hu: Dictionary = {
   "app.settings.portal.csatSatisfied": "Elégedett",
   "app.settings.portal.csatDissatisfied": "Nem elégedett",
   "app.settings.portal.csatCommentPlaceholder": "Megjegyzés? (nem kötelező)",
-  "app.settings.portal.csatPoweredBy": "Működteti: Open HelpDesk",
+  "app.settings.portal.csatPoweredBy": "Működteti: Nathara HelpDesk",
   "app.settings.portal.csatExclusionsPlaceholder": "Címke vagy űrlap hozzáadása…",
   "app.settings.portal.csatExclusionsAdd": "Kivétel hozzáadása",
   "app.settings.portal.csatExclusionRemove": "{name} eltávolítása",
@@ -1410,7 +1392,7 @@ export const hu: Dictionary = {
     "A licencek száma elérte a felső határt ({quota}). Deaktiváljon egy ügyintézőt, vagy adjon hozzá licenceket.",
   "app.settings.workspace.inviteEmailSubject": "Meghívó a(z) {workspace} workspace-be",
   "app.settings.workspace.inviteEmailBody":
-    "Meghívást kapott a(z) {workspace} workspace-be az Open HelpDesken.\n\nAktiválja hozzáférését: {url}\n\nA link 7 nap múlva lejár. Ha nem várta ezt a meghívót, hagyja figyelmen kívül ezt az e-mailt.",
+    "Meghívást kapott a(z) {workspace} workspace-be az Nathara HelpDesken.\n\nAktiválja hozzáférését: {url}\n\nA link 7 nap múlva lejár. Ha nem várta ezt a meghívót, hagyja figyelmen kívül ezt az e-mailt.",
   "app.settings.workspace.diagTitle": "A telepítés állapota",
   "app.settings.workspace.diagHint":
     "Ellenőrzi az adatbázist, a kimenő és bejövő e-mailt, a fájltárolót, a sorokat és a titkosítást. A tároló szondája ír, majd töröl egy tesztobjektumot.",
@@ -1442,7 +1424,7 @@ export const hu: Dictionary = {
     "A Redis válaszol, de a worker leállt — utolsó futás: {time}.",
   "app.settings.workspace.diagQueueWorkerOk": "A worker aktív — utolsó futás: {time}.",
   "app.settings.workspace.diagCryptoDerived":
-    "A kulcs a BETTER_AUTH_SECRET-ből származik: állítson be dedikált ENCRYPTION_KEY-t.",
+    "Legacy derived key: set a dedicated ENCRYPTION_KEY.",
   "app.settings.workspace.diagCryptoDev":
     "Nyilvános fejlesztői kulcs: állítson be ENCRYPTION_KEY-t.",
   "app.settings.workspace.diagMs": "{ms} ms",
@@ -1941,7 +1923,7 @@ export const hu: Dictionary = {
   "app.settings.assistant.providerModel": "Modell",
   "app.settings.assistant.providerRegion": "Régió",
   "app.settings.assistant.providerOwn": "Az Ön saját modellje",
-  "app.settings.assistant.noTraining": "Az Open HelpDesk semmit nem tanít az Ön adataival, és a szolgáltató sem teszi ezt a mi megbízásunkból.",
+  "app.settings.assistant.noTraining": "Az Nathara HelpDesk semmit nem tanít az Ön adataival, és a szolgáltató sem teszi ezt a mi megbízásunkból.",
   "app.settings.assistant.redactionNote": "Az e-mail-címeket, telefonszámokat, kártyaszámokat, IBAN-okat, IP-címeket és minden titoknak tűnő adatot eltávolítunk, mielőtt egy prompt elhagyja ezt a példányt. Az alábbi napló megszámolja, mit távolítottunk el.",
 
   "app.settings.assistant.masterCard": "Főkapcsoló",
@@ -2176,33 +2158,18 @@ export const hu: Dictionary = {
   /* --- AG-01 Agent sign-in --- */
   "app.login.email": "E-mail",
   "app.login.emailPlaceholder": "nev@cegnev.hu",
-  "app.login.password": "Jelszó",
   "app.login.forgot": "Elfelejtette a jelszavát?",
   "app.login.suspended": "Ez a workspace fel van függesztve — forduljon a rendszergazdához.",
   "app.login.invited": "Meghívó elfogadva — jelentkezzen be a folytatáshoz.",
   "app.invite.title": "Csatlakozás a(z) {workspace} workspace-hez",
-  "app.invite.subtitle":
-    "Meghívó a következőnek: {email} — válasszon jelszót a hozzáférés aktiválásához.",
+  "app.invite.subtitle": "Invitation for {email} — activate, then sign in with Nathara SSO.",
   "app.invite.invalidTitle": "Érvénytelen vagy lejárt meghívó",
   "app.invite.invalidText":
     "Kérje meg a workspace egyik rendszergazdáját, hogy küldjön új meghívót.",
   "app.invite.nameLabel": "Megjelenített név",
-  "app.invite.passwordLabel": "Jelszó",
   "app.invite.submit": "Hozzáférésem aktiválása",
-  "app.invite.passwordTooShort": "A jelszónak legalább 8 karakterből kell állnia.",
   "app.invite.failed": "Az aktiválás nem sikerült. Próbálja újra, vagy kérjen új linket.",
-  "app.login.submit": "Bejelentkezés",
-  "app.login.pending": "Bejelentkezés…",
-  "app.login.or": "VAGY",
-  "app.login.google": "Folytatás Google-fiókkal",
-  "app.login.microsoft": "Folytatás Microsoft-fiókkal",
-  "app.login.badCredentials": "Hibás bejelentkezési adatok.",
-  "app.login.emailNotVerified":
-    "Először erősítse meg az e-mail-címét — a regisztrációkor küldtünk egy linket.",
-  "app.login.rateLimited":
-    "Túl sok bejelentkezési kísérlet. Várjon néhány másodpercet, mielőtt újra próbálja.",
   "app.login.notAMember": "Ez az identitás nem tagja ennek a munkaterületnek.",
-  "app.login.providerMissing": "Ez a szolgáltató nincs beállítva ezen a példányon.",
   "app.forgot.title": "Jelszó visszaállítása",
   "app.forgot.body": "Adja meg az e-mail-címét, és küldünk egy hivatkozást új jelszó beállításához.",
   "app.forgot.submit": "Visszaállítási hivatkozás küldése",
@@ -2227,13 +2194,10 @@ export const hu: Dictionary = {
      and the accent colour come from elsewhere; the Owner / Admin / Agent /
      Viewer roles are not translated. */
 
-
   "app.onboarding.stepTeam": "Csapat",
   "app.onboarding.stepTeamHint": "Ügyintézők meghívása",
 
-
   "app.onboarding.emailTitle": "E-mailek fogadása",
-
 
   /* {address} is rendered in a monospace font: the sentence is split
      around the parameter, so it must remain a single sentence. Hungarian
@@ -2257,7 +2221,7 @@ export const hu: Dictionary = {
   "app.onboarding.itemEmailDone": "A {address} már jeggyé alakítja a beérkező leveleket.",
   "app.onboarding.ownAddressStep2":
     "Küldjön tesztüzenetet: az első beérkező e-mail visszaigazolja a továbbítást.",
-  "app.onboarding.ownAddressLabel": "Open HelpDesk támogatási cím",
+  "app.onboarding.ownAddressLabel": "Nathara HelpDesk támogatási cím",
   "app.onboarding.ownAddressStep1":
     "Az adott postafiók beállításaiban (Gmail, Microsoft 365…) adjon hozzá továbbítást ide:",
   "app.onboarding.ownAddressLede":
@@ -2266,7 +2230,6 @@ export const hu: Dictionary = {
   "app.onboarding.checklistBody":
     "Négy lépés az első jegyig. Mindezt később is elvégezheted az adminisztrációban.",
   "app.onboarding.welcome": "Üdvözlünk, {name} 👋",
-
 
   /* ================= Text formerly hard-coded in French ================= */
 
@@ -2359,4 +2322,13 @@ export const hu: Dictionary = {
   "app.kb.tplReleaseBody":
     "## Újdonságok\n\n- **[A funkció neve]** — [mit tesz lehetővé a felhasználó szempontjából].\n\n## Fejlesztések\n\n- [Ami egyszerűbbé vagy gyorsabbá válik.]\n\n## Hibajavítások\n\n- [A javított hiba, úgy megfogalmazva, ahogyan az ügyfél megtapasztalta.]\n\n> Ezek a változások már élnek a munkaterületén, semmilyen teendője nincs\n> velük.\n",
   ...desk_hu,
+  "login.ssoTitle": "Sign in with Nathara SSO",
+  "login.ssoHint": "The only way in — no password.",
+  "app.login.sso": "Sign in with Nathara SSO",
+  "app.login.ssoHint": "The only way in — no password.",
+  "app.forgot.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.reset.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.forbidden.title": "No HelpDesk access",
+  "app.forbidden.body": "Your SSO sign-in is valid, but this account has no HelpDesk access — contact the HelpDesk admin.",
+  "app.forbidden.backToLogin": "Back to sign in",
 };

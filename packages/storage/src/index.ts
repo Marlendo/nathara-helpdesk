@@ -8,8 +8,11 @@
  * it into a package is what makes an attachment reachable from the mail
  * pipeline, from an import, and from the app alike.
  *
- * S3-compatible (RustFS locally). Keys stay `{tenantId}/{messageId}/{uuid}-{name}`
- * so nothing that already reads them has to change.
+ * S3-compatible, diarahkan ke Cloudflare R2 PRODUCTION (bucket
+ * `nathara-helpdesk`). Keys stay `{tenantId}/{messageId}/{uuid}-{name}` so
+ * nothing that already reads them has to change.
+ *
+ * FAIL-FAST bila env R2 kosong (DILARANG default localhost/kredensial demo).
  */
 import { randomUUID } from "node:crypto";
 import {
@@ -23,7 +26,7 @@ import { attachments, db } from "@openhelpdesk/db";
 /** Per-file ceiling (spec PT-04). Anything larger is refused, never truncated. */
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
-export const ATTACHMENT_BUCKET = process.env.S3_BUCKET ?? "attachments";
+export const ATTACHMENT_BUCKET = process.env.S3_BUCKET ?? "nathara-helpdesk";
 
 /**
  * Built on first use, never at import.
@@ -40,14 +43,24 @@ export const ATTACHMENT_BUCKET = process.env.S3_BUCKET ?? "attachments";
  */
 let client: S3Client | undefined;
 export function s3(): S3Client {
+  const endpoint = process.env.S3_ENDPOINT ?? "";
+  const accessKeyId = process.env.S3_ACCESS_KEY_ID ?? "";
+  const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY ?? "";
+  const missing = [
+    !endpoint && "S3_ENDPOINT",
+    !accessKeyId && "S3_ACCESS_KEY_ID",
+    !secretAccessKey && "S3_SECRET_ACCESS_KEY",
+  ].filter(Boolean);
+  if (missing.length > 0) {
+    // FAIL-FAST: tanpa R2, lampiran tidak boleh diam-diam gagal tersimpan.
+    throw new Error(`[storage] env R2 hilang: ${missing.join(", ")}`);
+  }
   client ??= new S3Client({
-    endpoint: process.env.S3_ENDPOINT ?? "http://localhost:9010",
-    region: process.env.S3_REGION ?? "us-east-1",
+    endpoint,
+    region: process.env.S3_REGION ?? "auto",
+    // R2 mendukung path-style; wajib untuk kompatibilitas ensureBucket.
     forcePathStyle: true,
-    credentials: {
-      accessKeyId: process.env.S3_ACCESS_KEY_ID ?? "openhelpdesk",
-      secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? "openhelpdesk",
-    },
+    credentials: { accessKeyId, secretAccessKey },
   });
   return client;
 }
@@ -55,13 +68,17 @@ export function s3(): S3Client {
 let bucketReady = false;
 export async function ensureBucket(): Promise<void> {
   if (bucketReady) return;
+  // Env divalidasi di s3() (FAIL-FAST bila kosong).
   try {
     await s3().send(new HeadBucketCommand({ Bucket: ATTACHMENT_BUCKET }));
   } catch {
+    // R2: auto-create HANYA dengan token FULL — create bucket = human manual
+    // (DILARANG oleh agent). Tanpa hak create, error asli diteruskan via
+    // pemanggil berikutnya; bucket wajib tersedia sebelum upload pertama.
     try {
       await s3().send(new CreateBucketCommand({ Bucket: ATTACHMENT_BUCKET }));
     } catch {
-      /* race with another instance — HeadBucket will revalidate */
+      /* tanpa hak create: HeadBucket berikutnya yang menilai */
     }
   }
   bucketReady = true;

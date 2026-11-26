@@ -1,13 +1,10 @@
 "use client";
 
 /**
- * Invitation acceptance form: password (server action) or OAuth — the provider
- * comes back to the invitation page, which then activates the session already
- * open.
+ * Formulir penerimaan undangan — TANPA password (Better Auth dimatikan).
+ * Nama tampilan saja; masuk workspace tetap via SSO Nathara.
  */
-import { useState } from "react";
 import { useT } from "@/i18n/client";
-import { authClient } from "@/lib/auth-client";
 import { acceptInvite } from "../actions";
 
 export function AcceptInviteForm({
@@ -20,24 +17,7 @@ export function AcceptInviteForm({
   initialError?: string;
 }) {
   const t = useT();
-  const [socialError, setSocialError] = useState<string | null>(null);
-
-  const error =
-    socialError ??
-    (initialError === "password"
-      ? t("app.invite.passwordTooShort")
-      : initialError
-        ? t("app.invite.failed")
-        : null);
-
-  async function onSocial(provider: "google" | "microsoft") {
-    setSocialError(null);
-    const { error } = await authClient.signIn.social({
-      provider,
-      callbackURL: `/invite/${encodeURIComponent(token)}`,
-    });
-    if (error) setSocialError(t("app.login.providerMissing"));
-  }
+  const error = initialError ? t("app.invite.failed") : null;
 
   const inputStyle = {
     height: 36,
@@ -65,18 +45,6 @@ export function AcceptInviteForm({
             style={inputStyle}
           />
         </label>
-        <label className="flex flex-col gap-1 text-[13px] font-medium">
-          {t("app.invite.passwordLabel")}
-          <input
-            name="password"
-            type="password"
-            required
-            minLength={8}
-            autoComplete="new-password"
-            className="border px-3 text-sm font-normal outline-none focus:ring-2"
-            style={inputStyle}
-          />
-        </label>
 
         {error && (
           <p
@@ -96,30 +64,9 @@ export function AcceptInviteForm({
         </button>
       </form>
 
-      <div className="my-4 flex items-center gap-3" style={{ color: "var(--ink-3)", fontSize: 11 }}>
-        <span className="h-px flex-1" style={{ background: "var(--line)" }} />
-        {t("app.login.or")}
-        <span className="h-px flex-1" style={{ background: "var(--line)" }} />
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <button
-          type="button"
-          onClick={() => onSocial("google")}
-          className="ohd-hover-edge-ink rounded-md border font-medium"
-          style={{ height: 36, fontSize: 13, borderColor: "var(--line)", background: "var(--bg)", color: "var(--ink)" }}
-        >
-          {t("app.login.google")}
-        </button>
-        <button
-          type="button"
-          onClick={() => onSocial("microsoft")}
-          className="ohd-hover-edge-ink rounded-md border font-medium"
-          style={{ height: 36, fontSize: 13, borderColor: "var(--line)", background: "var(--bg)", color: "var(--ink)" }}
-        >
-          {t("app.login.microsoft")}
-        </button>
-      </div>
+      <p className="mt-3 text-center text-[12.5px]" style={{ color: "var(--ink-3)" }}>
+        {t("app.login.ssoHint")}
+      </p>
     </div>
   );
 }

@@ -9,7 +9,7 @@
  */
 
 export type ClientConfig = {
-  /** Workspace root, e.g. https://acme.open-helpdesk.com */
+  /** Workspace root, e.g. https://help-desk.nathara.ac.id */
   baseUrl: string;
   apiKey: string;
   fetchImpl?: typeof fetch;

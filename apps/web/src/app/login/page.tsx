@@ -21,17 +21,15 @@ import { getT } from "@/i18n/server";
 /**
  * Where to land after signing in, when the caller asked for somewhere specific.
  *
- * Only two destinations are honoured: a screen of the workspace, and the mobile
- * app's SSO handover (see /api/v1/auth/authorize), which is why the parameter
- * exists at all — the app opens this page in a browser and needs the session to
- * end up back on its own code exchange. Anything else, including an absolute
- * URL or a protocol-relative one, is dropped: a login page that forwards to
- * whatever a query string names is an open redirect, and this one is already the
- * page a phishing kit would most like to borrow.
+ * Only a workspace screen is honoured. Mobile SSO handover
+ * (/api/v1/auth/authorize) is NON-AKTIF fase-1 (fail-closed), so it is no
+ * longer an allowed destination. Anything else, including an absolute URL or a
+ * protocol-relative one, is dropped: a login page that forwards to whatever a
+ * query string names is an open redirect.
  */
 function safeNext(raw: string | undefined): string | undefined {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return undefined;
-  return /^\/(app\/|api\/v1\/auth\/authorize(\?|$))/.test(raw) ? raw : undefined;
+  return /^\/app(\/|$)/.test(raw) ? raw : undefined;
 }
 
 export default async function LoginPage({
@@ -142,7 +140,7 @@ export default async function LoginPage({
         </div>
 
         <p className="text-center" style={{ color: "var(--ink-3)", fontSize: 12.5 }}>
-          {t("chrome.poweredBy", { product: "Open HelpDesk" })}
+          {t("chrome.poweredBy", { product: "Nathara HelpDesk" })}
         </p>
       </div>
     </main>

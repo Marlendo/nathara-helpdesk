@@ -136,28 +136,11 @@ export const da: Dictionary = {
   "request.reopen": "Genåbn henvendelsen",
 
   "login.title": "Følg dine henvendelser",
-  "login.magicIntro":
-    "Indtast din e-mailadresse, så sender vi dig et login-link. Ingen adgangskode at huske.",
   "login.email": "E-mail",
-  "login.sendLink": "Send mig linket",
-  "login.sentTitle": "Se i din indbakke",
-  "login.sentBody":
-    "Vi har sendt et login-link til {email}. Det udløber om 15 minutter.",
-  "login.sentBodyNoEmail":
-    "Vi har sendt dig et login-link. Det udløber om 15 minutter.",
-  "login.otherAddress": "Brug en anden adresse",
-  "login.expired": "Dette link er udløbet eller ugyldigt. Bed om et nyt.",
   "login.footer":
     "Ingen henvendelser endnu? Din konto oprettes automatisk ved den første.",
 
-  /* PT-07 — the magic-link email, sent from a server action so it leaves in
-     the workspace's language like every other portal message. The subject
-     keeps {workspace} detached after a dash: the name arrives exactly as it
-     was typed, and no language can decline it. */
-  "login.emailSubject": "Dit login-link — {workspace}",
-  "login.emailBody":
-    "Hej,\n\nKlik på dette link for at få adgang til dine henvendelser (gyldigt i 15 minutter):\n{url}\n\nHvis du ikke har bedt om dette, kan du ignorere denne e-mail.\n\n{workspace}",
-
+  
   "org.intro": {
     one: "Du er administrator for denne organisation. Det, du indstiller her, gælder den person hos {org}, der bruger supporten fra {tenant}.",
     other:
@@ -995,7 +978,7 @@ export const da: Dictionary = {
   "app.settings.email.auditSenderIdentity": "Afsenderidentitet opdateret (administreret afsendelse)",
   "app.settings.email.managedTitle": "Afsendelse",
   "app.settings.email.managedIntro":
-    "Svar sendes for dig fra adressen nedenfor via Open HelpDesks egen godkendte infrastruktur. Der er ikke noget at konfigurere og ingen DNS-post at oprette.",
+    "Svar sendes for dig fra adressen nedenfor via Nathara HelpDesks egen godkendte infrastruktur. Der er ikke noget at konfigurere og ingen DNS-post at oprette.",
   "app.settings.email.managedFromLabel": "Svar sendes fra",
   "app.settings.email.managedOwnDomain":
     "Bruger du din egen adresse? Videresend den til adressen ovenfor: indgående mail bliver til sager, og svar afsendes stadig fra denne adresse, så de fortsat kommer frem. Angiv en svaradresse nedenfor, hvis du hellere vil have svarene tilbage i din egen postkasse.",
@@ -1003,7 +986,7 @@ export const da: Dictionary = {
   "app.settings.email.connectionNoProvider": "Ingen udbyder konfigureret for dette arbejdsområde: e-mails bliver kun logget.",
   "app.settings.email.connectionNoVerify": "Denne transport tilbyder ikke en forbindelsestest.",
   "app.settings.email.testEmailSubject": "Afsendelsestest — {name}",
-  "app.settings.email.testEmailBody": "Hej {agent},\n\nDenne e-mail bekræfter, at afsendelsen virker for arbejdsområdet »{workspace}«.\n\nHvis du modtager den, kan dine agenter besvare sager pr. e-mail, og dine kunder vil modtage kvitteringer for modtagelse, login-links til portalen og tilfredshedsundersøgelser.\n\n— Open HelpDesk",
+  "app.settings.email.testEmailBody": "Hej {agent},\n\nDenne e-mail bekræfter, at afsendelsen virker for arbejdsområdet »{workspace}«.\n\nHvis du modtager den, kan dine agenter besvare sager pr. e-mail, og dine kunder vil modtage kvitteringer for modtagelse, login-links til portalen og tilfredshedsundersøgelser.\n\n— Nathara HelpDesk",
   "app.settings.email.sendFailed": "Afsendelse ikke mulig",
   "app.settings.sso.agentTitle": "SSO for agenter",
   "app.settings.sso.agentSubtitle": "Single sign-on med SAML 2.0 og SCIM-provisionering til dit supportteam.",
@@ -1015,7 +998,7 @@ export const da: Dictionary = {
   "app.settings.sso.samlHeading": "Single sign-on med SAML 2.0",
   "app.settings.sso.statusConnected": "Forbundet",
   "app.settings.sso.statusInactive": "Inaktiv",
-  "app.settings.sso.samlIntro": "Dine agenter logger ind via din identitetsudbyder. Rollerne styres fortsat i Open HelpDesk, medmindre attributmapping er aktivt.",
+  "app.settings.sso.samlIntro": "Dine agenter logger ind via din identitetsudbyder. Rollerne styres fortsat i Nathara HelpDesk, medmindre attributmapping er aktivt.",
   "app.settings.sso.idpSection": "Identitetsudbyder",
   "app.settings.sso.issuerId": "Udsteder-id (Entity ID)",
   "app.settings.sso.ssoUrl": "SSO-login-URL",
@@ -1030,7 +1013,7 @@ export const da: Dictionary = {
   "app.settings.sso.spMetadataUrl": "SP-metadata-URL",
   "app.settings.sso.spNameIdFormat": "NameID-format",
   "app.settings.sso.attrSection": "Attributmapping",
-  "app.settings.sso.colOhdField": "Open HelpDesk-felt",
+  "app.settings.sso.colOhdField": "Nathara HelpDesk-felt",
   "app.settings.sso.colSamlAttribute": "SAML-attribut",
   "app.settings.sso.required": "Påkrævet",
   "app.settings.sso.optional": "Valgfri",
@@ -1228,13 +1211,12 @@ export const da: Dictionary = {
   "app.settings.portal.enabledHint": "Tilgængelig på {host}/help",
   "app.settings.portal.kbPublishedLabel": "Vidensbase publiceret",
   "app.settings.portal.kbPublishedHint": "Publicerede artikler er synlige uden login.",
-  "app.settings.portal.hidePoweredByLabel": "Skjul »Leveret af Open HelpDesk«",
+  "app.settings.portal.hidePoweredByLabel": "Skjul »Leveret af Nathara HelpDesk«",
   "app.settings.portal.hidePoweredByHint": "Tilgængelig med Enterprise Edition.",
   "app.settings.portal.kbVisibilityLabel": "Vidensbasens synlighed",
   "app.settings.portal.kbVisibilityPublic": "Offentlig",
   "app.settings.portal.kbVisibilityAuthenticated": "Kun ved login",
   "app.settings.portal.contactAuthLabel": "Godkendelse af kontakter",
-  "app.settings.portal.contactAuthMagicLink": "Magisk link på e-mail",
   "app.settings.portal.contactAuthSso": "Organisations-SSO",
   "app.settings.portal.welcomeLabel": "Velkomsttekst",
   "app.settings.portal.welcomeDefault": "Hvordan kan vi hjælpe dig?",
@@ -1271,7 +1253,7 @@ export const da: Dictionary = {
   "app.settings.portal.csatSatisfied": "Tilfreds",
   "app.settings.portal.csatDissatisfied": "Ikke tilfreds",
   "app.settings.portal.csatCommentPlaceholder": "Vil du tilføje en kommentar? (valgfrit)",
-  "app.settings.portal.csatPoweredBy": "Leveret af Open HelpDesk",
+  "app.settings.portal.csatPoweredBy": "Leveret af Nathara HelpDesk",
   "app.settings.portal.csatExclusionsPlaceholder": "Tilføj et tag eller en formular…",
   "app.settings.portal.csatExclusionsAdd": "Tilføj en undtagelse",
   "app.settings.portal.csatExclusionRemove": "Fjern {name}",
@@ -1340,7 +1322,7 @@ export const da: Dictionary = {
     "Grænsen for pladser er nået ({quota}). Deaktivér en agent, eller tilføj pladser.",
   "app.settings.workspace.inviteEmailSubject": "Invitation til at deltage i workspacet {workspace}",
   "app.settings.workspace.inviteEmailBody":
-    "Du er inviteret til at deltage i workspacet {workspace} på Open HelpDesk.\n\nAktivér din adgang: {url}\n\nLinket udløber om 7 dage. Hvis du ikke ventede denne invitation, kan du ignorere denne e-mail.",
+    "Du er inviteret til at deltage i workspacet {workspace} på Nathara HelpDesk.\n\nAktivér din adgang: {url}\n\nLinket udløber om 7 dage. Hvis du ikke ventede denne invitation, kan du ignorere denne e-mail.",
   "app.settings.workspace.diagTitle": "Installationens tilstand",
   "app.settings.workspace.diagHint":
     "Kontrollerer databasen, udgående og indgående e-mail, fillagring, køer og kryptering. Lagringssonden skriver og sletter et testobjekt.",
@@ -1373,7 +1355,7 @@ export const da: Dictionary = {
     "Redis svarer, men workeren ser ud til at være stoppet — seneste kørsel: {time}.",
   "app.settings.workspace.diagQueueWorkerOk": "Worker aktiv — seneste kørsel: {time}.",
   "app.settings.workspace.diagCryptoDerived":
-    "Nøgle afledt af BETTER_AUTH_SECRET: angiv en dedikeret ENCRYPTION_KEY.",
+    "Legacy derived key: set a dedicated ENCRYPTION_KEY.",
   "app.settings.workspace.diagCryptoDev": "Offentlig udviklingsnøgle: angiv ENCRYPTION_KEY.",
   "app.settings.workspace.diagMs": "{ms} ms",
   "app.settings.workspace.diagTotal": "I alt: {ms} ms",
@@ -1814,7 +1796,7 @@ export const da: Dictionary = {
   "app.settings.assistant.providerModel": "Model",
   "app.settings.assistant.providerRegion": "Region",
   "app.settings.assistant.providerOwn": "Din egen model",
-  "app.settings.assistant.noTraining": "Open HelpDesk træner ikke noget på dine data, og udbyderen gør det heller ikke på vores vegne.",
+  "app.settings.assistant.noTraining": "Nathara HelpDesk træner ikke noget på dine data, og udbyderen gør det heller ikke på vores vegne.",
   "app.settings.assistant.redactionNote": "E-mailadresser, telefonnumre, kortnumre, IBAN-numre, IP-adresser og alt, der ligner en hemmelighed, fjernes, før en prompt forlader denne instans. Loggen nedenfor tæller, hvad der blev fjernet.",
 
   "app.settings.assistant.masterCard": "Hovedafbryder",
@@ -1961,7 +1943,6 @@ export const da: Dictionary = {
   /* --- AG-01 Agent sign-in --- */
   "app.login.email": "E-mail",
   "app.login.emailPlaceholder": "dig@virksomhed.dk",
-  "app.login.password": "Adgangskode",
   "app.login.forgot": "Glemt adgangskoden?",
   "app.login.suspended": "Dette workspace er suspenderet — kontakt din administrator.",
   "app.login.invited": "Invitation accepteret — log ind for at fortsætte.",
@@ -1970,21 +1951,9 @@ export const da: Dictionary = {
   "app.invite.invalidTitle": "Ugyldig eller udløbet invitation",
   "app.invite.invalidText": "Bed en administrator af workspacet om at sende en ny invitation.",
   "app.invite.nameLabel": "Visningsnavn",
-  "app.invite.passwordLabel": "Adgangskode",
   "app.invite.submit": "Aktivér min adgang",
-  "app.invite.passwordTooShort": "Adgangskoden skal være på mindst 8 tegn.",
   "app.invite.failed": "Aktiveringen mislykkedes. Prøv igen, eller anmod om et nyt link.",
-  "app.login.submit": "Log ind",
-  "app.login.pending": "Logger ind…",
-  "app.login.or": "ELLER",
-  "app.login.google": "Fortsæt med Google",
-  "app.login.microsoft": "Fortsæt med Microsoft",
-  "app.login.badCredentials": "Forkerte loginoplysninger.",
-  "app.login.emailNotVerified":
-    "Bekræft først din e-mailadresse — vi sendte dig et link ved tilmeldingen.",
-  "app.login.rateLimited": "For mange loginforsøg. Vent nogle sekunder, før du prøver igen.",
   "app.login.notAMember": "Denne identitet er ikke medlem af dette arbejdsområde.",
-  "app.login.providerMissing": "Denne udbyder er ikke konfigureret på denne instans.",
   "app.forgot.title": "Nulstil din adgangskode",
   "app.forgot.body": "Indtast din e-mail, så sender vi dig et link til at oprette en ny adgangskode.",
   "app.forgot.submit": "Send nulstillingslinket",
@@ -2006,13 +1975,10 @@ export const da: Dictionary = {
 
   /* ===================== AG-02 Onboarding ===================== */
 
-
   "app.onboarding.stepTeam": "Team",
   "app.onboarding.stepTeamHint": "Invitér agenterne",
 
-
   "app.onboarding.emailTitle": "Modtag dine e-mails",
-
 
   /* {address} is rendered in a monospace font: the sentence is split
      around the parameter, so it must remain a single sentence. */
@@ -2033,7 +1999,7 @@ export const da: Dictionary = {
   "app.onboarding.itemEmailDone": "{address} laver allerede indkommende mail til sager.",
   "app.onboarding.ownAddressStep2":
     "Send en testbesked: den første modtagne mail bekræfter videresendelsen.",
-  "app.onboarding.ownAddressLabel": "Open HelpDesk-supportadresse",
+  "app.onboarding.ownAddressLabel": "Nathara HelpDesk-supportadresse",
   "app.onboarding.ownAddressStep1":
     "I den postkasses indstillinger (Gmail, Microsoft 365…) tilføj en videresendelse til:",
   "app.onboarding.ownAddressLede":
@@ -2042,7 +2008,6 @@ export const da: Dictionary = {
   "app.onboarding.checklistBody":
     "Fire trin til din første sag. Du kan også gøre det senere under administration.",
   "app.onboarding.welcome": "Velkommen, {name} 👋",
-
 
   /* ================= Text formerly hard-coded in French ================= */
 
@@ -2121,4 +2086,13 @@ export const da: Dictionary = {
   "app.kb.tplReleaseTitle": "Nyheder i [dato eller version]",
   "app.kb.tplReleaseBody": "## Nyheder\n\n- **[Funktionens navn]** — [hvad den gør muligt for brugeren].\n\n## Forbedringer\n\n- [Det, der bliver enklere eller hurtigere.]\n\n## Rettelser\n\n- [Det rettede problem, formuleret som kunden oplevede det.]\n\n> Disse ændringer er allerede aktive i dit arbejdsområde, og du behøver ikke\n> at gøre noget.\n",
   ...desk_da,
+  "login.ssoTitle": "Sign in with Nathara SSO",
+  "login.ssoHint": "The only way in — no password.",
+  "app.login.sso": "Sign in with Nathara SSO",
+  "app.login.ssoHint": "The only way in — no password.",
+  "app.forgot.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.reset.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.forbidden.title": "No HelpDesk access",
+  "app.forbidden.body": "Your SSO sign-in is valid, but this account has no HelpDesk access — contact the HelpDesk admin.",
+  "app.forbidden.backToLogin": "Back to sign in",
 };

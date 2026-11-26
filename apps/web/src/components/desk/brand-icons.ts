@@ -25,7 +25,7 @@ export type BrandIcon = {
 /** Our own mark — not a simple-icons brand. */
 const OWN: Record<string, Omit<BrandIcon, "key">> = {
   openhelpdesk: {
-    title: "Open HelpDesk",
+    title: "Nathara HelpDesk",
     hex: "#0B5F46",
     path: "M24 8v32M10.1 16l27.8 16M37.9 16L10.1 32",
     viewBox: "0 0 48 48",

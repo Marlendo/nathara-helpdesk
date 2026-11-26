@@ -71,7 +71,7 @@ export function CompliancePanel({ reviewsEnabled }: { reviewsEnabled: boolean })
               type="url"
               value={url}
               aria-label={t("desk.cfg.audit.siemUrl")}
-              placeholder="https://siem.example.com/hooks/openhelpdesk"
+              placeholder="https://siem.example.com/hooks/nathara-helpdesk"
               onChange={(e) => setUrl(e.target.value)}
               onBlur={commitUrl}
               onKeyDown={(e) => {

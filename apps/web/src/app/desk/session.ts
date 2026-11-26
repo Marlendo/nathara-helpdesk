@@ -1,7 +1,7 @@
 /**
  * Who is using the employee portal (spec 19 §5.3).
  *
- * The employee signs in as a portal contact — the same magic-link session as
+ * The employee signs in as a portal contact — the same portal-link session as
  * the customer portal, scoped to the tenant's subdomain — and the desk pairs
  * that contact with a person of the directory. A contact with no person behind
  * it is a customer: it gets a clear "not in the directory" page, never the

@@ -137,28 +137,11 @@ export const nl: Dictionary = {
   "request.reopen": "Verzoek heropenen",
 
   "login.title": "Volg uw verzoeken",
-  "login.magicIntro":
-    "Voer uw e-mailadres in: we sturen u een inloglink. Geen wachtwoord om te onthouden.",
   "login.email": "E-mail",
-  "login.sendLink": "Stuur mij de link",
-  "login.sentTitle": "Bekijk uw inbox",
-  "login.sentBody":
-    "We hebben een inloglink naar {email} gestuurd. Hij verloopt over 15 minuten.",
-  "login.sentBodyNoEmail":
-    "We hebben u een inloglink gestuurd. Hij verloopt over 15 minuten.",
-  "login.otherAddress": "Een ander adres gebruiken",
-  "login.expired": "Deze link is verlopen of ongeldig. Vraag een nieuwe aan.",
   "login.footer":
     "Nog geen verzoek? Uw account wordt automatisch aangemaakt bij het eerste verzoek.",
 
-  /* PT-07 — the magic-link email, sent from a server action so it leaves in
-     the workspace's language like every other portal message. The subject
-     keeps {workspace} detached after a dash: the name arrives exactly as it
-     was typed, and no language can decline it. */
-  "login.emailSubject": "Uw inloglink — {workspace}",
-  "login.emailBody":
-    "Beste,\n\nKlik op deze link om uw verzoeken te bekijken (15 minuten geldig):\n{url}\n\nHebt u hier niet om gevraagd, negeer dan deze e-mail.\n\n{workspace}",
-
+  
   "org.intro": {
     one: "U bent beheerder van deze organisatie. Wat u hier instelt, geldt voor de persoon bij {org} die de support van {tenant} gebruikt.",
     other:
@@ -1000,7 +983,7 @@ export const nl: Dictionary = {
   "app.settings.email.auditSenderIdentity": "Afzenderidentiteit bijgewerkt (beheerde verzending)",
   "app.settings.email.managedTitle": "Verzenden",
   "app.settings.email.managedIntro":
-    "De antwoorden worden voor u verstuurd vanaf het onderstaande adres, via de eigen geauthenticeerde infrastructuur van Open HelpDesk. Er is niets in te stellen en er hoeft geen DNS-record te worden toegevoegd.",
+    "De antwoorden worden voor u verstuurd vanaf het onderstaande adres, via de eigen geauthenticeerde infrastructuur van Nathara HelpDesk. Er is niets in te stellen en er hoeft geen DNS-record te worden toegevoegd.",
   "app.settings.email.managedFromLabel": "Antwoorden worden verstuurd vanaf",
   "app.settings.email.managedOwnDomain":
     "Gebruikt u uw eigen adres? Stuur het door naar het bovenstaande adres: binnenkomende e-mail wordt een ticket, en antwoorden vertrekken nog steeds vanaf dit adres, zodat ze blijven aankomen. Stel hieronder een adres bij ‘Antwoorden aan’ in als u liever wilt dat de reacties in uw eigen mailbox terechtkomen.",
@@ -1008,7 +991,7 @@ export const nl: Dictionary = {
   "app.settings.email.connectionNoProvider": "Geen provider ingesteld voor deze werkruimte: de e-mails worden alleen gelogd.",
   "app.settings.email.connectionNoVerify": "Dit transport biedt geen verbindingstest.",
   "app.settings.email.testEmailSubject": "Verzendtest — {name}",
-  "app.settings.email.testEmailBody": "Beste {agent},\n\nDeze e-mail bevestigt dat de verzending werkt voor de werkruimte ‘{workspace}’.\n\nAls u hem ontvangt, kunnen uw agents per e-mail op tickets antwoorden en ontvangen uw klanten de ontvangstbevestigingen, de inloglinks voor het portaal en de tevredenheidsenquêtes.\n\n— Open HelpDesk",
+  "app.settings.email.testEmailBody": "Beste {agent},\n\nDeze e-mail bevestigt dat de verzending werkt voor de werkruimte ‘{workspace}’.\n\nAls u hem ontvangt, kunnen uw agents per e-mail op tickets antwoorden en ontvangen uw klanten de ontvangstbevestigingen, de inloglinks voor het portaal en de tevredenheidsenquêtes.\n\n— Nathara HelpDesk",
   "app.settings.email.sendFailed": "Verzenden niet mogelijk",
   "app.settings.sso.agentTitle": "SSO voor agents",
   "app.settings.sso.agentSubtitle": "Eenmalige aanmelding met SAML 2.0 en SCIM-provisioning voor uw supportteam.",
@@ -1020,7 +1003,7 @@ export const nl: Dictionary = {
   "app.settings.sso.samlHeading": "Eenmalige aanmelding SAML 2.0",
   "app.settings.sso.statusConnected": "Verbonden",
   "app.settings.sso.statusInactive": "Inactief",
-  "app.settings.sso.samlIntro": "Uw agents melden zich aan via uw identiteitsprovider. De rollen blijven in Open HelpDesk beheerd, tenzij de attribuutkoppeling actief is.",
+  "app.settings.sso.samlIntro": "Uw agents melden zich aan via uw identiteitsprovider. De rollen blijven in Nathara HelpDesk beheerd, tenzij de attribuutkoppeling actief is.",
   "app.settings.sso.idpSection": "Identiteitsprovider",
   "app.settings.sso.issuerId": "Uitgever-ID (Entity ID)",
   "app.settings.sso.ssoUrl": "SSO-aanmeld-URL",
@@ -1035,7 +1018,7 @@ export const nl: Dictionary = {
   "app.settings.sso.spMetadataUrl": "SP-metadata-URL",
   "app.settings.sso.spNameIdFormat": "NameID-indeling",
   "app.settings.sso.attrSection": "Attribuutkoppeling",
-  "app.settings.sso.colOhdField": "Open HelpDesk-veld",
+  "app.settings.sso.colOhdField": "Nathara HelpDesk-veld",
   "app.settings.sso.colSamlAttribute": "SAML-attribuut",
   "app.settings.sso.required": "Vereist",
   "app.settings.sso.optional": "Optioneel",
@@ -1233,13 +1216,12 @@ export const nl: Dictionary = {
   "app.settings.portal.enabledHint": "Bereikbaar op {host}/help",
   "app.settings.portal.kbPublishedLabel": "Kennisbank gepubliceerd",
   "app.settings.portal.kbPublishedHint": "Gepubliceerde artikelen zijn zichtbaar zonder aan te melden.",
-  "app.settings.portal.hidePoweredByLabel": "‘Mogelijk gemaakt door Open HelpDesk’ verbergen",
+  "app.settings.portal.hidePoweredByLabel": "‘Mogelijk gemaakt door Nathara HelpDesk’ verbergen",
   "app.settings.portal.hidePoweredByHint": "Beschikbaar met Enterprise Edition.",
   "app.settings.portal.kbVisibilityLabel": "Zichtbaarheid van de kennisbank",
   "app.settings.portal.kbVisibilityPublic": "Openbaar",
   "app.settings.portal.kbVisibilityAuthenticated": "Na aanmelden",
   "app.settings.portal.contactAuthLabel": "Authenticatie van contacten",
-  "app.settings.portal.contactAuthMagicLink": "Inloglink per e-mail",
   "app.settings.portal.contactAuthSso": "SSO van de organisatie",
   "app.settings.portal.welcomeLabel": "Welkomsttekst",
   "app.settings.portal.welcomeDefault": "Waarmee kunnen we u helpen?",
@@ -1276,7 +1258,7 @@ export const nl: Dictionary = {
   "app.settings.portal.csatSatisfied": "Tevreden",
   "app.settings.portal.csatDissatisfied": "Niet tevreden",
   "app.settings.portal.csatCommentPlaceholder": "Wilt u iets toevoegen? (optioneel)",
-  "app.settings.portal.csatPoweredBy": "Mogelijk gemaakt door Open HelpDesk",
+  "app.settings.portal.csatPoweredBy": "Mogelijk gemaakt door Nathara HelpDesk",
   "app.settings.portal.csatExclusionsPlaceholder": "Een tag of formulier toevoegen…",
   "app.settings.portal.csatExclusionsAdd": "Een uitsluiting toevoegen",
   "app.settings.portal.csatExclusionRemove": "{name} verwijderen",
@@ -1346,7 +1328,7 @@ export const nl: Dictionary = {
     "Licentielimiet bereikt ({quota}). Deactiveer een agent of voeg licenties toe.",
   "app.settings.workspace.inviteEmailSubject": "Uitnodiging voor de workspace {workspace}",
   "app.settings.workspace.inviteEmailBody":
-    "U bent uitgenodigd voor de workspace {workspace} op Open HelpDesk.\n\nActiveer uw toegang: {url}\n\nDeze link verloopt over 7 dagen. Verwachtte u deze uitnodiging niet, negeer dan deze e-mail.",
+    "U bent uitgenodigd voor de workspace {workspace} op Nathara HelpDesk.\n\nActiveer uw toegang: {url}\n\nDeze link verloopt over 7 dagen. Verwachtte u deze uitnodiging niet, negeer dan deze e-mail.",
   "app.settings.workspace.diagTitle": "Gezondheid van de installatie",
   "app.settings.workspace.diagHint":
     "Controleert de database, uitgaande en inkomende e-mail, bestandsopslag, wachtrijen en versleuteling. De opslagsonde schrijft en verwijdert een testobject.",
@@ -1379,7 +1361,7 @@ export const nl: Dictionary = {
     "Redis antwoordt, maar de worker lijkt gestopt — laatste run: {time}.",
   "app.settings.workspace.diagQueueWorkerOk": "Worker actief — laatste run: {time}.",
   "app.settings.workspace.diagCryptoDerived":
-    "Sleutel afgeleid van BETTER_AUTH_SECRET: stel een specifieke ENCRYPTION_KEY in.",
+    "Legacy derived key: set a dedicated ENCRYPTION_KEY.",
   "app.settings.workspace.diagCryptoDev": "Publieke ontwikkelingssleutel: stel ENCRYPTION_KEY in.",
   "app.settings.workspace.diagMs": "{ms} ms",
   "app.settings.workspace.diagTotal": "Totaal: {ms} ms",
@@ -1825,7 +1807,7 @@ export const nl: Dictionary = {
   "app.settings.assistant.providerModel": "Model",
   "app.settings.assistant.providerRegion": "Regio",
   "app.settings.assistant.providerOwn": "Uw eigen model",
-  "app.settings.assistant.noTraining": "Open HelpDesk traint niets op uw gegevens, en de provider doet dat namens ons evenmin.",
+  "app.settings.assistant.noTraining": "Nathara HelpDesk traint niets op uw gegevens, en de provider doet dat namens ons evenmin.",
   "app.settings.assistant.redactionNote": "E-mailadressen, telefoonnummers, kaartnummers, IBAN's, IP-adressen en alles wat op een geheim lijkt, worden verwijderd voordat een prompt deze instantie verlaat. Het logboek hieronder telt wat er is verwijderd.",
 
   "app.settings.assistant.masterCard": "Hoofdschakelaar",
@@ -1972,32 +1954,18 @@ export const nl: Dictionary = {
   /* --- AG-01 Agent sign-in --- */
   "app.login.email": "E-mail",
   "app.login.emailPlaceholder": "u@bedrijf.nl",
-  "app.login.password": "Wachtwoord",
   "app.login.forgot": "Wachtwoord vergeten?",
   "app.login.suspended": "Deze workspace is opgeschort — neem contact op met uw beheerder.",
   "app.login.invited": "Uitnodiging geaccepteerd — meld u aan om verder te gaan.",
   "app.invite.title": "Deelnemen aan de workspace {workspace}",
-  "app.invite.subtitle":
-    "Uitnodiging voor {email} — kies een wachtwoord om uw toegang te activeren.",
+  "app.invite.subtitle": "Invitation for {email} — activate, then sign in with Nathara SSO.",
   "app.invite.invalidTitle": "Ongeldige of verlopen uitnodiging",
   "app.invite.invalidText":
     "Vraag een beheerder van de workspace om een nieuwe uitnodiging te sturen.",
   "app.invite.nameLabel": "Weergavenaam",
-  "app.invite.passwordLabel": "Wachtwoord",
   "app.invite.submit": "Mijn toegang activeren",
-  "app.invite.passwordTooShort": "Het wachtwoord moet minstens 8 tekens lang zijn.",
   "app.invite.failed": "Activering mislukt. Probeer het opnieuw of vraag een nieuwe link aan.",
-  "app.login.submit": "Inloggen",
-  "app.login.pending": "Inloggen…",
-  "app.login.or": "OF",
-  "app.login.google": "Doorgaan met Google",
-  "app.login.microsoft": "Doorgaan met Microsoft",
-  "app.login.badCredentials": "Onjuiste inloggegevens.",
-  "app.login.emailNotVerified":
-    "Verifieer eerst uw e-mailadres — we hebben u bij de registratie een link gestuurd.",
-  "app.login.rateLimited": "Te veel inlogpogingen. Wacht enkele seconden voordat u het opnieuw probeert.",
   "app.login.notAMember": "Deze identiteit is geen lid van deze werkruimte.",
-  "app.login.providerMissing": "Deze provider is niet geconfigureerd op deze instantie.",
   "app.forgot.title": "Stel uw wachtwoord opnieuw in",
   "app.forgot.body": "Voer uw e-mailadres in en we sturen u een link om een nieuw wachtwoord in te stellen.",
   "app.forgot.submit": "Verstuur de resetlink",
@@ -2023,13 +1991,10 @@ export const nl: Dictionary = {
      (home.title), the workspace name and the accent colour (the same controls
      as in ST-01), and the Owner / Admin / Agent / Viewer roles. */
 
-
   "app.onboarding.stepTeam": "Team",
   "app.onboarding.stepTeamHint": "Agents uitnodigen",
 
-
   "app.onboarding.emailTitle": "Uw e-mails ontvangen",
-
 
   /* {address} is rendered in a monospace font: the sentence is split
      around the parameter, so it must remain a single sentence. */
@@ -2050,7 +2015,7 @@ export const nl: Dictionary = {
   "app.onboarding.itemEmailDone": "{address} zet inkomende e-mail al om in tickets.",
   "app.onboarding.ownAddressStep2":
     "Stuur een testbericht: de eerste ontvangen e-mail bevestigt de doorstuurregel.",
-  "app.onboarding.ownAddressLabel": "Open HelpDesk-supportadres",
+  "app.onboarding.ownAddressLabel": "Nathara HelpDesk-supportadres",
   "app.onboarding.ownAddressStep1":
     "Voeg in de instellingen van die mailbox (Gmail, Microsoft 365…) een doorstuurregel toe naar:",
   "app.onboarding.ownAddressLede":
@@ -2059,7 +2024,6 @@ export const nl: Dictionary = {
   "app.onboarding.checklistBody":
     "Vier stappen naar je eerste ticket. Je kunt dit ook later doen, via de administratie.",
   "app.onboarding.welcome": "Welkom, {name} 👋",
-
 
   /* ================= Text formerly hard-coded in French ================= */
 
@@ -2140,4 +2104,13 @@ export const nl: Dictionary = {
   "app.kb.tplReleaseTitle": "Nieuw in [datum of versie]",
   "app.kb.tplReleaseBody": "## Nieuwe functies\n\n- **[Naam van de functie]** — [wat de gebruiker ermee kan].\n\n## Verbeteringen\n\n- [Wat eenvoudiger of sneller wordt.]\n\n## Correcties\n\n- [Het opgeloste probleem, verwoord zoals de klant het ervoer.]\n\n> Deze wijzigingen zijn al actief in uw werkruimte, u hoeft zelf niets te\n> doen.\n",
   ...desk_nl,
+  "login.ssoTitle": "Sign in with Nathara SSO",
+  "login.ssoHint": "The only way in — no password.",
+  "app.login.sso": "Sign in with Nathara SSO",
+  "app.login.ssoHint": "The only way in — no password.",
+  "app.forgot.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.reset.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.forbidden.title": "No HelpDesk access",
+  "app.forbidden.body": "Your SSO sign-in is valid, but this account has no HelpDesk access — contact the HelpDesk admin.",
+  "app.forbidden.backToLogin": "Back to sign in",
 };

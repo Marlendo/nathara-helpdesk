@@ -6,7 +6,7 @@ import { deskSignOut } from "../login/actions";
 import { getDeskViewer } from "../session";
 
 /**
- * Employee portal chrome. Not signed in → the magic-link sign-in. Signed in as
+ * Employee portal chrome. Not signed in → the portal-link sign-in. Signed in as
  * a contact with no person behind it (a customer) → a plain explanation, not
  * the catalogue. Tabs depend on the role: Catalogue and My access for everyone,
  * plus Approvals and History for whoever approves (spec 19 §6).

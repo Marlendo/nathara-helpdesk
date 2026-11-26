@@ -44,7 +44,7 @@ export async function AuthCard({ children }: { children: ReactNode }) {
         </div>
 
         <p className="mt-4 text-center" style={{ color: "var(--ink-3)", fontSize: 12 }}>
-          {t("chrome.poweredBy", { product: "Open HelpDesk" })}
+          {t("chrome.poweredBy", { product: "Nathara HelpDesk" })}
         </p>
       </div>
     </main>

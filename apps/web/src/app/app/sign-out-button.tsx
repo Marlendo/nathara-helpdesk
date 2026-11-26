@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
 import { useT } from "@/i18n/client";
 
 export function SignOutButton() {
@@ -13,7 +12,7 @@ export function SignOutButton() {
       type="button"
       title={t("app.shell.signOut")}
       onClick={async () => {
-        await authClient.signOut();
+        await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
         router.push("/login");
         router.refresh();
       }}

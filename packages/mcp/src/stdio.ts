@@ -6,7 +6,7 @@
  * Configured entirely by environment, because that is all a client config can
  * pass:
  *
- *   OHD_BASE_URL   https://acme.open-helpdesk.com
+ *   OHD_BASE_URL   https://help-desk.nathara.ac.id
  *   OHD_API_KEY    ohd_live_…
  *
  * Nothing is logged to stdout, ever: stdout *is* the protocol. Diagnostics go
@@ -20,7 +20,7 @@ const apiKey = process.env["OHD_API_KEY"];
 
 if (!baseUrl || !apiKey) {
   console.error(
-    "open-helpdesk-mcp: set OHD_BASE_URL (e.g. https://acme.open-helpdesk.com) " +
+    "nathara-helpdesk-mcp: set OHD_BASE_URL (e.g. https://help-desk.nathara.ac.id) " +
       "and OHD_API_KEY (Settings → API & webhooks).",
   );
   process.exit(1);
@@ -28,4 +28,4 @@ if (!baseUrl || !apiKey) {
 
 const server = createServer({ baseUrl, apiKey });
 await server.connect(new StdioServerTransport());
-console.error(`open-helpdesk-mcp: connected to ${baseUrl}`);
+console.error(`nathara-helpdesk-mcp: connected to ${baseUrl}`);

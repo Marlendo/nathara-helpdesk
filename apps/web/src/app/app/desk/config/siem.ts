@@ -15,9 +15,9 @@ import { createHmac } from "node:crypto";
 function keyMaterial(): string {
   const explicit = process.env.ENCRYPTION_KEY;
   if (explicit && explicit.length >= 16) return explicit;
-  const fallback = process.env.BETTER_AUTH_SECRET;
-  if (fallback && fallback.length >= 8) return fallback;
-  return "openhelpdesk-dev-encryption-key";
+  // Migrasi: fallback secret lama DIMATIKAN — diganti SSO.
+  if (process.env.NODE_ENV === "development") return "openhelpdesk-dev-encryption-key";
+  throw new Error("[siem] ENCRYPTION_KEY (≥16 char) wajib diisi via file VPS");
 }
 
 export function siemSigningSecret(tenantId: string): string {

@@ -13,7 +13,7 @@ import "./desk.css";
  * Bricolage titles the design is drawn with), not the customer portal's
  * serif surface: the employee portal is the company's own tool, and it is
  * never re-branded with a customer-facing accent.
- * Sign-in (/desk/login) and the magic-link landing (/desk/auth) live here
+ * Sign-in (/desk/login) and the portal-link landing (/desk/auth) live here
  * chrome-free; the header and tabs are in (portal)/layout.tsx.
  */
 export async function generateMetadata(): Promise<Metadata> {

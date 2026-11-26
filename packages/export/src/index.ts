@@ -58,7 +58,7 @@ export async function* exportWorkspace(tenantId: string): AsyncGenerator<string>
   yield line({
     type: "manifest",
     version: EXPORT_VERSION,
-    product: "open-helpdesk",
+    product: "nathara-helpdesk",
     workspace: { slug: tenant.slug, name: tenant.name, locale: tenant.locale },
     generated_at: new Date().toISOString(),
     // Said plainly rather than discovered by whoever reads the file: the bytes

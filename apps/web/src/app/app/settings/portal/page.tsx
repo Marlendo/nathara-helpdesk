@@ -17,7 +17,7 @@ type PortalConfig = {
   kbPublished?: boolean;
   hidePoweredBy?: boolean;
   kbVisibility?: "public" | "authenticated";
-  contactAuth?: "magic_link" | "sso";
+  contactAuth?: "sso";
   welcomeText?: string;
   widget?: { enabled?: boolean; color?: string; position?: "right" | "left"; title?: string };
 };
@@ -93,7 +93,7 @@ export default async function PortalSettingsPage({
   const widgetTitle = widget.title ?? t("app.settings.portal.widgetTitleDefault");
   const ent = entitlementsFor(tenant);
   const isPro = ent.multiBrand;
-  const portalHost = `${tenant.slug}.${(process.env.BASE_DOMAIN ?? "open-helpdesk.local").toLowerCase()}`;
+  const portalHost = `${tenant.slug}.${(process.env.BASE_DOMAIN ?? "help-desk.nathara.ac.id").toLowerCase()}`;
   const snippet = `<script src="https://${portalHost}/widget.js" async></script>`;
   const welcome = config.welcomeText || t("app.settings.portal.welcomeDefault");
 
@@ -171,12 +171,9 @@ export default async function PortalSettingsPage({
                 <Field label={t("app.settings.portal.contactAuthLabel")}>
                   <Select
                     name="contactAuth"
-                    defaultValue={config.contactAuth ?? "magic_link"}
+                    defaultValue={config.contactAuth ?? "sso"}
                     style={CONTROL}
                   >
-                    <option value="magic_link">
-                      {t("app.settings.portal.contactAuthMagicLink")}
-                    </option>
                     <option value="sso">{t("app.settings.portal.contactAuthSso")}</option>
                   </Select>
                 </Field>
@@ -231,7 +228,7 @@ export default async function PortalSettingsPage({
                       CNAME
                     </span>
                     <span className="truncate font-mono" style={{ color: "var(--ink-2)" }}>
-                      portal.open-helpdesk.com
+                      portal.help-desk.nathara.ac.id
                     </span>
                     <span
                       className="flex items-center justify-end"

@@ -185,28 +185,11 @@ export const ga: Dictionary = {
 
   /* ---------- PT-07 Sign-in ---------- */
   "login.title": "Lean do chuid iarratas",
-  "login.magicIntro":
-    "Cuir isteach do sheoladh ríomhphoist agus seolfaimid nasc logála isteach chugat. Gan pasfhocal ar bith le cuimhneamh.",
   "login.email": "Ríomhphost",
-  "login.sendLink": "Seol an nasc chugam",
-  "login.sentTitle": "Féach ar do bhosca isteach",
-  "login.sentBody":
-    "Sheolamar nasc logála isteach chuig {email}. Rachaidh sé as feidhm i gceann 15 nóiméad.",
-  "login.sentBodyNoEmail":
-    "Sheolamar nasc logála isteach chugat. Rachaidh sé as feidhm i gceann 15 nóiméad.",
-  "login.otherAddress": "Úsáid seoladh eile",
-  "login.expired": "Tá an nasc seo imithe as feidhm nó tá sé neamhbhailí. Iarr ceann nua.",
   "login.footer":
     "Gan aon iarratas fós? Cruthaítear do chuntas go huathoibríoch leis an gcéad cheann.",
 
-  /* PT-07 — the magic-link email, sent from a server action so it leaves in
-     the workspace's language like every other portal message. The subject
-     keeps {workspace} detached after a dash: the name arrives exactly as it
-     was typed, and no language can decline it. */
-  "login.emailSubject": "Do nasc logála isteach — {workspace}",
-  "login.emailBody":
-    "Dia duit,\n\nCliceáil an nasc seo chun teacht ar do chuid iarratas (bailí ar feadh 15 nóiméad):\n{url}\n\nMura raibh tú ag súil leis an nasc seo, déan neamhaird den ríomhphost seo.\n\n{workspace}",
-
+  
   /* ---------- PT-08 My organisation ---------- */
   "org.intro": {
     one: "Is riarthóir ar an eagraíocht seo tú. Baineann na socruithe seo le {count} duine as {org} a úsáideann an tseirbhís tacaíochta {tenant}.",
@@ -1155,7 +1138,7 @@ export const ga: Dictionary = {
     "Nuashonraíodh aitheantas an seoltóra (seoladh bainistithe)",
   "app.settings.email.managedTitle": "Seoladh",
   "app.settings.email.managedIntro":
-    "Seoltar freagraí ar do shon ón seoladh thíos, trí bhonneagar fíordheimhnithe Open HelpDesk féin. Níl aon rud le cumrú agus níl aon taifead DNS le cur leis.",
+    "Seoltar freagraí ar do shon ón seoladh thíos, trí bhonneagar fíordheimhnithe Nathara HelpDesk féin. Níl aon rud le cumrú agus níl aon taifead DNS le cur leis.",
   "app.settings.email.managedFromLabel": "Seoltar freagraí ó",
   "app.settings.email.managedOwnDomain":
     "An bhfuil do sheoladh féin agat? Cuir ar aghaidh chuig an seoladh thuas é: déantar ticéid den phost a thagann isteach, agus seoltar na freagraí ón seoladh seo fós, ionas go leanann siad de bheith ag teacht. Socraigh seoladh freagra thíos más fearr leat go dtiocfadh na freagraí ar ais chuig do bhosca poist féin.",
@@ -1167,7 +1150,7 @@ export const ga: Dictionary = {
     "Ní chuireann an t-iompar seo tástáil cheangail ar fáil.",
   "app.settings.email.testEmailSubject": "Tástáil seolta — {name}",
   "app.settings.email.testEmailBody":
-    "Dia duit, a chara,\n\nCuireadh an ríomhphost seo chuig {agent}. Deimhníonn sé go bhfuil an seoladh ag obair don spás oibre “{workspace}”.\n\nMá fhaigheann tú é, is féidir le do ghníomhairí freagra a thabhairt ar thicéid trí ríomhphost, agus gheobhaidh do chustaiméirí admhálacha, naisc logála isteach na tairsí agus suirbhéanna sástachta.\n\n— Open HelpDesk",
+    "Dia duit, a chara,\n\nCuireadh an ríomhphost seo chuig {agent}. Deimhníonn sé go bhfuil an seoladh ag obair don spás oibre “{workspace}”.\n\nMá fhaigheann tú é, is féidir le do ghníomhairí freagra a thabhairt ar thicéid trí ríomhphost, agus gheobhaidh do chustaiméirí admhálacha, naisc logála isteach na tairsí agus suirbhéanna sástachta.\n\n— Nathara HelpDesk",
   "app.settings.email.sendFailed": "Ní féidir seoladh",
 
   /* --- settings.sso --- */
@@ -1184,7 +1167,7 @@ export const ga: Dictionary = {
   "app.settings.sso.statusConnected": "Ceangailte",
   "app.settings.sso.statusInactive": "Neamhghníomhach",
   "app.settings.sso.samlIntro":
-    "Logálann do ghníomhairí isteach trí do sholáthraí aitheantais. Bainistítear na róil in Open HelpDesk go fóill mura bhfuil mapáil tréithe ar siúl.",
+    "Logálann do ghníomhairí isteach trí do sholáthraí aitheantais. Bainistítear na róil in Nathara HelpDesk go fóill mura bhfuil mapáil tréithe ar siúl.",
   "app.settings.sso.idpSection": "Soláthraí aitheantais",
   "app.settings.sso.issuerId": "Aitheantas an eisitheora (Entity ID)",
   "app.settings.sso.ssoUrl": "URL logála isteach SSO",
@@ -1201,7 +1184,7 @@ export const ga: Dictionary = {
   "app.settings.sso.spMetadataUrl": "URL meiteashonraí SP",
   "app.settings.sso.spNameIdFormat": "Formáid NameID",
   "app.settings.sso.attrSection": "Mapáil tréithe",
-  "app.settings.sso.colOhdField": "Réimse Open HelpDesk",
+  "app.settings.sso.colOhdField": "Réimse Nathara HelpDesk",
   "app.settings.sso.colSamlAttribute": "Tréith SAML",
   "app.settings.sso.required": "Riachtanach",
   "app.settings.sso.optional": "Roghnach",
@@ -1487,13 +1470,12 @@ export const ga: Dictionary = {
   "app.settings.portal.kbPublishedLabel": "Bunachar eolais foilsithe",
   "app.settings.portal.kbPublishedHint":
     "Bíonn ailt fhoilsithe le feiceáil gan logáil isteach.",
-  "app.settings.portal.hidePoweredByLabel": "Folaigh “Cumhachtaithe ag Open HelpDesk”",
+  "app.settings.portal.hidePoweredByLabel": "Folaigh “Cumhachtaithe ag Nathara HelpDesk”",
   "app.settings.portal.hidePoweredByHint": "Ar fáil le Enterprise Edition.",
   "app.settings.portal.kbVisibilityLabel": "Infheictheacht an bhunachair eolais",
   "app.settings.portal.kbVisibilityPublic": "Poiblí",
   "app.settings.portal.kbVisibilityAuthenticated": "Logáilte isteach amháin",
   "app.settings.portal.contactAuthLabel": "Fíordheimhniú teagmhálaithe",
-  "app.settings.portal.contactAuthMagicLink": "Nasc draíochta trí ríomhphost",
   "app.settings.portal.contactAuthSso": "SSO na heagraíochta",
   "app.settings.portal.welcomeLabel": "Téacs fáilte",
   "app.settings.portal.welcomeDefault": "Conas is féidir linn cabhrú leat?",
@@ -1549,7 +1531,7 @@ export const ga: Dictionary = {
   "app.settings.portal.csatSatisfied": "Sásta",
   "app.settings.portal.csatDissatisfied": "Míshásta",
   "app.settings.portal.csatCommentPlaceholder": "Aon nóta tráchta? (roghnach)",
-  "app.settings.portal.csatPoweredBy": "Cumhachtaithe ag Open HelpDesk",
+  "app.settings.portal.csatPoweredBy": "Cumhachtaithe ag Nathara HelpDesk",
   "app.settings.portal.csatExclusionsPlaceholder": "Cuir clib nó foirm leis…",
   "app.settings.portal.csatExclusionsAdd": "Cuir eisiamh leis",
   "app.settings.portal.csatExclusionRemove": "Bain {name}",
@@ -1648,7 +1630,7 @@ export const ga: Dictionary = {
     "Tá teorainn na suíochán sroichte ({quota}). Díghníomhachtaigh gníomhaire nó cuir suíocháin leis.",
   "app.settings.workspace.inviteEmailSubject": "Cuireadh chuig an workspace {workspace}",
   "app.settings.workspace.inviteEmailBody":
-    "Tugadh cuireadh duit chuig an workspace {workspace} ar Open HelpDesk.\n\nGníomhachtaigh do rochtain: {url}\n\nRachaidh an nasc in éag i gceann 7 lá. Mura raibh tú ag súil leis an gcuireadh seo, déan neamhaird den ríomhphost seo.",
+    "Tugadh cuireadh duit chuig an workspace {workspace} ar Nathara HelpDesk.\n\nGníomhachtaigh do rochtain: {url}\n\nRachaidh an nasc in éag i gceann 7 lá. Mura raibh tú ag súil leis an gcuireadh seo, déan neamhaird den ríomhphost seo.",
   "app.settings.workspace.diagTitle": "Sláinte na suiteála",
   "app.settings.workspace.diagHint":
     "Seiceálann sé an bunachar sonraí, an ríomhphost amach agus isteach, stóráil na gcomhad, na scuainí agus an criptiú. Scríobhann tóireadóir na stórála réad tástála agus scriosann é ansin.",
@@ -1680,7 +1662,7 @@ export const ga: Dictionary = {
     "Freagraíonn Redis, ach is cosúil go bhfuil an worker stoptha — an rith deireanach: {time}.",
   "app.settings.workspace.diagQueueWorkerOk": "Worker gníomhach — an rith deireanach: {time}.",
   "app.settings.workspace.diagCryptoDerived":
-    "Eochair díorthaithe ó BETTER_AUTH_SECRET: socraigh ENCRYPTION_KEY tiomnaithe.",
+    "Legacy derived key: set a dedicated ENCRYPTION_KEY.",
   "app.settings.workspace.diagCryptoDev": "Eochair forbartha phoiblí: socraigh ENCRYPTION_KEY.",
   "app.settings.workspace.diagMs": "{ms} ms",
   "app.settings.workspace.diagTotal": "Iomlán: {ms} ms",
@@ -2216,7 +2198,7 @@ export const ga: Dictionary = {
   "app.settings.assistant.providerModel": "Samhail",
   "app.settings.assistant.providerRegion": "Réigiún",
   "app.settings.assistant.providerOwn": "Curtha ar fáil ag an spás oibre seo",
-  "app.settings.assistant.noTraining": "Ní thraenálann Open HelpDesk aon rud ar do chuid sonraí riamh, agus ní dhéanann an soláthraí é ar ár son ach oiread.",
+  "app.settings.assistant.noTraining": "Ní thraenálann Nathara HelpDesk aon rud ar do chuid sonraí riamh, agus ní dhéanann an soláthraí é ar ár son ach oiread.",
   "app.settings.assistant.redactionNote": "Baintear seoltaí ríomhphoist, uimhreacha teileafóin, uimhreacha cárta, IBANanna, seoltaí IP agus aon rud a bhfuil cuma rúin air amach sula seolann an ásc seo téacs ar bith chuig an soláthraí. Áiríonn an loga thíos an méid a baineadh amach.",
 
   "app.settings.assistant.masterCard": "Príomhlasc",
@@ -2465,7 +2447,6 @@ export const ga: Dictionary = {
   /* --- AG-01 Agent sign-in --- */
   "app.login.email": "Ríomhphost",
   "app.login.emailPlaceholder": "tusa@comhlacht.ie",
-  "app.login.password": "Pasfhocal",
   "app.login.forgot": "Pasfhocal dearmadta?",
   "app.login.suspended": "Tá an workspace seo ar fionraí — déan teagmháil le do riarthóir.",
   "app.login.invited": "Glacadh leis an gcuireadh — sínigh isteach chun leanúint ar aghaidh.",
@@ -2475,22 +2456,9 @@ export const ga: Dictionary = {
   "app.invite.invalidTitle": "Cuireadh neamhbhailí nó as feidhm",
   "app.invite.invalidText": "Iarr ar riarthóir de chuid an workspace cuireadh nua a sheoladh.",
   "app.invite.nameLabel": "Ainm taispeána",
-  "app.invite.passwordLabel": "Pasfhocal",
   "app.invite.submit": "Gníomhachtaigh mo rochtain",
-  "app.invite.passwordTooShort": "Caithfidh 8 gcarachtar ar a laghad a bheith sa phasfhocal.",
   "app.invite.failed": "Theip ar an ngníomhachtú. Bain triail eile as, nó iarr nasc nua.",
-  "app.login.submit": "Logáil isteach",
-  "app.login.pending": "Ag logáil isteach…",
-  "app.login.or": "NÓ",
-  "app.login.google": "Lean ar aghaidh le Google",
-  "app.login.microsoft": "Lean ar aghaidh le Microsoft",
-  "app.login.badCredentials": "Dintiúir mhícheart.",
-  "app.login.emailNotVerified":
-    "Fíoraigh do sheoladh ríomhphoist ar dtús — sheolamar nasc chugat nuair a chláraigh tú.",
-  "app.login.rateLimited":
-    "An iomarca iarrachtaí logála isteach. Fan cúpla soicind sula mbainfidh tú triail eile as.",
   "app.login.notAMember": "Ní ball den spás oibre seo an aitheantas seo.",
-  "app.login.providerMissing": "Níl an soláthraí seo cumraithe ar an ásc seo.",
   "app.forgot.title": "Athshocraigh do phasfhocal",
   "app.forgot.body": "Cuir isteach do ríomhphost agus seolfaimid nasc chugat chun pasfhocal nua a shocrú.",
   "app.forgot.submit": "Seol an nasc athshocraithe",
@@ -2515,13 +2483,10 @@ export const ga: Dictionary = {
      and the accent colour come from elsewhere; the Owner / Admin / Agent /
      Viewer roles are not translated. */
 
-
   "app.onboarding.stepTeam": "Foireann",
   "app.onboarding.stepTeamHint": "Tabhair cuireadh do ghníomhairí",
 
-
   "app.onboarding.emailTitle": "Faigh do ríomhphoist",
-
 
   /* {address} is rendered in a monospace font: the sentence is split
      around the parameter, so it must remain a single sentence. */
@@ -2545,7 +2510,7 @@ export const ga: Dictionary = {
   "app.onboarding.itemEmailDone": "Déanann {address} ticéid de ríomhphoist isteach cheana féin.",
   "app.onboarding.ownAddressStep2":
     "Seol teachtaireacht tástála: deimhníonn an chéad ríomhphost a fhaightear an seoladh ar aghaidh.",
-  "app.onboarding.ownAddressLabel": "Seoladh tacaíochta Open HelpDesk",
+  "app.onboarding.ownAddressLabel": "Seoladh tacaíochta Nathara HelpDesk",
   "app.onboarding.ownAddressStep1":
     "I socruithe an bhosca sin (Gmail, Microsoft 365…), cuir seoladh ar aghaidh leis:",
   "app.onboarding.ownAddressLede":
@@ -2554,7 +2519,6 @@ export const ga: Dictionary = {
   "app.onboarding.checklistBody":
     "Ceithre chéim go dtí an chéad ticéad. Is féidir gach ceann díobh a dhéanamh níos déanaí sa riarachán.",
   "app.onboarding.welcome": "Fáilte, {name} 👋",
-
 
   /* ================= Text formerly hard-coded in French ================= */
 
@@ -2636,4 +2600,13 @@ export const ga: Dictionary = {
   "app.kb.tplReleaseTitle": "Cad atá nua i [dáta nó leagan]",
   "app.kb.tplReleaseBody": "## Gnéithe nua\n\n- **[Ainm na gné]** — [an rud a cheadaíonn sí don úsáideoir].\n\n## Feabhsuithe\n\n- [An rud a éiríonn níos simplí nó níos tapúla.]\n\n## Ceartúcháin\n\n- [An fhadhb a ceartaíodh, mar a bhraith an custaiméir í.]\n\n> Tá na hathruithe seo i bhfeidhm ar do spás oibre cheana féin, ní gá aon rud a\n> dhéanamh ó do thaobh.\n",
   ...desk_ga,
+  "login.ssoTitle": "Sign in with Nathara SSO",
+  "login.ssoHint": "The only way in — no password.",
+  "app.login.sso": "Sign in with Nathara SSO",
+  "app.login.ssoHint": "The only way in — no password.",
+  "app.forgot.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.reset.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.forbidden.title": "No HelpDesk access",
+  "app.forbidden.body": "Your SSO sign-in is valid, but this account has no HelpDesk access — contact the HelpDesk admin.",
+  "app.forbidden.backToLogin": "Back to sign in",
 };

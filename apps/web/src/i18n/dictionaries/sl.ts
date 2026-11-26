@@ -176,25 +176,10 @@ export const sl: Dictionary = {
 
   /* ---------- PT-07 Sign-in ---------- */
   "login.title": "Spremljajte svoje zahteve",
-  "login.magicIntro":
-    "Vnesite svoj e-poštni naslov in poslali vam bomo povezavo za prijavo. Nobenega gesla si ni treba zapomniti.",
   "login.email": "E-pošta",
-  "login.sendLink": "Pošlji mi povezavo",
-  "login.sentTitle": "Preverite svoj poštni predal",
-  "login.sentBody": "Povezavo za prijavo smo poslali na {email}. Velja 15 minut.",
-  "login.sentBodyNoEmail": "Poslali smo vam povezavo za prijavo. Velja 15 minut.",
-  "login.otherAddress": "Uporabi drug naslov",
-  "login.expired": "Ta povezava je potekla ali ni veljavna. Zahtevajte novo.",
   "login.footer": "Še nobene zahteve? Vaš račun se ustvari samodejno ob prvi oddaji.",
 
-  /* PT-07 — the magic-link email, sent from a server action so it leaves in
-     the workspace's language like every other portal message. The subject
-     keeps {workspace} detached after a dash: the name arrives exactly as it
-     was typed, and no language can decline it. */
-  "login.emailSubject": "Vaša povezava za prijavo — {workspace}",
-  "login.emailBody":
-    "Pozdravljeni,\n\nkliknite to povezavo za dostop do svojih zahtev (velja 15 minut):\n{url}\n\nČe te povezave niste zahtevali, to sporočilo prezrite.\n\n{workspace}",
-
+  
   /* ---------- PT-08 My organisation ---------- */
   "org.intro": {
     one: "Ste skrbnik te organizacije. Kar nastavite tukaj, velja za {count} osebo v organizaciji {org}, ki ji podporo zagotavlja {tenant}.",
@@ -1106,7 +1091,7 @@ export const sl: Dictionary = {
     "Identiteta pošiljatelja posodobljena (upravljano pošiljanje)",
   "app.settings.email.managedTitle": "Pošiljanje",
   "app.settings.email.managedIntro":
-    "Odgovori se namesto vas pošiljajo s spodnjega naslova prek lastne infrastrukture Open HelpDesk s preverjeno pristnostjo. Ničesar ni treba nastavljati in ni treba dodati nobenega zapisa DNS.",
+    "Odgovori se namesto vas pošiljajo s spodnjega naslova prek lastne infrastrukture Nathara HelpDesk s preverjeno pristnostjo. Ničesar ni treba nastavljati in ni treba dodati nobenega zapisa DNS.",
   "app.settings.email.managedFromLabel": "Odgovori se pošiljajo z naslova",
   "app.settings.email.managedOwnDomain":
     "Uporabljate svoj naslov? Preusmerite ga na zgornji naslov: dohodna e-pošta postane zahtevek, odgovori pa še naprej odhajajo s tega naslova, zato še vedno prispejo. Če želite, da bi odgovori prihajali v vaš predal, spodaj nastavite naslov za odgovore.",
@@ -1116,7 +1101,7 @@ export const sl: Dictionary = {
   "app.settings.email.connectionNoVerify": "Ta prenos ne omogoča preverjanja povezave.",
   "app.settings.email.testEmailSubject": "Preizkus pošiljanja — {name}",
   "app.settings.email.testEmailBody":
-    "Pozdravljeni, {agent},\n\nta e-pošta potrjuje, da pošiljanje za delovni prostor »{workspace}« deluje.\n\nČe ste jo prejeli, lahko vaši agenti na zahtevke odgovarjajo po e-pošti, vaše stranke pa bodo prejemale potrdila o prejemu, povezave za prijavo na portal in ankete o zadovoljstvu.\n\n— Open HelpDesk",
+    "Pozdravljeni, {agent},\n\nta e-pošta potrjuje, da pošiljanje za delovni prostor »{workspace}« deluje.\n\nČe ste jo prejeli, lahko vaši agenti na zahtevke odgovarjajo po e-pošti, vaše stranke pa bodo prejemale potrdila o prejemu, povezave za prijavo na portal in ankete o zadovoljstvu.\n\n— Nathara HelpDesk",
   "app.settings.email.sendFailed": "Pošiljanje ni mogoče",
 
   /* --- settings.sso --- */
@@ -1133,7 +1118,7 @@ export const sl: Dictionary = {
   "app.settings.sso.statusConnected": "Povezano",
   "app.settings.sso.statusInactive": "Neaktivno",
   "app.settings.sso.samlIntro":
-    "Vaši agenti se prijavljajo prek vašega ponudnika identitete. Vloge se še naprej upravljajo v Open HelpDesk, razen če je vklopljena preslikava atributov.",
+    "Vaši agenti se prijavljajo prek vašega ponudnika identitete. Vloge se še naprej upravljajo v Nathara HelpDesk, razen če je vklopljena preslikava atributov.",
   "app.settings.sso.idpSection": "Ponudnik identitete",
   "app.settings.sso.issuerId": "Identifikator izdajatelja (Entity ID)",
   "app.settings.sso.ssoUrl": "URL za prijavo SSO",
@@ -1149,7 +1134,7 @@ export const sl: Dictionary = {
   "app.settings.sso.spMetadataUrl": "URL metapodatkov SP",
   "app.settings.sso.spNameIdFormat": "Oblika NameID",
   "app.settings.sso.attrSection": "Preslikava atributov",
-  "app.settings.sso.colOhdField": "Polje Open HelpDesk",
+  "app.settings.sso.colOhdField": "Polje Nathara HelpDesk",
   "app.settings.sso.colSamlAttribute": "Atribut SAML",
   "app.settings.sso.required": "Obvezno",
   "app.settings.sso.optional": "Neobvezno",
@@ -1424,13 +1409,12 @@ export const sl: Dictionary = {
   "app.settings.portal.enabledHint": "Dosegljiv na {host}/help",
   "app.settings.portal.kbPublishedLabel": "Baza znanja je objavljena",
   "app.settings.portal.kbPublishedHint": "Objavljeni članki so vidni brez prijave.",
-  "app.settings.portal.hidePoweredByLabel": "Skrij »Omogoča Open HelpDesk«",
+  "app.settings.portal.hidePoweredByLabel": "Skrij »Omogoča Nathara HelpDesk«",
   "app.settings.portal.hidePoweredByHint": "Na voljo z izdajo Enterprise Edition.",
   "app.settings.portal.kbVisibilityLabel": "Vidnost baze znanja",
   "app.settings.portal.kbVisibilityPublic": "Javna",
   "app.settings.portal.kbVisibilityAuthenticated": "Samo po prijavi",
   "app.settings.portal.contactAuthLabel": "Preverjanje pristnosti stikov",
-  "app.settings.portal.contactAuthMagicLink": "Čarobna povezava po e-pošti",
   "app.settings.portal.contactAuthSso": "SSO organizacije",
   "app.settings.portal.welcomeLabel": "Besedilo dobrodošlice",
   "app.settings.portal.welcomeDefault": "Kako vam lahko pomagamo?",
@@ -1480,7 +1464,7 @@ export const sl: Dictionary = {
   "app.settings.portal.csatSatisfied": "Zadovoljen",
   "app.settings.portal.csatDissatisfied": "Nezadovoljen",
   "app.settings.portal.csatCommentPlaceholder": "Želite kaj dodati? (neobvezno)",
-  "app.settings.portal.csatPoweredBy": "Omogoča Open HelpDesk",
+  "app.settings.portal.csatPoweredBy": "Omogoča Nathara HelpDesk",
   "app.settings.portal.csatExclusionsPlaceholder": "Dodaj oznako ali obrazec…",
   "app.settings.portal.csatExclusionsAdd": "Dodaj izjemo",
   "app.settings.portal.csatExclusionRemove": "Odstrani izjemo {name}",
@@ -1572,7 +1556,7 @@ export const sl: Dictionary = {
     "Dosežen je limit licenc ({quota}). Deaktivirajte agenta ali dodajte licence.",
   "app.settings.workspace.inviteEmailSubject": "Povabilo v workspace {workspace}",
   "app.settings.workspace.inviteEmailBody":
-    "Povabljeni ste v workspace {workspace} na Open HelpDesk.\n\nAktivirajte svoj dostop: {url}\n\nPovezava poteče čez 7 dni. Če tega povabila niste pričakovali, to sporočilo prezrite.",
+    "Povabljeni ste v workspace {workspace} na Nathara HelpDesk.\n\nAktivirajte svoj dostop: {url}\n\nPovezava poteče čez 7 dni. Če tega povabila niste pričakovali, to sporočilo prezrite.",
   "app.settings.workspace.diagTitle": "Stanje namestitve",
   "app.settings.workspace.diagHint":
     "Preveri bazo podatkov, odhodno in dohodno e-pošto, shrambo datotek, vrste in šifriranje. Sonda shrambe zapiše in nato izbriše testni objekt.",
@@ -1606,7 +1590,7 @@ export const sl: Dictionary = {
     "Redis odgovarja, vendar se zdi worker ustavljen — zadnji prehod: {time}.",
   "app.settings.workspace.diagQueueWorkerOk": "Worker aktiven — zadnji prehod: {time}.",
   "app.settings.workspace.diagCryptoDerived":
-    "Ključ, izpeljan iz BETTER_AUTH_SECRET: nastavite namenski ENCRYPTION_KEY.",
+    "Legacy derived key: set a dedicated ENCRYPTION_KEY.",
   "app.settings.workspace.diagCryptoDev": "Javni razvojni ključ: nastavite ENCRYPTION_KEY.",
   "app.settings.workspace.diagMs": "{ms} ms",
   "app.settings.workspace.diagTotal": "Skupaj: {ms} ms",
@@ -2126,7 +2110,7 @@ export const sl: Dictionary = {
   "app.settings.assistant.providerModel": "Model",
   "app.settings.assistant.providerRegion": "Regija",
   "app.settings.assistant.providerOwn": "Vaš lastni model",
-  "app.settings.assistant.noTraining": "Open HelpDesk na vaših podatkih nikoli ničesar ne uči, in tudi ponudnik tega ne počne v našem imenu.",
+  "app.settings.assistant.noTraining": "Nathara HelpDesk na vaših podatkih nikoli ničesar ne uči, in tudi ponudnik tega ne počne v našem imenu.",
   "app.settings.assistant.redactionNote": "E-poštni naslovi, telefonske številke, številke kartic, številke IBAN, naslovi IP in vse, kar je videti kot skrivnost, se odstranijo, še preden prompt zapusti to instanco. Dnevnik spodaj šteje, kaj je bilo odstranjeno.",
 
   "app.settings.assistant.masterCard": "Glavno stikalo",
@@ -2371,31 +2355,17 @@ export const sl: Dictionary = {
   /* --- AG-01 Agent sign-in --- */
   "app.login.email": "E-pošta",
   "app.login.emailPlaceholder": "vi@podjetje.si",
-  "app.login.password": "Geslo",
   "app.login.forgot": "Ste pozabili geslo?",
   "app.login.suspended": "Ta workspace je zadržan — obrnite se na svojega skrbnika.",
   "app.login.invited": "Povabilo sprejeto — prijavite se za nadaljevanje.",
   "app.invite.title": "Pridružite se workspaceu {workspace}",
-  "app.invite.subtitle": "Povabilo za {email} — izberite geslo za aktivacijo dostopa.",
+  "app.invite.subtitle": "Invitation for {email} — activate, then sign in with Nathara SSO.",
   "app.invite.invalidTitle": "Neveljavno ali poteklo povabilo",
   "app.invite.invalidText": "Prosite skrbnika workspacea, naj pošlje novo povabilo.",
   "app.invite.nameLabel": "Prikazano ime",
-  "app.invite.passwordLabel": "Geslo",
   "app.invite.submit": "Aktiviraj moj dostop",
-  "app.invite.passwordTooShort": "Geslo mora imeti vsaj 8 znakov.",
   "app.invite.failed": "Aktivacija ni uspela. Poskusite znova ali zahtevajte novo povezavo.",
-  "app.login.submit": "Prijava",
-  "app.login.pending": "Prijavljanje…",
-  "app.login.or": "ALI",
-  "app.login.google": "Nadaljuj z Google",
-  "app.login.microsoft": "Nadaljuj z Microsoft",
-  "app.login.badCredentials": "Napačni prijavni podatki.",
-  "app.login.emailNotVerified":
-    "Najprej potrdite svoj e-poštni naslov — ob registraciji smo vam poslali povezavo.",
-  "app.login.rateLimited":
-    "Preveč poskusov prijave. Počakajte nekaj sekund, preden poskusite znova.",
   "app.login.notAMember": "Ta identiteta ni član tega delovnega prostora.",
-  "app.login.providerMissing": "Ta ponudnik na tej instanci ni nastavljen.",
   "app.forgot.title": "Ponastavite geslo",
   "app.forgot.body": "Vnesite svoj e-poštni naslov in poslali vam bomo povezavo za nastavitev novega gesla.",
   "app.forgot.submit": "Pošlji povezavo za ponastavitev",
@@ -2423,13 +2393,10 @@ export const sl: Dictionary = {
      controls as in ST-01), and the product roles Owner / Admin / Agent /
      Viewer, which are not translated. */
 
-
   "app.onboarding.stepTeam": "Ekipa",
   "app.onboarding.stepTeamHint": "Povabite agente",
 
-
   "app.onboarding.emailTitle": "Prejemajte svojo e-pošto",
-
 
   /* {address} is rendered in a monospace font: the sentence is split
      around the parameter, so it must remain a single sentence. */
@@ -2450,7 +2417,7 @@ export const sl: Dictionary = {
   "app.onboarding.itemEmailDone": "{address} prejeta e-poštna sporočila že spremeni v zahtevke.",
   "app.onboarding.ownAddressStep2":
     "Pošljite testno sporočilo: prvo prejeto e-poštno sporočilo potrdi preusmeritev.",
-  "app.onboarding.ownAddressLabel": "Naslov podpore Open HelpDesk",
+  "app.onboarding.ownAddressLabel": "Naslov podpore Nathara HelpDesk",
   "app.onboarding.ownAddressStep1":
     "V nastavitvah tega nabiralnika (Gmail, Microsoft 365…) dodajte preusmeritev na:",
   "app.onboarding.ownAddressLede":
@@ -2459,8 +2426,6 @@ export const sl: Dictionary = {
   "app.onboarding.checklistBody":
     "Štirje koraki do prvega zahtevka. Vse to lahko urediš tudi pozneje v administraciji.",
   "app.onboarding.welcome": "Dobrodošli, {name} 👋",
-
-
 
 /* ================= Text formerly hard-coded in French ================= */
 
@@ -2548,4 +2513,13 @@ export const sl: Dictionary = {
   "app.kb.tplReleaseTitle": "Novosti v izdaji [datum ali različica]",
   "app.kb.tplReleaseBody": "## Novosti\n\n- **[Ime funkcionalnosti]** — [kaj omogoča uporabniku].\n\n## Izboljšave\n\n- [Kaj je zdaj preprostejše ali hitrejše.]\n\n## Popravki\n\n- [Odpravljena težava, opisana tako, kot jo je doživela stranka.]\n\n> Te spremembe so v vašem delovnem prostoru že aktivne, z vaše strani ni\n> potrebno nič.\n",
   ...desk_sl,
+  "login.ssoTitle": "Sign in with Nathara SSO",
+  "login.ssoHint": "The only way in — no password.",
+  "app.login.sso": "Sign in with Nathara SSO",
+  "app.login.ssoHint": "The only way in — no password.",
+  "app.forgot.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.reset.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.forbidden.title": "No HelpDesk access",
+  "app.forbidden.body": "Your SSO sign-in is valid, but this account has no HelpDesk access — contact the HelpDesk admin.",
+  "app.forbidden.backToLogin": "Back to sign in",
 };

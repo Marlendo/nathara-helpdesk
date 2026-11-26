@@ -31,7 +31,7 @@ export type SmtpConfig = {
 
 export const consoleTransport: MailTransport = {
   async send(mail) {
-    const messageId = `<dev-${Date.now()}-${Math.random().toString(36).slice(2)}@open-helpdesk.local>`;
+    const messageId = `<dev-${Date.now()}-${Math.random().toString(36).slice(2)}@help-desk.nathara.ac.id>`;
     console.log(
       `[mail:console] to: ${mail.to} | from: ${mail.from} | subject: ${mail.subject} | id: ${messageId}\n${mail.text.slice(0, 800)}`,
     );

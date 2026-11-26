@@ -144,25 +144,14 @@ export const en = {
   "request.reopen": "Reopen request",
 
   "login.title": "Track your requests",
-  "login.magicIntro":
-    "Enter your email and we'll send you a sign-in link. No password to remember.",
+  "login.ssoTitle": "Sign in with Nathara SSO",
+  "login.ssoHint": "The only way in — no password.",
   "login.email": "Email",
-  "login.sendLink": "Send me the link",
-  "login.sentTitle": "Check your inbox",
-  "login.sentBody": "We've sent a sign-in link to {email}. It expires in 15 minutes.",
-  "login.sentBodyNoEmail": "We've sent you a sign-in link. It expires in 15 minutes.",
-  "login.otherAddress": "Use another address",
-  "login.expired": "This link has expired or is invalid. Request a new one.",
   "login.footer":
     "No requests yet? Your account is created automatically with your first one.",
 
-  /* PT-07 — the magic-link email, sent from a server action so it leaves in
-     the workspace's language like every other portal message. The subject
-     keeps {workspace} detached after a dash: the name arrives exactly as it
-     was typed, and no language can decline it. */
-  "login.emailSubject": "Your sign-in link — {workspace}",
-  "login.emailBody":
-    "Hello,\n\nClick this link to access your requests (valid for 15 minutes):\n{url}\n\nIf you did not ask for this, please ignore this email.\n\n{workspace}",
+  /* PT-07 — surel portal (fase-1 nonaktif, diganti SSO): kunci portal-link
+     dihapus; subjek/isyarat lama tidak dipakai. */
 
   "org.intro": {
     one: "You are an administrator of this organisation. What you set here applies to the person at {org} who uses {tenant} support.",
@@ -1006,7 +995,7 @@ export const en = {
   // instead of offering a provider nobody here has credentials for.
   "app.settings.email.managedTitle": "Sending",
   "app.settings.email.managedIntro":
-    "Replies are sent for you from the address below, over Open HelpDesk's own authenticated infrastructure. There is nothing to configure and no DNS record to add.",
+    "Replies are sent for you from the address below, over Nathara HelpDesk's own authenticated infrastructure. There is nothing to configure and no DNS record to add.",
   "app.settings.email.managedFromLabel": "Replies are sent from",
   "app.settings.email.managedOwnDomain":
     "Using your own address? Forward it to the address above: incoming mail becomes tickets, and replies still leave from this address so they keep arriving. Set a Reply-To below if you would rather answers came back to your own mailbox.",
@@ -1014,7 +1003,7 @@ export const en = {
   "app.settings.email.connectionNoProvider": "No provider configured for this workspace: emails are only written to the logs.",
   "app.settings.email.connectionNoVerify": "This transport doesn't offer a connection test.",
   "app.settings.email.testEmailSubject": "Sending test — {name}",
-  "app.settings.email.testEmailBody": "Hello {agent},\n\nThis email confirms that sending works for the “{workspace}” workspace.\n\nIf you receive it, your agents can reply to tickets by email, and your customers will receive acknowledgements, portal sign-in links and satisfaction surveys.\n\n— Open HelpDesk",
+  "app.settings.email.testEmailBody": "Hello {agent},\n\nThis email confirms that sending works for the “{workspace}” workspace.\n\nIf you receive it, your agents can reply to tickets by email, and your customers will receive acknowledgements, portal sign-in links and satisfaction surveys.\n\n— Nathara HelpDesk",
   "app.settings.email.sendFailed": "Unable to send",
   "app.settings.sso.agentTitle": "Agent SSO",
   "app.settings.sso.agentSubtitle": "SAML 2.0 single sign-on and SCIM provisioning for your support team.",
@@ -1026,7 +1015,7 @@ export const en = {
   "app.settings.sso.samlHeading": "SAML 2.0 single sign-on",
   "app.settings.sso.statusConnected": "Connected",
   "app.settings.sso.statusInactive": "Inactive",
-  "app.settings.sso.samlIntro": "Your agents sign in through your identity provider. Roles are still managed in Open HelpDesk unless attribute mapping is switched on.",
+  "app.settings.sso.samlIntro": "Your agents sign in through your identity provider. Roles are still managed in Nathara HelpDesk unless attribute mapping is switched on.",
   "app.settings.sso.idpSection": "Identity provider",
   "app.settings.sso.issuerId": "Issuer ID (Entity ID)",
   "app.settings.sso.ssoUrl": "SSO sign-in URL",
@@ -1041,7 +1030,7 @@ export const en = {
   "app.settings.sso.spMetadataUrl": "SP metadata URL",
   "app.settings.sso.spNameIdFormat": "NameID format",
   "app.settings.sso.attrSection": "Attribute mapping",
-  "app.settings.sso.colOhdField": "Open HelpDesk field",
+  "app.settings.sso.colOhdField": "Nathara HelpDesk field",
   "app.settings.sso.colSamlAttribute": "SAML attribute",
   "app.settings.sso.required": "Required",
   "app.settings.sso.optional": "Optional",
@@ -1238,13 +1227,12 @@ export const en = {
   "app.settings.portal.enabledHint": "Available at {host}/help",
   "app.settings.portal.kbPublishedLabel": "Knowledge base published",
   "app.settings.portal.kbPublishedHint": "Published articles are visible without signing in.",
-  "app.settings.portal.hidePoweredByLabel": "Hide “Powered by Open HelpDesk”",
+  "app.settings.portal.hidePoweredByLabel": "Hide “Powered by Nathara HelpDesk”",
   "app.settings.portal.hidePoweredByHint": "Available with Enterprise Edition.",
   "app.settings.portal.kbVisibilityLabel": "Knowledge base visibility",
   "app.settings.portal.kbVisibilityPublic": "Public",
   "app.settings.portal.kbVisibilityAuthenticated": "Signed-in only",
   "app.settings.portal.contactAuthLabel": "Contact authentication",
-  "app.settings.portal.contactAuthMagicLink": "Magic link by email",
   "app.settings.portal.contactAuthSso": "Organisation SSO",
   "app.settings.portal.welcomeLabel": "Welcome text",
   "app.settings.portal.welcomeDefault": "How can we help?",
@@ -1281,7 +1269,7 @@ export const en = {
   "app.settings.portal.csatSatisfied": "Satisfied",
   "app.settings.portal.csatDissatisfied": "Not satisfied",
   "app.settings.portal.csatCommentPlaceholder": "Any comment? (optional)",
-  "app.settings.portal.csatPoweredBy": "Powered by Open HelpDesk",
+  "app.settings.portal.csatPoweredBy": "Powered by Nathara HelpDesk",
   "app.settings.portal.csatExclusionsPlaceholder": "Add a tag or a form…",
   "app.settings.portal.csatExclusionsAdd": "Add an exclusion",
   "app.settings.portal.csatExclusionRemove": "Remove {name}",
@@ -1350,7 +1338,7 @@ export const en = {
     "Seat limit reached ({quota}). Deactivate an agent or add seats.",
   "app.settings.workspace.inviteEmailSubject": "Invitation to join the {workspace} workspace",
   "app.settings.workspace.inviteEmailBody":
-    "You have been invited to join the {workspace} workspace on Open HelpDesk.\n\nActivate your access: {url}\n\nThis link expires in 7 days. If you were not expecting this invitation, please ignore this email.",
+    "You have been invited to join the {workspace} workspace on Nathara HelpDesk.\n\nActivate your access: {url}\n\nThis link expires in 7 days. If you were not expecting this invitation, please ignore this email.",
   "app.settings.workspace.diagTitle": "Installation health",
   "app.settings.workspace.diagHint":
     "Checks the database, outbound and inbound email, file storage, queues and encryption. The storage probe writes then deletes a witness object.",
@@ -1381,7 +1369,7 @@ export const en = {
     "Redis responds, but the worker looks stopped — last run: {time}.",
   "app.settings.workspace.diagQueueWorkerOk": "Worker active — last run: {time}.",
   "app.settings.workspace.diagCryptoDerived":
-    "Key derived from BETTER_AUTH_SECRET: set a dedicated ENCRYPTION_KEY.",
+    "Legacy derived key: set a dedicated ENCRYPTION_KEY.",
   "app.settings.workspace.diagCryptoDev": "Public development key: set ENCRYPTION_KEY.",
   "app.settings.workspace.diagMs": "{ms} ms",
   "app.settings.workspace.diagTotal": "Total: {ms} ms",
@@ -1823,7 +1811,7 @@ export const en = {
   "app.settings.assistant.providerModel": "Model",
   "app.settings.assistant.providerRegion": "Region",
   "app.settings.assistant.providerOwn": "Your own model",
-  "app.settings.assistant.noTraining": "Open HelpDesk never trains anything on your data, and neither does the provider on our behalf.",
+  "app.settings.assistant.noTraining": "Nathara HelpDesk never trains anything on your data, and neither does the provider on our behalf.",
   "app.settings.assistant.redactionNote": "Emails, phone numbers, card numbers, IBANs, IP addresses and anything resembling a secret are removed before a prompt leaves this instance. The log below counts what was removed.",
 
   "app.settings.assistant.masterCard": "Master switch",
@@ -1967,33 +1955,22 @@ export const en = {
   "app.kb.managersOnly": "Only Owner and Admin can edit the knowledge base.",
   "app.kb.categoryNotEmpty": { one: "This category still holds {count} item. Move it before deleting the category.", other: "This category still holds {count} items. Move them before deleting the category." },
 
-  /* --- AG-01 Agent sign-in --- */
+  /* --- AG-01 Agent sign-in (SSO Nathara — password dimatikan) --- */
   "app.login.email": "Email",
   "app.login.emailPlaceholder": "you@company.com",
-  "app.login.password": "Password",
   "app.login.forgot": "Forgot your password?",
   "app.login.suspended": "This workspace is suspended — contact your administrator.",
   "app.login.invited": "Invitation accepted — sign in to continue.",
+  "app.login.sso": "Sign in with Nathara SSO",
+  "app.login.ssoHint": "The only way in — no password.",
+  "app.login.notAMember": "This identity is not a member of this workspace.",
   "app.invite.title": "Join the {workspace} workspace",
-  "app.invite.subtitle": "Invitation for {email} — choose a password to activate your access.",
+  "app.invite.subtitle": "Invitation for {email} — activate, then sign in with Nathara SSO.",
   "app.invite.invalidTitle": "Invalid or expired invitation",
   "app.invite.invalidText": "Ask a workspace administrator to send a new invitation.",
   "app.invite.nameLabel": "Display name",
-  "app.invite.passwordLabel": "Password",
   "app.invite.submit": "Activate my access",
-  "app.invite.passwordTooShort": "The password must be at least 8 characters long.",
   "app.invite.failed": "Activation failed. Try again, or request a new link.",
-  "app.login.submit": "Sign in",
-  "app.login.pending": "Signing in…",
-  "app.login.or": "OR",
-  "app.login.google": "Continue with Google",
-  "app.login.microsoft": "Continue with Microsoft",
-  "app.login.badCredentials": "Incorrect credentials.",
-  "app.login.emailNotVerified":
-    "Verify your email address first — we sent you a link when you signed up.",
-  "app.login.rateLimited": "Too many sign-in attempts. Wait a few seconds before trying again.",
-  "app.login.notAMember": "This identity is not a member of this workspace.",
-  "app.login.providerMissing": "This provider is not configured on this instance.",
   "app.forgot.title": "Reset your password",
   "app.forgot.body": "Enter your email and we'll send you a link to set a new password.",
   "app.forgot.submit": "Send the reset link",
@@ -2001,6 +1978,12 @@ export const en = {
   "app.forgot.sent":
     "If an account exists for that address, a reset link is on its way. Check your inbox — and your spam folder.",
   "app.forgot.back": "Back to sign in",
+  "app.forbidden.title": "No HelpDesk access",
+  "app.forbidden.body":
+    "Your SSO sign-in is valid, but this account has no HelpDesk access — contact the HelpDesk admin.",
+  "app.forbidden.backToLogin": "Back to sign in",
+  "app.forgot.disabled":
+    "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
   "app.reset.title": "Set a new password",
   "app.reset.body": "Choose a new password for your account.",
   "app.reset.password": "New password",
@@ -2013,19 +1996,18 @@ export const en = {
   "app.reset.invalid": "This reset link is invalid or has expired. Request a new one.",
   "app.reset.tooShort": "The password must be at least 8 characters.",
   "app.reset.missing": "This link is missing its token. Request a new reset link.",
+  "app.reset.disabled":
+    "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
 
   /* ===================== AG-02 Onboarding ===================== */
   /* The portal title in its own preview (home.title), the workspace name
      and the accent colour come from elsewhere; the Owner / Admin / Agent /
      Viewer roles are not translated. */
 
-
   "app.onboarding.stepTeam": "Team",
   "app.onboarding.stepTeamHint": "Invite your agents",
 
-
   "app.onboarding.emailTitle": "Receive your emails",
-
 
   /* {address} is rendered in a monospace font: the sentence is split
      around the parameter, so it must remain a single sentence. */
@@ -2046,7 +2028,7 @@ export const en = {
   "app.onboarding.itemEmailDone": "{address} already turns incoming email into tickets.",
   "app.onboarding.ownAddressStep2":
     "Send a test message: the first email received confirms the forward.",
-  "app.onboarding.ownAddressLabel": "Open HelpDesk support address",
+  "app.onboarding.ownAddressLabel": "Nathara HelpDesk support address",
   "app.onboarding.ownAddressStep1":
     "In that mailbox's settings (Gmail, Microsoft 365…), add a forward to:",
   "app.onboarding.ownAddressLede":
@@ -2055,7 +2037,6 @@ export const en = {
   "app.onboarding.checklistBody":
     "Four steps to your first ticket. You can also do any of it later, from the administration.",
   "app.onboarding.welcome": "Welcome, {name} 👋",
-
 
   /* ================= Text formerly hard-coded in French ================= */
 

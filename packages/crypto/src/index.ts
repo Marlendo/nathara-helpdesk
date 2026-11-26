@@ -2,9 +2,10 @@
  * Encryption of application secrets at rest (AES-256-GCM).
  *
  * Used by the email sending credentials (SMTP passwords, API keys) and by the SSO
- * connection secrets of organizations. The key comes from `ENCRYPTION_KEY` (32 bytes
- * in base64 or hex, or any long string); failing that it is derived from
- * `BETTER_AUTH_SECRET` so that development works without configuration.
+ * connection secrets of organizations. The key comes from `ENCRYPTION_KEY` ONLY
+ * (32 bytes in base64 or hex, or any long string) — fallback ke secret lama
+ * DIMATIKAN (Nathara HelpDesk, diganti SSO): tanpa `ENCRYPTION_KEY` ≥16 char
+ * app FAIL-FAST (refuse start) kecuali `NODE_ENV=development`.
  *
  * Stored format: `v1.<iv base64url>.<tag base64url>.<ciphertext base64url>` — the
  * version prefix will allow rotating the key without guessing the format.
@@ -18,10 +19,10 @@ const IV_BYTES = 12;
 function keyMaterial(): string {
   const explicit = process.env.ENCRYPTION_KEY;
   if (explicit && explicit.length >= 16) return explicit;
-  const fallback = process.env.BETTER_AUTH_SECRET;
-  if (fallback && fallback.length >= 8) return fallback;
-  // Development without configuration: stable but public key, never in production.
-  return "openhelpdesk-dev-encryption-key";
+  // Migrasi: fallback BETTER_AUTH_SECRET/dev-key DIMATIKAN — diganti SSO.
+  // Tanpa ENCRYPTION_KEY resmi: throw (FAIL-FAST) kecuali development.
+  if (process.env.NODE_ENV === "development") return "openhelpdesk-dev-encryption-key";
+  throw new Error("[crypto] ENCRYPTION_KEY (≥16 char) wajib diisi via file VPS");
 }
 
 /** 32-byte key derived from the available material (SHA-256: guaranteed length). */
@@ -83,20 +84,18 @@ export function secretHint(secret: string): string {
 
 /** True if the instance still runs on the development key (warning banner). */
 export function usingDevEncryptionKey(): boolean {
-  return !process.env.ENCRYPTION_KEY && !process.env.BETTER_AUTH_SECRET;
+  return !process.env.ENCRYPTION_KEY;
 }
 
 /**
  * Provenance of the key material — an exact mirror of keyMaterial(), so that the
  * diagnostics (ST-01) can qualify the installation without duplicating the
- * thresholds: `explicit` = dedicated ENCRYPTION_KEY · `derived` = derived from
- * BETTER_AUTH_SECRET (acceptable, to be fixed) · `dev` = public development
- * key (never in production).
+ * thresholds: `explicit` = dedicated ENCRYPTION_KEY · `derived` = DIMATIKAN
+ * (warisan Better Auth, diganti SSO) · `dev` = development key (never in
+ * production; production FAIL-FAST).
  */
 export function encryptionKeySource(): "explicit" | "derived" | "dev" {
   const explicit = process.env.ENCRYPTION_KEY;
   if (explicit && explicit.length >= 16) return "explicit";
-  const fallback = process.env.BETTER_AUTH_SECRET;
-  if (fallback && fallback.length >= 8) return "derived";
   return "dev";
 }

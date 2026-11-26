@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const tenant = await getTenantFromHeaders().catch(() => null);
   const favicon = (tenant?.branding as { faviconUrl?: string } | null)?.faviconUrl;
   return {
-    title: "Open HelpDesk",
+    title: "Nathara HelpDesk",
     icons: {
       // A tenant's own favicon replaces both. Otherwise the SVG, which is sharp
       // at every size, with the .ico for the browsers that ignore SVG icons.

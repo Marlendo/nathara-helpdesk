@@ -1,17 +1,12 @@
 /**
- * /api/v1/portal/auth/logout — sign this phone out of the customer app (MC-05).
+ * portal logout DINONAKTIFKAN fase-1 (diganti SSO).
  *
- * Revokes this session and the push registrations that came with it. The
- * customer's other devices, and the browser they may be signed in on, are left
- * alone: signing out of one thing has never meant signing out of everything.
+ * Fail-closed 410: endpoint lama auth lokal/portal-link dimatikan total.
+ * Satu-satunya jalan masuk = SSO Supabase prod.
  */
-import type { NextRequest } from "next/server";
-import { revokeDeviceSession } from "@/lib/device-auth";
-import { withPortalApi } from "@/lib/portal-api";
-
-export async function POST(request: NextRequest) {
-  return withPortalApi(request, async ({ tenant, sessionId }) => {
-    await revokeDeviceSession(tenant.id, sessionId);
-    return new Response(null, { status: 204 });
-  });
+export async function POST() {
+  return Response.json(
+    { error: "gone", message: "portal logout DINONAKTIFKAN fase-1 (diganti SSO)." },
+    { status: 410 },
+  );
 }

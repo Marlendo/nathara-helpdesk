@@ -176,27 +176,10 @@ export const lt: Dictionary = {
 
   /* ---------- PT-07 Sign-in ---------- */
   "login.title": "Sekite savo užklausas",
-  "login.magicIntro":
-    "Įveskite savo el. pašto adresą — atsiųsime prisijungimo nuorodą. Nereikės jokio slaptažodžio.",
   "login.email": "El. paštas",
-  "login.sendLink": "Atsiųsti nuorodą",
-  "login.sentTitle": "Patikrinkite savo el. paštą",
-  "login.sentBody":
-    "Prisijungimo nuorodą išsiuntėme adresu {email}. Ji nustoja veikti po 15 minučių.",
-  "login.sentBodyNoEmail":
-    "Išsiuntėme jums prisijungimo nuorodą. Ji nustoja veikti po 15 minučių.",
-  "login.otherAddress": "Naudoti kitą adresą",
-  "login.expired": "Ši nuoroda nebegalioja arba yra klaidinga. Užsisakykite naują.",
   "login.footer": "Dar neturite užklausų? Paskyra sukuriama automatiškai pateikus pirmąją.",
 
-  /* PT-07 — the magic-link email, sent from a server action so it leaves in
-     the workspace's language like every other portal message. The subject
-     keeps {workspace} detached after a dash: the name arrives exactly as it
-     was typed, and no language can decline it. */
-  "login.emailSubject": "Jūsų prisijungimo nuoroda — {workspace}",
-  "login.emailBody":
-    "Sveiki,\n\nspustelėkite šią nuorodą, kad pamatytumėte savo užklausas (nuoroda galioja 15 minučių):\n{url}\n\nJei šios nuorodos neprašėte, ignoruokite šį laišką.\n\n{workspace}",
-
+  
   /* ---------- PT-08 My organisation ---------- */
   "org.intro": {
     one: "Jūs esate šios organizacijos administratorius. Čia atlikti nustatymai taikomi organizacijos „{org}“ darbuotojui ({count}), kuris naudojasi „{tenant}“ pagalbos tarnyba.",
@@ -1106,7 +1089,7 @@ export const lt: Dictionary = {
   "app.settings.email.auditSenderIdentity": "Atnaujinta siuntėjo tapatybė (valdomas siuntimas)",
   "app.settings.email.managedTitle": "Siuntimas",
   "app.settings.email.managedIntro":
-    "Atsakymai už jus siunčiami iš toliau nurodyto adreso per pačios Open HelpDesk autentikuotą infrastruktūrą. Nieko nereikia konfigūruoti ir nereikia pridėti jokio DNS įrašo.",
+    "Atsakymai už jus siunčiami iš toliau nurodyto adreso per pačios Nathara HelpDesk autentikuotą infrastruktūrą. Nieko nereikia konfigūruoti ir nereikia pridėti jokio DNS įrašo.",
   "app.settings.email.managedFromLabel": "Atsakymai siunčiami iš",
   "app.settings.email.managedOwnDomain":
     "Naudojate savo adresą? Peradresuokite jį į aukščiau nurodytą adresą: gaunami laiškai tampa užklausomis, o atsakymai vis tiek išeina iš šio adreso, todėl toliau pasiekia gavėjus. Jei norite, kad atsakymai grįžtų į jūsų pašto dėžutę, toliau nustatykite lauką „Atsakyti adresu“.",
@@ -1116,7 +1099,7 @@ export const lt: Dictionary = {
   "app.settings.email.connectionNoVerify": "Ši perdavimo priemonė ryšio patikrinimo neturi.",
   "app.settings.email.testEmailSubject": "Siuntimo bandymas — {name}",
   "app.settings.email.testEmailBody":
-    "Sveiki, {agent},\n\nšis el. laiškas patvirtina, kad darbo erdvėje „{workspace}“ siuntimas veikia.\n\nJei jį gavote, jūsų agentai gali atsakyti į užklausas el. paštu, o klientai gaus gavimo patvirtinimus, portalo prisijungimo nuorodas ir pasitenkinimo apklausas.\n\n— Open HelpDesk",
+    "Sveiki, {agent},\n\nšis el. laiškas patvirtina, kad darbo erdvėje „{workspace}“ siuntimas veikia.\n\nJei jį gavote, jūsų agentai gali atsakyti į užklausas el. paštu, o klientai gaus gavimo patvirtinimus, portalo prisijungimo nuorodas ir pasitenkinimo apklausas.\n\n— Nathara HelpDesk",
   "app.settings.email.sendFailed": "Išsiųsti nepavyko",
 
   /* --- settings.sso --- */
@@ -1133,7 +1116,7 @@ export const lt: Dictionary = {
   "app.settings.sso.statusConnected": "Prijungta",
   "app.settings.sso.statusInactive": "Neaktyvu",
   "app.settings.sso.samlIntro":
-    "Jūsų agentai prisijungia per tapatybės teikėją. Vaidmenys ir toliau tvarkomi Open HelpDesk, nebent įjungtas atributų atitikimas.",
+    "Jūsų agentai prisijungia per tapatybės teikėją. Vaidmenys ir toliau tvarkomi Nathara HelpDesk, nebent įjungtas atributų atitikimas.",
   "app.settings.sso.idpSection": "Tapatybės teikėjas",
   "app.settings.sso.issuerId": "Leidėjo ID (Entity ID)",
   "app.settings.sso.ssoUrl": "SSO prisijungimo URL",
@@ -1150,7 +1133,7 @@ export const lt: Dictionary = {
   "app.settings.sso.spMetadataUrl": "SP metaduomenų URL",
   "app.settings.sso.spNameIdFormat": "NameID formatas",
   "app.settings.sso.attrSection": "Atributų atitikimas",
-  "app.settings.sso.colOhdField": "Open HelpDesk laukas",
+  "app.settings.sso.colOhdField": "Nathara HelpDesk laukas",
   "app.settings.sso.colSamlAttribute": "SAML atributas",
   "app.settings.sso.required": "Būtinas",
   "app.settings.sso.optional": "Nebūtinas",
@@ -1428,13 +1411,12 @@ export const lt: Dictionary = {
   "app.settings.portal.enabledHint": "Pasiekiamas adresu {host}/help",
   "app.settings.portal.kbPublishedLabel": "Žinių bazė paskelbta",
   "app.settings.portal.kbPublishedHint": "Paskelbti straipsniai matomi neprisijungus.",
-  "app.settings.portal.hidePoweredByLabel": "Nerodyti „Veikia su Open HelpDesk“",
+  "app.settings.portal.hidePoweredByLabel": "Nerodyti „Veikia su Nathara HelpDesk“",
   "app.settings.portal.hidePoweredByHint": "Galima su leidimu Enterprise Edition.",
   "app.settings.portal.kbVisibilityLabel": "Žinių bazės matomumas",
   "app.settings.portal.kbVisibilityPublic": "Vieša",
   "app.settings.portal.kbVisibilityAuthenticated": "Tik prisijungusiems",
   "app.settings.portal.contactAuthLabel": "Kontaktų autentifikavimas",
-  "app.settings.portal.contactAuthMagicLink": "Vienkartinė nuoroda el. paštu",
   "app.settings.portal.contactAuthSso": "Organizacijos SSO",
   "app.settings.portal.welcomeLabel": "Pasisveikinimo tekstas",
   "app.settings.portal.welcomeDefault": "Kaip galime jums padėti?",
@@ -1487,7 +1469,7 @@ export const lt: Dictionary = {
   "app.settings.portal.csatSatisfied": "Patenkintas",
   "app.settings.portal.csatDissatisfied": "Nepatenkintas",
   "app.settings.portal.csatCommentPlaceholder": "Turite komentarą? (nebūtina)",
-  "app.settings.portal.csatPoweredBy": "Veikia su Open HelpDesk",
+  "app.settings.portal.csatPoweredBy": "Veikia su Nathara HelpDesk",
   "app.settings.portal.csatExclusionsPlaceholder": "Pridėkite žymą arba formą…",
   "app.settings.portal.csatExclusionsAdd": "Pridėti išimtį",
   "app.settings.portal.csatExclusionRemove": "Pašalinti „{name}“",
@@ -1580,7 +1562,7 @@ export const lt: Dictionary = {
     "Pasiektas vietų limitas ({quota}). Išjunkite agentą arba pridėkite vietų.",
   "app.settings.workspace.inviteEmailSubject": "Kvietimas į darbo erdvę {workspace}",
   "app.settings.workspace.inviteEmailBody":
-    "Esate pakviesti į darbo erdvę {workspace} platformoje Open HelpDesk.\n\nAktyvinkite savo prieigą: {url}\n\nNuoroda nustos galioti po 7 dienų. Jei šio kvietimo nesitikėjote, ignoruokite šį laišką.",
+    "Esate pakviesti į darbo erdvę {workspace} platformoje Nathara HelpDesk.\n\nAktyvinkite savo prieigą: {url}\n\nNuoroda nustos galioti po 7 dienų. Jei šio kvietimo nesitikėjote, ignoruokite šį laišką.",
   "app.settings.workspace.diagTitle": "Diegimo būklė",
   "app.settings.workspace.diagHint":
     "Patikrina duomenų bazę, siunčiamą ir gaunamą el. paštą, failų saugyklą, eiles ir šifravimą. Saugyklos zondas įrašo, o tada ištrina bandomąjį objektą.",
@@ -1614,7 +1596,7 @@ export const lt: Dictionary = {
     "Redis atsako, bet worker atrodo sustojęs — paskutinis praėjimas: {time}.",
   "app.settings.workspace.diagQueueWorkerOk": "Worker aktyvus — paskutinis praėjimas: {time}.",
   "app.settings.workspace.diagCryptoDerived":
-    "Raktas išvestas iš BETTER_AUTH_SECRET: nustatykite atskirą ENCRYPTION_KEY.",
+    "Legacy derived key: set a dedicated ENCRYPTION_KEY.",
   "app.settings.workspace.diagCryptoDev": "Viešas kūrimo raktas: nustatykite ENCRYPTION_KEY.",
   "app.settings.workspace.diagMs": "{ms} ms",
   "app.settings.workspace.diagTotal": "Iš viso: {ms} ms",
@@ -2137,7 +2119,7 @@ export const lt: Dictionary = {
   "app.settings.assistant.providerModel": "Modelis",
   "app.settings.assistant.providerRegion": "Regionas",
   "app.settings.assistant.providerOwn": "Pateikia ši darbo erdvė",
-  "app.settings.assistant.noTraining": "Open HelpDesk niekada nieko netreniruoja su jūsų duomenimis, ir teikėjas mūsų vardu to taip pat nedaro.",
+  "app.settings.assistant.noTraining": "Nathara HelpDesk niekada nieko netreniruoja su jūsų duomenimis, ir teikėjas mūsų vardu to taip pat nedaro.",
   "app.settings.assistant.redactionNote": "El. pašto adresai, telefono numeriai, kortelių numeriai, IBAN, IP adresai ir viskas, kas atrodo kaip paslaptis, pašalinama, kol promptas dar nepaliko šio serverio. Žemiau esantis žurnalas suskaičiuoja, kas buvo pašalinta.",
 
   "app.settings.assistant.masterCard": "Pagrindinis jungiklis",
@@ -2382,7 +2364,6 @@ export const lt: Dictionary = {
   /* --- AG-01 Agent sign-in --- */
   "app.login.email": "El. paštas",
   "app.login.emailPlaceholder": "jus@imone.lt",
-  "app.login.password": "Slaptažodis",
   "app.login.forgot": "Pamiršote slaptažodį?",
   "app.login.suspended": "Ši darbo erdvė sustabdyta — kreipkitės į savo administratorių.",
   "app.login.invited": "Kvietimas priimtas — prisijunkite, kad tęstumėte.",
@@ -2391,22 +2372,9 @@ export const lt: Dictionary = {
   "app.invite.invalidTitle": "Negaliojantis arba pasibaigęs kvietimas",
   "app.invite.invalidText": "Paprašykite darbo erdvės administratoriaus atsiųsti naują kvietimą.",
   "app.invite.nameLabel": "Rodomas vardas",
-  "app.invite.passwordLabel": "Slaptažodis",
   "app.invite.submit": "Aktyvinti mano prieigą",
-  "app.invite.passwordTooShort": "Slaptažodį turi sudaryti bent 8 simboliai.",
   "app.invite.failed": "Aktyvinti nepavyko. Bandykite dar kartą arba paprašykite naujos nuorodos.",
-  "app.login.submit": "Prisijungti",
-  "app.login.pending": "Prisijungiama…",
-  "app.login.or": "ARBA",
-  "app.login.google": "Tęsti su Google",
-  "app.login.microsoft": "Tęsti su Microsoft",
-  "app.login.badCredentials": "Neteisingi prisijungimo duomenys.",
-  "app.login.emailNotVerified":
-    "Pirmiausia patvirtinkite savo el. pašto adresą — registruojantis atsiuntėme nuorodą.",
-  "app.login.rateLimited":
-    "Per daug prisijungimo bandymų. Prieš bandydami vėl palaukite kelias sekundes.",
   "app.login.notAMember": "Ši tapatybė nėra šios darbo erdvės narė.",
-  "app.login.providerMissing": "Šis teikėjas šiame serveryje nesukonfigūruotas.",
   "app.forgot.title": "Iš naujo nustatykite slaptažodį",
   "app.forgot.body": "Įveskite savo el. paštą ir atsiųsime jums nuorodą naujam slaptažodžiui nustatyti.",
   "app.forgot.submit": "Siųsti nustatymo nuorodą",
@@ -2432,15 +2400,12 @@ export const lt: Dictionary = {
      as in ST-01), and the Owner / Admin / Agent / Viewer roles, which are not
      translated. */
 
-
   "app.onboarding.stepTeam": "Komanda",
   "app.onboarding.stepTeamHint": "Pakviesti agentus",
-
 
   "app.onboarding.emailTitle": "El. laiškų gavimas",
   /* “request” and “ticket” are both said “užklausa”: the sentence starts
      from the email received so as not to repeat itself. */
-
 
   /* {address} is rendered in a monospace font: the sentence is split
      around the parameter, so it must remain a single sentence. */
@@ -2462,7 +2427,7 @@ export const lt: Dictionary = {
   "app.onboarding.itemEmailDone": "{address} jau paverčia gaunamus el. laiškus užklausomis.",
   "app.onboarding.ownAddressStep2":
     "Išsiųskite bandomąjį laišką: pirmasis gautas el. laiškas patvirtins peradresavimą.",
-  "app.onboarding.ownAddressLabel": "Open HelpDesk pagalbos adresas",
+  "app.onboarding.ownAddressLabel": "Nathara HelpDesk pagalbos adresas",
   "app.onboarding.ownAddressStep1":
     "Tos pašto dėžutės nustatymuose (Gmail, Microsoft 365…) pridėkite peradresavimą į:",
   "app.onboarding.ownAddressLede":
@@ -2471,8 +2436,6 @@ export const lt: Dictionary = {
   "app.onboarding.checklistBody":
     "Keturi žingsniai iki pirmosios užklausos. Visa tai galima padaryti ir vėliau administravimo skydelyje.",
   "app.onboarding.welcome": "Sveiki, {name} 👋",
-
-
 
 /* ================= Text formerly hard-coded in French ================= */
 
@@ -2555,4 +2518,13 @@ export const lt: Dictionary = {
   "app.kb.tplReleaseTitle": "Kas nauja [data ar versija]",
   "app.kb.tplReleaseBody": "## Naujienos\n\n- **[Funkcijos pavadinimas]** — [ką ji leidžia naudotojui].\n\n## Patobulinimai\n\n- [Kas tampa paprasčiau ar greičiau.]\n\n## Klaidų taisymai\n\n- [Ištaisyta problema, aprašyta taip, kaip ją matė klientas.]\n\n> Šie pakeitimai jūsų darbo erdvėje jau veikia, jums nieko daryti\n> nereikia.\n",
   ...desk_lt,
+  "login.ssoTitle": "Sign in with Nathara SSO",
+  "login.ssoHint": "The only way in — no password.",
+  "app.login.sso": "Sign in with Nathara SSO",
+  "app.login.ssoHint": "The only way in — no password.",
+  "app.forgot.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.reset.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.forbidden.title": "No HelpDesk access",
+  "app.forbidden.body": "Your SSO sign-in is valid, but this account has no HelpDesk access — contact the HelpDesk admin.",
+  "app.forbidden.backToLogin": "Back to sign in",
 };

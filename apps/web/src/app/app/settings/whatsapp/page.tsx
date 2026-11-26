@@ -51,7 +51,7 @@ export default async function WhatsappSettingsPage() {
    * operator pastes into Meta's console, where it fails with an error that says
    * nothing about the cause. And even when set, one instance-wide value cannot
    * be right for every workspace: each one is served on its own host
-   * (`acme.example.com`), and the route only answers there — the showcase host
+   * (`workspace.example.com`), and the route only answers there — the showcase host
    * returns an HTML 404.
    *
    * The host that served this page is, by construction, the host that will

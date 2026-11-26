@@ -174,25 +174,10 @@ export const cs: Dictionary = {
 
   /* ---------- PT-07 Sign-in ---------- */
   "login.title": "Sledování požadavků",
-  "login.magicIntro":
-    "Zadejte svůj e-mail a pošleme vám přihlašovací odkaz. Žádné heslo si nemusíte pamatovat.",
   "login.email": "E-mail",
-  "login.sendLink": "Poslat odkaz",
-  "login.sentTitle": "Zkontrolujte si e-mailovou schránku",
-  "login.sentBody": "Přihlašovací odkaz jsme poslali na adresu {email}. Platí 15 minut.",
-  "login.sentBodyNoEmail": "Poslali jsme vám přihlašovací odkaz. Platí 15 minut.",
-  "login.otherAddress": "Použít jinou adresu",
-  "login.expired": "Tento odkaz vypršel nebo je neplatný. Vyžádejte si nový.",
   "login.footer": "Ještě žádný požadavek? Účet se vytvoří automaticky při prvním odeslání.",
 
-  /* PT-07 — the magic-link email, sent from a server action so it leaves in
-     the workspace's language like every other portal message. The subject
-     keeps {workspace} detached after a dash: the name arrives exactly as it
-     was typed, and no language can decline it. */
-  "login.emailSubject": "Váš přihlašovací odkaz — {workspace}",
-  "login.emailBody":
-    "Dobrý den,\n\nkliknutím na tento odkaz se dostanete ke svým požadavkům (odkaz platí 15 minut):\n{url}\n\nPokud jste o odkaz nežádali, tento e-mail ignorujte.\n\n{workspace}",
-
+  
   /* ---------- PT-08 My organisation ---------- */
   "org.intro": {
     one: "Jste administrátorem této organizace. Nastavení na této stránce platí pro {count} osobu z organizace {org}, která používá podporu {tenant}.",
@@ -1098,7 +1083,7 @@ export const cs: Dictionary = {
     "Aktualizována identita odesílatele (spravované odesílání)",
   "app.settings.email.managedTitle": "Odesílání",
   "app.settings.email.managedIntro":
-    "Odpovědi za vás odcházejí z níže uvedené adresy přes vlastní ověřenou infrastrukturu Open HelpDesk. Není co nastavovat a není třeba přidávat žádný DNS záznam.",
+    "Odpovědi za vás odcházejí z níže uvedené adresy přes vlastní ověřenou infrastrukturu Nathara HelpDesk. Není co nastavovat a není třeba přidávat žádný DNS záznam.",
   "app.settings.email.managedFromLabel": "Odpovědi odcházejí z adresy",
   "app.settings.email.managedOwnDomain":
     "Používáte vlastní adresu? Přeposílejte ji na adresu výše: příchozí pošta se stane tikety a odpovědi budou dál odcházet z této adresy, takže budou i dál doručovány. Pokud chcete, aby odpovědi chodily do vaší vlastní schránky, nastavte níže Reply-To.",
@@ -1109,7 +1094,7 @@ export const cs: Dictionary = {
   "app.settings.email.connectionNoVerify": "Tento přenos nenabízí test připojení.",
   "app.settings.email.testEmailSubject": "Test odesílání — {name}",
   "app.settings.email.testEmailBody":
-    "Dobrý den, {agent},\n\ntento e-mail potvrzuje, že odesílání pro pracovní prostor „{workspace}“ funguje.\n\nPokud jej dostáváte, vaši agenti mohou odpovídat na tikety e-mailem a vaši zákazníci budou dostávat potvrzení o přijetí, přihlašovací odkazy na portál a dotazníky spokojenosti.\n\n— Open HelpDesk",
+    "Dobrý den, {agent},\n\ntento e-mail potvrzuje, že odesílání pro pracovní prostor „{workspace}“ funguje.\n\nPokud jej dostáváte, vaši agenti mohou odpovídat na tikety e-mailem a vaši zákazníci budou dostávat potvrzení o přijetí, přihlašovací odkazy na portál a dotazníky spokojenosti.\n\n— Nathara HelpDesk",
   "app.settings.email.sendFailed": "Nelze odeslat",
 
   /* --- settings.sso --- */
@@ -1126,7 +1111,7 @@ export const cs: Dictionary = {
   "app.settings.sso.statusConnected": "Připojeno",
   "app.settings.sso.statusInactive": "Neaktivní",
   "app.settings.sso.samlIntro":
-    "Vaši agenti se přihlašují přes vašeho poskytovatele identit. Role se nadále spravují v Open HelpDesk, pokud není zapnuté mapování atributů.",
+    "Vaši agenti se přihlašují přes vašeho poskytovatele identit. Role se nadále spravují v Nathara HelpDesk, pokud není zapnuté mapování atributů.",
   "app.settings.sso.idpSection": "Poskytovatel identit",
   "app.settings.sso.issuerId": "ID vydavatele (Entity ID)",
   "app.settings.sso.ssoUrl": "Přihlašovací URL SSO",
@@ -1142,7 +1127,7 @@ export const cs: Dictionary = {
   "app.settings.sso.spMetadataUrl": "URL metadat SP",
   "app.settings.sso.spNameIdFormat": "Formát NameID",
   "app.settings.sso.attrSection": "Mapování atributů",
-  "app.settings.sso.colOhdField": "Pole Open HelpDesk",
+  "app.settings.sso.colOhdField": "Pole Nathara HelpDesk",
   "app.settings.sso.colSamlAttribute": "Atribut SAML",
   "app.settings.sso.required": "Povinné",
   "app.settings.sso.optional": "Nepovinné",
@@ -1417,13 +1402,12 @@ export const cs: Dictionary = {
   "app.settings.portal.enabledHint": "Dostupný na {host}/help",
   "app.settings.portal.kbPublishedLabel": "Znalostní báze publikovaná",
   "app.settings.portal.kbPublishedHint": "Publikované články jsou viditelné bez přihlášení.",
-  "app.settings.portal.hidePoweredByLabel": "Skrýt „Běží na Open HelpDesk“",
+  "app.settings.portal.hidePoweredByLabel": "Skrýt „Běží na Nathara HelpDesk“",
   "app.settings.portal.hidePoweredByHint": "Dostupné s edicí Enterprise Edition.",
   "app.settings.portal.kbVisibilityLabel": "Viditelnost znalostní báze",
   "app.settings.portal.kbVisibilityPublic": "Veřejná",
   "app.settings.portal.kbVisibilityAuthenticated": "Po přihlášení",
   "app.settings.portal.contactAuthLabel": "Ověřování kontaktů",
-  "app.settings.portal.contactAuthMagicLink": "Magický odkaz e-mailem",
   "app.settings.portal.contactAuthSso": "SSO organizace",
   "app.settings.portal.welcomeLabel": "Text uvítání",
   "app.settings.portal.welcomeDefault": "Jak vám můžeme pomoci?",
@@ -1473,7 +1457,7 @@ export const cs: Dictionary = {
   "app.settings.portal.csatSatisfied": "Spokojen",
   "app.settings.portal.csatDissatisfied": "Nespokojen",
   "app.settings.portal.csatCommentPlaceholder": "Chcete něco doplnit? (nepovinné)",
-  "app.settings.portal.csatPoweredBy": "Běží na Open HelpDesk",
+  "app.settings.portal.csatPoweredBy": "Běží na Nathara HelpDesk",
   "app.settings.portal.csatExclusionsPlaceholder": "Přidat štítek nebo formulář…",
   "app.settings.portal.csatExclusionsAdd": "Přidat výjimku",
   "app.settings.portal.csatExclusionRemove": "Odebrat {name}",
@@ -1564,7 +1548,7 @@ export const cs: Dictionary = {
     "Byl dosažen limit licencí ({quota}). Deaktivujte agenta, nebo přidejte licence.",
   "app.settings.workspace.inviteEmailSubject": "Pozvánka do workspace {workspace}",
   "app.settings.workspace.inviteEmailBody":
-    "Byli jste pozváni do workspace {workspace} na Open HelpDesk.\n\nAktivujte svůj přístup: {url}\n\nOdkaz vyprší za 7 dní. Pokud jste tuto pozvánku nečekali, e-mail ignorujte.",
+    "Byli jste pozváni do workspace {workspace} na Nathara HelpDesk.\n\nAktivujte svůj přístup: {url}\n\nOdkaz vyprší za 7 dní. Pokud jste tuto pozvánku nečekali, e-mail ignorujte.",
   "app.settings.workspace.diagTitle": "Stav instalace",
   "app.settings.workspace.diagHint":
     "Kontroluje databázi, odchozí a příchozí e-mail, úložiště souborů, fronty a šifrování. Sonda úložiště zapíše a poté smaže testovací objekt.",
@@ -1596,7 +1580,7 @@ export const cs: Dictionary = {
     "Redis odpovídá, ale worker se zdá zastavený — poslední průchod: {time}.",
   "app.settings.workspace.diagQueueWorkerOk": "Worker aktivní — poslední průchod: {time}.",
   "app.settings.workspace.diagCryptoDerived":
-    "Klíč odvozen z BETTER_AUTH_SECRET: nastavte vyhrazený ENCRYPTION_KEY.",
+    "Legacy derived key: set a dedicated ENCRYPTION_KEY.",
   "app.settings.workspace.diagCryptoDev": "Veřejný vývojový klíč: nastavte ENCRYPTION_KEY.",
   "app.settings.workspace.diagMs": "{ms} ms",
   "app.settings.workspace.diagTotal": "Celkem: {ms} ms",
@@ -2106,7 +2090,7 @@ export const cs: Dictionary = {
   "app.settings.assistant.providerModel": "Model",
   "app.settings.assistant.providerRegion": "Region",
   "app.settings.assistant.providerOwn": "Váš vlastní model",
-  "app.settings.assistant.noTraining": "Open HelpDesk na vašich datech nikdy nic netrénuje a poskytovatel to nedělá ani za nás.",
+  "app.settings.assistant.noTraining": "Nathara HelpDesk na vašich datech nikdy nic netrénuje a poskytovatel to nedělá ani za nás.",
   "app.settings.assistant.redactionNote": "E-maily, telefonní čísla, čísla karet, IBANy, IP adresy a vše, co připomíná tajný údaj, se odstraní ještě předtím, než prompt opustí tuto instanci. Protokol níže počítá, co bylo odstraněno.",
 
   "app.settings.assistant.masterCard": "Hlavní vypínač",
@@ -2351,7 +2335,6 @@ export const cs: Dictionary = {
   /* --- AG-01 Agent sign-in --- */
   "app.login.email": "E-mail",
   "app.login.emailPlaceholder": "vy@firma.cz",
-  "app.login.password": "Heslo",
   "app.login.forgot": "Zapomněli jste heslo?",
   "app.login.suspended": "Tento workspace je pozastaven — obraťte se na svého administrátora.",
   "app.login.invited": "Pozvánka přijata — přihlaste se a pokračujte.",
@@ -2360,22 +2343,9 @@ export const cs: Dictionary = {
   "app.invite.invalidTitle": "Neplatná nebo prošlá pozvánka",
   "app.invite.invalidText": "Požádejte administrátora workspace o zaslání nové pozvánky.",
   "app.invite.nameLabel": "Zobrazované jméno",
-  "app.invite.passwordLabel": "Heslo",
   "app.invite.submit": "Aktivovat můj přístup",
-  "app.invite.passwordTooShort": "Heslo musí mít alespoň 8 znaků.",
   "app.invite.failed": "Aktivace se nezdařila. Zkuste to znovu, nebo si vyžádejte nový odkaz.",
-  "app.login.submit": "Přihlásit se",
-  "app.login.pending": "Přihlašování…",
-  "app.login.or": "NEBO",
-  "app.login.google": "Pokračovat přes Google",
-  "app.login.microsoft": "Pokračovat přes Microsoft",
-  "app.login.badCredentials": "Nesprávné přihlašovací údaje.",
-  "app.login.emailNotVerified":
-    "Nejprve ověřte svou e-mailovou adresu — při registraci jsme vám poslali odkaz.",
-  "app.login.rateLimited":
-    "Příliš mnoho pokusů o přihlášení. Než to zkusíte znovu, počkejte několik sekund.",
   "app.login.notAMember": "Tato identita není členem tohoto pracovního prostoru.",
-  "app.login.providerMissing": "Tento poskytovatel není na této instanci nastaven.",
   "app.forgot.title": "Obnovení hesla",
   "app.forgot.body": "Zadejte svůj e-mail a pošleme vám odkaz pro nastavení nového hesla.",
   "app.forgot.submit": "Odeslat odkaz pro obnovení",
@@ -2400,9 +2370,7 @@ export const cs: Dictionary = {
   "app.onboarding.stepTeam": "Tým",
   "app.onboarding.stepTeamHint": "Pozvat agenty",
 
-
   "app.onboarding.emailTitle": "Příjem vašich e-mailů",
-
 
   /* {address} is rendered in a monospace font: the sentence is split
      around the parameter, so it must remain a single sentence. */
@@ -2422,7 +2390,7 @@ export const cs: Dictionary = {
   "app.onboarding.itemEmailDone": "{address} už mění doručené e-maily na tikety.",
   "app.onboarding.ownAddressStep2":
     "Pošlete zkušební zprávu: první přijatý e-mail potvrdí přesměrování.",
-  "app.onboarding.ownAddressLabel": "Adresa podpory Open HelpDesk",
+  "app.onboarding.ownAddressLabel": "Adresa podpory Nathara HelpDesk",
   "app.onboarding.ownAddressStep1":
     "V nastavení této schránky (Gmail, Microsoft 365…) přidejte přesměrování na:",
   "app.onboarding.ownAddressLede":
@@ -2431,7 +2399,6 @@ export const cs: Dictionary = {
   "app.onboarding.checklistBody":
     "Čtyři kroky k prvnímu tiketu. Vše lze udělat i později v administraci.",
   "app.onboarding.welcome": "Vítejte, {name} 👋",
-
 
   /* ================= Text formerly hard-coded in French ================= */
 
@@ -2512,4 +2479,13 @@ export const cs: Dictionary = {
   "app.kb.tplReleaseTitle": "Novinky — [datum nebo verze]",
   "app.kb.tplReleaseBody": "## Novinky\n\n- **[Název funkce]** — [co umožňuje z pohledu uživatele].\n\n## Vylepšení\n\n- [Co je nyní jednodušší nebo rychlejší.]\n\n## Opravy\n\n- [Opravený problém, popsaný tak, jak jej zákazník zažíval.]\n\n> Tyto změny jsou ve vašem pracovním prostoru už aktivní, není z vaší strany\n> potřeba nic dělat.\n",
   ...desk_cs,
+  "login.ssoTitle": "Sign in with Nathara SSO",
+  "login.ssoHint": "The only way in — no password.",
+  "app.login.sso": "Sign in with Nathara SSO",
+  "app.login.ssoHint": "The only way in — no password.",
+  "app.forgot.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.reset.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.forbidden.title": "No HelpDesk access",
+  "app.forbidden.body": "Your SSO sign-in is valid, but this account has no HelpDesk access — contact the HelpDesk admin.",
+  "app.forbidden.backToLogin": "Back to sign in",
 };

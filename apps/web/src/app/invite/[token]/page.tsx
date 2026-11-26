@@ -1,6 +1,4 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@openhelpdesk/auth";
 import { db, users } from "@openhelpdesk/db";
 import { and, eq } from "drizzle-orm";
 import { requireTenant } from "@/lib/tenant";
@@ -9,12 +7,13 @@ import { getT } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
 import { activateFromSession } from "../actions";
 import { AcceptInviteForm } from "./accept-form";
+import { readSsoSession } from "@/lib/sso";
 
 /**
  * Accepting an invitation (ST-02): the link received by email lands here, on
- * the workspace subdomain. Without a session: password form (+ OAuth, which
- * comes back to this page once signed in). With a session on the right
- * address: immediate activation.
+ * the workspace subdomain. Password dimatikan (SSO): tanpa sesi SSO → formulir
+ * aktivasi (nama saja); dengan sesi SSO di alamat yang benar → aktivasi
+ * langsung dan masuk.
  */
 export default async function InvitePage({
   params,
@@ -58,9 +57,10 @@ export default async function InvitePage({
 
   if (invited.status === "active") redirect("/login?accepted=1");
 
-  // Session already open (returning from OAuth) on the right address: activate and enter.
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (session && session.user.email === invited.email) {
+  // Sesi SSO sudah terbuka di alamat yang benar: aktivasi dan masuk.
+  const { headers } = await import("next/headers");
+  const session = readSsoSession((await headers()).get("cookie"));
+  if (session && session.email === invited.email) {
     await activateFromSession(token);
     redirect("/app/tickets");
   }

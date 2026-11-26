@@ -82,7 +82,7 @@ export function transportFor(row: EmailSettingsRow): MailTransport {
 
 /** The instance's own sender — the one the provider has been told about. */
 export function instanceFrom(): string {
-  const domain = (process.env.BASE_DOMAIN ?? "open-helpdesk.local").split(":")[0];
+  const domain = (process.env.BASE_DOMAIN ?? "help-desk.nathara.ac.id").split(":")[0];
   return process.env.MAIL_FROM ?? `no-reply@${domain}`;
 }
 
@@ -174,7 +174,7 @@ async function resolveFrom(
     };
   }
   const [tenant] = await db.select().from(tenants).where(eq(tenants.id, tenantId));
-  const fallbackDomain = process.env.BASE_DOMAIN ?? "open-helpdesk.local";
+  const fallbackDomain = process.env.BASE_DOMAIN ?? "help-desk.nathara.ac.id";
   return {
     from:
       process.env.MAIL_FROM ??

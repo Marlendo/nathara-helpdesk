@@ -1,13 +1,22 @@
+/**
+ * Resolusi sesi agen — SSO Supabase prod (pengganti Better Auth).
+ *
+ * Migrasi: Better Auth dimatikan, diganti SSO. `resolveAgent` membaca cookie
+ * sesi aplikasi `ohd-sso` (HMAC + expiry, dibuat saat callback SSO sukses),
+ * lalu tenant → `app.users` via id sesi. Guard `admin/HELPDESK` exact-match
+ * ditegakkan di pemanggil (layout/guard + `isSsoAdmin`); default deny.
+ */
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@openhelpdesk/auth";
+import { eq } from "drizzle-orm";
 import { db, tenants, users } from "@openhelpdesk/db";
-import { and, eq } from "drizzle-orm";
+import { readSsoSession, type SsoSession } from "./sso/session";
 
 export type CurrentAgent = {
   tenant: typeof tenants.$inferSelect;
   agent: typeof users.$inferSelect;
   sessionEmail: string;
+  sso: SsoSession;
 };
 
 type Resolution =
@@ -17,8 +26,8 @@ type Resolution =
 
 async function resolveAgent(): Promise<Resolution> {
   const h = await headers();
-  const session = await auth.api.getSession({ headers: h });
-  if (!session) return { status: "anonymous" };
+  const sso = readSsoSession(h.get("cookie"));
+  if (!sso) return { status: "anonymous" };
 
   const slug = h.get("x-tenant-slug");
   if (!slug) throw new Error("Tenant not resolved by the middleware.");
@@ -26,17 +35,15 @@ async function resolveAgent(): Promise<Resolution> {
   const [tenant] = await db.select().from(tenants).where(eq(tenants.slug, slug));
   if (!tenant) return { status: "anonymous" };
 
-  const [agent] = await db
-    .select()
-    .from(users)
-    .where(and(eq(users.tenantId, tenant.id), eq(users.email, session.user.email)));
+  const [agent] = await db.select().from(users).where(eq(users.id, sso.userId));
+  if (!agent || agent.tenantId !== tenant.id || agent.status === "disabled") {
+    return { status: "not-member" };
+  }
 
-  if (!agent || agent.status === "disabled") return { status: "not-member" };
-
-  return { status: "ok", value: { tenant, agent, sessionEmail: session.user.email } };
+  return { status: "ok", value: { tenant, agent, sessionEmail: sso.email, sso } };
 }
 
-/** Pages: session + workspace membership, otherwise a redirect to /login. */
+/** Pages: sesi SSO + keanggotaan workspace, selain itu redirect ke /login. */
 export async function requireAgent(): Promise<CurrentAgent> {
   const res = await resolveAgent();
   if (res.status === "anonymous") redirect("/login");
@@ -44,28 +51,25 @@ export async function requireAgent(): Promise<CurrentAgent> {
   return res.value;
 }
 
-/** API routes: same resolution, but null (→ 401) instead of a redirect. */
+/** API routes: resolusi sama, tapi null (→ 401) alih-alih redirect. */
 export async function apiAgent(): Promise<CurrentAgent | null> {
   const res = await resolveAgent();
   return res.status === "ok" ? res.value : null;
 }
 
 /**
- * Does the role carry workspace management?
+ * Apakah peran boleh mengelola workspace?
  *
- * Owner and Admin, not Agent nor Viewer. The owner is above the administrator:
- * excluding them from what an administrator can do would make no sense. This is
- * the boundary the settings screens already use and, since this change, writing
- * in the knowledge base.
+ * Owner dan Admin. Batas yang dipakai layar settings; SSO hanya memprovision
+ * `admin` (klaim prod exact), `owner` tetap via jalur yang sudah ada.
  */
 export function isManager(role: string): boolean {
   return role === "owner" || role === "admin";
 }
 
 /**
- * Guard for the management server actions. It THROWS rather than redirecting: an
- * action called by a role that has no right to it is an attempt, not a
- * navigation, and must fail loudly.
+ * Guard untuk server actions manajemen. THROW bila peran tak berhak (bukan
+ * redirect): action yang dipanggil peran tanpa hak adalah percobaan.
  */
 export async function requireManager(): Promise<CurrentAgent> {
   const current = await requireAgent();

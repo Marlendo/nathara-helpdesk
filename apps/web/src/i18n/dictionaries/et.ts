@@ -141,27 +141,11 @@ export const et: Dictionary = {
 
   /* ---------- PT-07 Sign-in ---------- */
   "login.title": "Jälgige oma päringuid",
-  "login.magicIntro":
-    "Sisestage oma e-posti aadress: saadame teile sisselogimislingi. Parooli pole vaja meelde jätta.",
   "login.email": "E-post",
-  "login.sendLink": "Saada link",
-  "login.sentTitle": "Vaadake oma postkasti",
-  "login.sentBody":
-    "Saatsime sisselogimislingi aadressile {email}. See aegub 15 minuti pärast.",
-  "login.sentBodyNoEmail": "Saatsime teile sisselogimislingi. See aegub 15 minuti pärast.",
-  "login.otherAddress": "Kasuta teist aadressi",
-  "login.expired": "See link on aegunud või vigane. Küsige uus.",
   "login.footer":
     "Pole veel päringut esitanud? Teie konto luuakse automaatselt esimese päringu saatmisel.",
 
-  /* PT-07 — the magic-link email, sent from a server action so it leaves in
-     the workspace's language like every other portal message. The subject
-     keeps {workspace} detached after a dash: the name arrives exactly as it
-     was typed, and no language can decline it. */
-  "login.emailSubject": "Teie sisselogimislink — {workspace}",
-  "login.emailBody":
-    "Tere!\n\nKlõpsake sellel lingil, et pääseda oma päringute juurde (link kehtib 15 minutit):\n{url}\n\nKui te seda linki ei küsinud, ignoreerige seda kirja.\n\n{workspace}",
-
+  
   /* ---------- PT-08 My organisation ---------- */
   "org.intro": {
     one: "Olete selle organisatsiooni administraator. Siin tehtud seaded kehtivad organisatsiooni {org} töötajale, kes kasutab tugiteenust {tenant}.",
@@ -985,7 +969,7 @@ export const et: Dictionary = {
     "Saatja identiteet uuendatud (hallatud saatmine)",
   "app.settings.email.managedTitle": "Saatmine",
   "app.settings.email.managedIntro":
-    "Vastused saadetakse teie eest allpool olevalt aadressilt Open HelpDeski enda autenditud taristu kaudu. Midagi ei ole vaja seadistada ega ühtki DNS-kirjet lisada.",
+    "Vastused saadetakse teie eest allpool olevalt aadressilt Nathara HelpDeski enda autenditud taristu kaudu. Midagi ei ole vaja seadistada ega ühtki DNS-kirjet lisada.",
   "app.settings.email.managedFromLabel": "Vastused saadetakse aadressilt",
   "app.settings.email.managedOwnDomain":
     "Kasutate oma aadressi? Suunake see edasi ülal olevale aadressile: saabuvatest kirjadest saavad piletid ja vastused lähevad endiselt välja sellelt aadressilt, nii et need jõuavad ka edaspidi kohale. Kui soovite, et vastused tuleksid teie enda postkasti, määrake allpool vastuse aadress.",
@@ -995,7 +979,7 @@ export const et: Dictionary = {
   "app.settings.email.connectionNoVerify": "See transport ei paku ühenduse testimist.",
   "app.settings.email.testEmailSubject": "Saatmise test — {name}",
   "app.settings.email.testEmailBody":
-    "Tere, {agent}!\n\nSee e-kiri kinnitab, et saatmine toimib tööruumis „{workspace}“.\n\nKui te selle kätte saite, saavad teie agendid piletitele e-postiga vastata ning teie kliendid saavad kättesaamise kinnitused, portaali sisselogimislingid ja rahuloluküsitlused.\n\n— Open HelpDesk",
+    "Tere, {agent}!\n\nSee e-kiri kinnitab, et saatmine toimib tööruumis „{workspace}“.\n\nKui te selle kätte saite, saavad teie agendid piletitele e-postiga vastata ning teie kliendid saavad kättesaamise kinnitused, portaali sisselogimislingid ja rahuloluküsitlused.\n\n— Nathara HelpDesk",
   "app.settings.email.sendFailed": "Saatmine ebaõnnestus",
 
   /* --- settings.sso --- */
@@ -1012,7 +996,7 @@ export const et: Dictionary = {
   "app.settings.sso.statusConnected": "Ühendatud",
   "app.settings.sso.statusInactive": "Mitteaktiivne",
   "app.settings.sso.samlIntro":
-    "Teie agendid logivad sisse identiteedipakkuja kaudu. Rolle hallatakse endiselt Open HelpDeskis, kui atribuutide vastendus pole aktiivne.",
+    "Teie agendid logivad sisse identiteedipakkuja kaudu. Rolle hallatakse endiselt Nathara HelpDeskis, kui atribuutide vastendus pole aktiivne.",
   "app.settings.sso.idpSection": "Identiteedipakkuja",
   "app.settings.sso.issuerId": "Väljastaja tunnus (Entity ID)",
   "app.settings.sso.ssoUrl": "SSO sisselogimise URL",
@@ -1028,7 +1012,7 @@ export const et: Dictionary = {
   "app.settings.sso.spMetadataUrl": "SP metaandmete URL",
   "app.settings.sso.spNameIdFormat": "NameID vorming",
   "app.settings.sso.attrSection": "Atribuutide vastendus",
-  "app.settings.sso.colOhdField": "Open HelpDeski väli",
+  "app.settings.sso.colOhdField": "Nathara HelpDeski väli",
   "app.settings.sso.colSamlAttribute": "SAML-atribuut",
   "app.settings.sso.required": "Kohustuslik",
   "app.settings.sso.optional": "Valikuline",
@@ -1260,13 +1244,12 @@ export const et: Dictionary = {
   "app.settings.portal.enabledHint": "Kättesaadav aadressil {host}/help",
   "app.settings.portal.kbPublishedLabel": "Teadmusbaas on avaldatud",
   "app.settings.portal.kbPublishedHint": "Avaldatud artiklid on nähtavad ilma sisselogimiseta.",
-  "app.settings.portal.hidePoweredByLabel": "Peida „Teenuse pakub Open HelpDesk“",
+  "app.settings.portal.hidePoweredByLabel": "Peida „Teenuse pakub Nathara HelpDesk“",
   "app.settings.portal.hidePoweredByHint": "Saadaval väljaandega Enterprise Edition.",
   "app.settings.portal.kbVisibilityLabel": "Teadmusbaasi nähtavus",
   "app.settings.portal.kbVisibilityPublic": "Avalik",
   "app.settings.portal.kbVisibilityAuthenticated": "Sisselogimisel",
   "app.settings.portal.contactAuthLabel": "Kontaktide autentimine",
-  "app.settings.portal.contactAuthMagicLink": "Maagiline link e-postiga",
   "app.settings.portal.contactAuthSso": "Organisatsiooni SSO",
   "app.settings.portal.welcomeLabel": "Tervitustekst",
   "app.settings.portal.welcomeDefault": "Kuidas saame teid aidata?",
@@ -1312,7 +1295,7 @@ export const et: Dictionary = {
   "app.settings.portal.csatSatisfied": "Rahul",
   "app.settings.portal.csatDissatisfied": "Ei ole rahul",
   "app.settings.portal.csatCommentPlaceholder": "Soovite kommenteerida? (valikuline)",
-  "app.settings.portal.csatPoweredBy": "Teenuse pakub Open HelpDesk",
+  "app.settings.portal.csatPoweredBy": "Teenuse pakub Nathara HelpDesk",
   "app.settings.portal.csatExclusionsPlaceholder": "Lisa silt või vorm…",
   "app.settings.portal.csatExclusionsAdd": "Lisa erand",
   "app.settings.portal.csatExclusionRemove": "Eemalda {name}",
@@ -1395,7 +1378,7 @@ export const et: Dictionary = {
     "Kohtade limiit on täis ({quota}). Deaktiveerige agent või lisage kohti.",
   "app.settings.workspace.inviteEmailSubject": "Kutse tööruumi {workspace}",
   "app.settings.workspace.inviteEmailBody":
-    "Teid on kutsutud tööruumi {workspace} Open HelpDeskis.\n\nAktiveerige oma juurdepääs: {url}\n\nLink aegub 7 päeva pärast. Kui te seda kutset ei oodanud, ignoreerige seda kirja.",
+    "Teid on kutsutud tööruumi {workspace} Nathara HelpDeskis.\n\nAktiveerige oma juurdepääs: {url}\n\nLink aegub 7 päeva pärast. Kui te seda kutset ei oodanud, ignoreerige seda kirja.",
   "app.settings.workspace.diagTitle": "Paigalduse seisund",
   "app.settings.workspace.diagHint":
     "Kontrollib andmebaasi, väljuvat ja sissetulevat e-posti, failihoidlat, järjekordi ja krüpteerimist. Hoidla sond kirjutab ja seejärel kustutab testobjekti.",
@@ -1429,7 +1412,7 @@ export const et: Dictionary = {
     "Redis vastab, kuid worker näib seiskunud — viimane läbimine: {time}.",
   "app.settings.workspace.diagQueueWorkerOk": "Worker töötab — viimane läbimine: {time}.",
   "app.settings.workspace.diagCryptoDerived":
-    "Võti tuletatud saladusest BETTER_AUTH_SECRET: määrake eraldi ENCRYPTION_KEY.",
+    "Legacy derived key: set a dedicated ENCRYPTION_KEY.",
   "app.settings.workspace.diagCryptoDev": "Avalik arendusvõti: määrake ENCRYPTION_KEY.",
   "app.settings.workspace.diagMs": "{ms} ms",
   "app.settings.workspace.diagTotal": "Kokku: {ms} ms",
@@ -1925,7 +1908,7 @@ export const et: Dictionary = {
   "app.settings.assistant.providerModel": "Mudel",
   "app.settings.assistant.providerRegion": "Piirkond",
   "app.settings.assistant.providerOwn": "Teie enda mudel",
-  "app.settings.assistant.noTraining": "Open HelpDesk ei treeni teie andmetega midagi ja teenusepakkuja ei tee seda ka meie nimel.",
+  "app.settings.assistant.noTraining": "Nathara HelpDesk ei treeni teie andmetega midagi ja teenusepakkuja ei tee seda ka meie nimel.",
   "app.settings.assistant.redactionNote": "E-posti aadressid, telefoninumbrid, kaardinumbrid, IBAN-id, IP-aadressid ja kõik, mis näeb välja nagu saladus, eemaldatakse enne, kui viip sellest instantsist väljub. Allolev logi loendab, mis eemaldati.",
 
   "app.settings.assistant.masterCard": "Pealüliti",
@@ -2161,7 +2144,6 @@ export const et: Dictionary = {
   /* --- AG-01 Agent sign-in --- */
   "app.login.email": "E-post",
   "app.login.emailPlaceholder": "teie@ettevote.ee",
-  "app.login.password": "Parool",
   "app.login.forgot": "Kas unustasite parooli?",
   "app.login.suspended": "See tööruum on peatatud — pöörduge oma halduri poole.",
   "app.login.invited": "Kutse vastu võetud — jätkamiseks logige sisse.",
@@ -2170,22 +2152,9 @@ export const et: Dictionary = {
   "app.invite.invalidTitle": "Kehtetu või aegunud kutse",
   "app.invite.invalidText": "Paluge tööruumi halduril saata uus kutse.",
   "app.invite.nameLabel": "Kuvatav nimi",
-  "app.invite.passwordLabel": "Parool",
   "app.invite.submit": "Aktiveeri minu juurdepääs",
-  "app.invite.passwordTooShort": "Parool peab olema vähemalt 8 tähemärki pikk.",
   "app.invite.failed": "Aktiveerimine ebaõnnestus. Proovige uuesti või küsige uus link.",
-  "app.login.submit": "Logi sisse",
-  "app.login.pending": "Sisselogimine…",
-  "app.login.or": "VÕI",
-  "app.login.google": "Jätka Google'iga",
-  "app.login.microsoft": "Jätka Microsoftiga",
-  "app.login.badCredentials": "Vale kasutajanimi või parool.",
-  "app.login.emailNotVerified":
-    "Kinnita esmalt oma e-posti aadress — saatsime sulle registreerumisel lingi.",
-  "app.login.rateLimited":
-    "Liiga palju sisselogimiskatseid. Oodake mõni sekund ja proovige uuesti.",
   "app.login.notAMember": "See identiteet ei ole selle tööruumi liige.",
-  "app.login.providerMissing": "Seda teenusepakkujat pole selles instantsis seadistatud.",
   "app.forgot.title": "Lähtesta oma parool",
   "app.forgot.body": "Sisesta oma e-posti aadress ja saadame sulle uue parooli määramise lingi.",
   "app.forgot.submit": "Saada lähtestuslink",
@@ -2211,13 +2180,10 @@ export const et: Dictionary = {
      name and the accent colour (the same controls as in ST-01), and the
      Owner / Admin / Agent / Viewer roles, which are not translated. */
 
-
   "app.onboarding.stepTeam": "Tiim",
   "app.onboarding.stepTeamHint": "Agentide kutsumine",
 
-
   "app.onboarding.emailTitle": "E-kirjade vastuvõtmine",
-
 
   /* {address} is rendered in a monospace font: the sentence is split around
      the parameter, so it must remain a single sentence. */
@@ -2238,7 +2204,7 @@ export const et: Dictionary = {
   "app.onboarding.itemEmailDone": "{address} muudab saabuvad kirjad juba piletiteks.",
   "app.onboarding.ownAddressStep2":
     "Saatke testkiri: esimene saabunud e-kiri kinnitab edasisaatmise.",
-  "app.onboarding.ownAddressLabel": "Open HelpDeski tugiaadress",
+  "app.onboarding.ownAddressLabel": "Nathara HelpDeski tugiaadress",
   "app.onboarding.ownAddressStep1":
     "Selle postkasti seadetes (Gmail, Microsoft 365…) lisage edasisaatmine aadressile:",
   "app.onboarding.ownAddressLede":
@@ -2247,8 +2213,6 @@ export const et: Dictionary = {
   "app.onboarding.checklistBody":
     "Neli sammu esimese pileti juurde. Saad need teha ka hiljem halduses.",
   "app.onboarding.welcome": "Tere tulemast, {name} 👋",
-
-
 
 /* ================= Text formerly hard-coded in French ================= */
 
@@ -2332,4 +2296,13 @@ export const et: Dictionary = {
   "app.kb.tplReleaseTitle": "Uued võimalused: [kuupäev või versioon]",
   "app.kb.tplReleaseBody": "## Uued võimalused\n\n- **[Funktsiooni nimi]** — [mida see kasutajale võimaldab].\n\n## Täiustused\n\n- [Mis muutub lihtsamaks või kiiremaks.]\n\n## Parandused\n\n- [Parandatud probleem, sõnastatud nii, nagu klient seda koges.]\n\n> Need muudatused on teie tööruumis juba aktiivsed, teie poolt ei ole vaja\n> midagi teha.\n",
   ...desk_et,
+  "login.ssoTitle": "Sign in with Nathara SSO",
+  "login.ssoHint": "The only way in — no password.",
+  "app.login.sso": "Sign in with Nathara SSO",
+  "app.login.ssoHint": "The only way in — no password.",
+  "app.forgot.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.reset.disabled": "Password sign-in is disabled — use Nathara SSO to sign in. No password reset is needed.",
+  "app.forbidden.title": "No HelpDesk access",
+  "app.forbidden.body": "Your SSO sign-in is valid, but this account has no HelpDesk access — contact the HelpDesk admin.",
+  "app.forbidden.backToLogin": "Back to sign in",
 };

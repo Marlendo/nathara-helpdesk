@@ -9,7 +9,6 @@ import {
   PORTAL_COOKIE,
   getPortalContact,
   getPortalTenant,
-  sendPortalMagicLink,
 } from "@/lib/portal-auth";
 import {
   createPortalRequest,
@@ -20,20 +19,9 @@ import {
 import { getT } from "@/i18n/server";
 import type { MessageKey } from "@/i18n/dictionaries/en";
 
-/** PT-07 — magic link dispatch. The account is created implicitly. */
-export async function requestMagicLink(formData: FormData) {
-  const tenant = await getPortalTenant();
-  if (!tenant) return;
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!email || !email.includes("@")) return;
-  const sentUrl = `/help/login?sent=1&e=${encodeURIComponent(email)}`;
-  const contact = await findOrCreateContact(tenant.id, email);
-  if (contact.blocked) {
-    redirect(sentUrl); // same response — no oracle on blocked accounts
-  }
-  const t = await getT();
-  await sendPortalMagicLink(t, tenant, contact, "/help/requests");
-  redirect(sentUrl);
+/** PT-07 — magic link dispatch — DINONAKTIFKAN fase-1 (diganti SSO). */
+export async function requestMagicLink(_formData: FormData): Promise<never> {
+  throw new Error("[portal] DINONAKTIFKAN fase-1 — diganti SSO.");
 }
 
 export async function portalSignOut() {
@@ -97,8 +85,7 @@ export async function submitRequest(formData: FormData) {
   const number = ticket.number;
 
   if (!session) {
-    // Not signed in: magic link to follow up on the request (PT-04 specs).
-    await sendPortalMagicLink(t, tenant, contact, `/help/requests/${number}`);
+    // Portal fase-1 nonaktif: tanpa sesi, tetap ke halaman terkirim tanpa link.
   }
   redirect(
     session
