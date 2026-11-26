@@ -1,9 +1,15 @@
 /**
  * Public REST API (v1) — authentication, scopes, and the shared response shape.
  *
- * This is the surface behind the API keys minted in Settings → API. Until now
- * those keys were issued but no endpoint validated them; this file closes that
- * gap. Auth is by key, not by subdomain: the key resolves its own tenant, so a
+ * Dua kredensial, dua populasi (keputusan PM atas temuan SEC-High, SA §2):
+ * - Sesi SSO (`ohd-sso`, user-agent/browser): WAJIB guard `admin/HELPDESK`
+ *   exact-match, selain itu 403. Route user TIDAK BOLEH hanya API key.
+ * - API key (`ohd_live_…`) = kredensial MESIN-KE-MESIN (seperti
+ *   `MAIL_INGRESS_SECRET`), diterbitkan ulang hanya oleh admin SSO via
+ *   Settings → API (`requireManager` → sesi SSO). Device session tetap
+ *   fail-closed (stub → 401).
+ *
+ * Auth is by key, not by subdomain: the key resolves its own tenant, so a
  * call works regardless of the host it lands on — but it only ever sees that
  * one workspace.
  *
@@ -25,6 +31,8 @@ import {
   scopesForRole,
   sessionAgent,
 } from "@/lib/device-auth";
+import { isSsoAdmin } from "@/lib/sso/provision";
+import { readSsoSession } from "@/lib/sso/session";
 
 export type ApiAuth = {
   tenant: typeof tenants.$inferSelect;
@@ -53,7 +61,43 @@ function usable(tenant: typeof tenants.$inferSelect): Response | null {
 }
 
 /**
- * Resolve the caller from `Authorization: Bearer ohd_live_…` or `ohd_app_…`.
+ * Cabang SSO (user-agent): cookie sesi app `ohd-sso` + guard `admin/HELPDESK`
+ * exact-match, default deny. Cookie ADA tapi sesi tak terbaca = 401 (jangan
+ * jatuh ke jalur API key); klaim tak cocok = 403 jelas.
+ */
+async function authenticateSso(cookieHeader: string): Promise<ApiAuth | Response> {
+  const sso = readSsoSession(cookieHeader);
+  if (!sso) {
+    return apiError(
+      401,
+      "unauthorized",
+      "This session is unknown or has expired. Sign in again at /login.",
+    );
+  }
+  if (!isSsoAdmin(sso.role, sso.scope)) {
+    return apiError(
+      403,
+      "forbidden",
+      "This workspace needs an admin/HELPDESK session. Contact the HelpDesk admin.",
+    );
+  }
+  const [agent] = await db.select().from(users).where(eq(users.id, sso.userId));
+  if (!agent || agent.status === "disabled") {
+    return apiError(401, "unauthorized", "This session no longer belongs to an active agent.");
+  }
+  const [tenant] = await db.select().from(tenants).where(eq(tenants.id, agent.tenantId));
+  if (!tenant) {
+    return apiError(401, "unauthorized", "This session is not attached to a workspace.");
+  }
+  const unusable = usable(tenant);
+  if (unusable) return unusable;
+  return { tenant, scopes: ["read", "write", "ticket:create"], keyId: `sso:${sso.userId}`, agent };
+}
+
+/**
+ * Resolve the caller from `Authorization: Bearer ohd_live_…` or `ohd_app_…`,
+ * or — untuk user-agent — dari cookie sesi SSO (cabang `authenticateSso`
+ * di atas; guard `admin/HELPDESK` wajib lolos).
  *
  * The credential is hashed and matched against a non-revoked row; the tenant
  * comes from it, never from the host, so a call works wherever it lands but only
@@ -61,6 +105,8 @@ function usable(tenant: typeof tenants.$inferSelect): Response | null {
  * activity is worth recording, not worth blocking the request on.
  */
 async function authenticate(request: Request): Promise<ApiAuth | Response> {
+  const cookieHeader = request.headers.get("cookie") ?? "";
+  if (cookieHeader.includes("ohd-sso=")) return authenticateSso(cookieHeader);
   const header = request.headers.get("authorization") ?? "";
   const token = header.match(/^Bearer\s+(\S+)$/)?.[1] ?? "";
   if (DEVICE_TOKEN_RE.test(token)) return authenticateDevice(token);
@@ -153,7 +199,7 @@ export function requireDeviceAgent(auth: ApiAuth): typeof users.$inferSelect | R
     return apiError(
       403,
       "agent_required",
-      "This endpoint needs an agent session. Sign in with POST /api/v1/auth/login.",
+      "This endpoint needs an agent session. Sign in at /login (SSO).",
     );
   }
   return auth.agent;

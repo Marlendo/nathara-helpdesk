@@ -230,10 +230,12 @@ export default async function EmailSettingsPage({
   });
 
   // Inbound webhooks: URL displayed with the secret masked, copied with the real one.
+  // TANPA fallback default (temuan SEC-High): secret kosong = string kosong
+  // (gate `ingressAuthorized` FAIL-FAST; diagnostik memberi warn).
   const baseDomain = process.env.BASE_DOMAIN ?? "localhost:3000";
   const protocol = baseDomain.includes("localhost") ? "http" : "https";
   const ingressBase = `${protocol}://${tenant.slug}.${baseDomain}/api/ingress`;
-  const ingressSecret = process.env.MAIL_INGRESS_SECRET ?? "dev-ingress-secret";
+  const ingressSecret = process.env.MAIL_INGRESS_SECRET ?? "";
   const webhooks = [
     {
       name: "Brevo — Inbound parsing",

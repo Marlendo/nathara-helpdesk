@@ -52,7 +52,7 @@ export async function withPortalApi(
     return apiError(
       403,
       "agent_credential",
-      "This is an agent credential. The customer endpoints need a session from POST /api/v1/portal/auth/exchange.",
+      "This is an agent credential. The customer endpoints need a customer session (portal sign-in is disabled).",
     );
   }
   if (!PORTAL_TOKEN_RE.test(token)) {
