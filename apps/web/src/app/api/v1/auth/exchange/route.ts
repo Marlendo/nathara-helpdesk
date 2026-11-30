@@ -6,7 +6,7 @@
  */
 export async function POST() {
   return Response.json(
-    { error: "gone", message: "mobile code exchange DINONAKTIFKAN fase-1 (diganti SSO)." },
+    { error: { code: "gone", message: "mobile code exchange DINONAKTIFKAN fase-1 (diganti SSO)." } },
     { status: 410 },
   );
 }

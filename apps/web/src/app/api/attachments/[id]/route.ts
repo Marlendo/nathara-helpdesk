@@ -6,6 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { attachments, db, tickets, ticketMessages } from "@openhelpdesk/db";
 import { and, eq } from "drizzle-orm";
 import { apiAgent } from "@/lib/session";
+import { apiError } from "@/lib/api";
 import { getPortalContact } from "@/lib/portal-auth";
 import { getContactRequest } from "@/lib/portal-data";
 import { portalBearerSession } from "@/lib/portal-api";
@@ -17,7 +18,7 @@ export async function GET(
 ) {
   const { id } = await params;
   const [attachment] = await db.select().from(attachments).where(eq(attachments.id, id));
-  if (!attachment) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  if (!attachment) return apiError(404, "not_found", "This attachment does not exist.");
 
   // 1. Tenant agent?
   const agentSession = await apiAgent();
@@ -51,10 +52,10 @@ export async function GET(
     }
   }
 
-  if (!allowed) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!allowed) return apiError(401, "unauthorized", "Sign in to download this attachment.");
 
   const body = await getAttachmentBody(attachment.storageKey);
-  if (!body) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  if (!body) return apiError(404, "not_found", "This attachment does not exist.");
 
   return new NextResponse(body.transformToWebStream(), {
     headers: {

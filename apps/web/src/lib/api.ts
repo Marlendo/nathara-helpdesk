@@ -48,6 +48,54 @@ export function apiError(status: number, code: string, message: string): Respons
   return Response.json({ error: { code, message } }, { status });
 }
 
+/**
+ * Asal milik sendiri untuk cek Origin/Referer: env-driven (`APP_URL` →
+ * `https://BASE_DOMAIN`), fallback host request + `x-forwarded-proto`.
+ */
+function ownOrigin(request: Request): string | null {
+  const envBase =
+    process.env.APP_URL?.trim() ||
+    (process.env.BASE_DOMAIN?.trim() ? `https://${process.env.BASE_DOMAIN.trim()}` : "");
+  if (envBase) {
+    try {
+      return new URL(envBase).origin;
+    } catch {
+      return null;
+    }
+  }
+  const host =
+    request.headers.get("x-forwarded-host")?.trim() || request.headers.get("host")?.trim() || "";
+  if (!host || !/^[a-z0-9.-]+(?::\d+)?$/i.test(host)) return null;
+  const proto =
+    request.headers.get("x-forwarded-proto")?.trim().toLowerCase() === "http" ? "http" : "https";
+  return `${proto}://${host.toLowerCase()}`;
+}
+
+/**
+ * Lapis CSRF defense-in-depth (A-2): tolak request browser cross-origin yang
+ * membawa `Origin`/`Referer` asing. Request tanpa keduanya (server-to-server,
+ * curl, webhook Meta/Brevo/Mailjet) TETAP lolos bila kredensial valid — yang
+ * dicek di sini hanya tambahan di atas secret/HMAC/API key/cookie SSO.
+ */
+export function rejectForeignOrigin(request: Request): Response | null {
+  const origin = request.headers.get("origin")?.trim() || "";
+  const referer = request.headers.get("referer")?.trim() || "";
+  if (!origin && !referer) return null;
+  const own = ownOrigin(request);
+  if (!own) return null;
+  const matches = (raw: string): boolean => {
+    if (!raw) return false;
+    try {
+      return new URL(raw).origin === own;
+    } catch {
+      return false;
+    }
+  };
+  if (matches(origin)) return null;
+  if (!origin && matches(referer)) return null;
+  return apiError(403, "forbidden", "Cross-origin requests are not allowed for this endpoint.");
+}
+
 export function apiJson(data: unknown, status = 200): Response {
   return Response.json(data, { status });
 }
@@ -270,6 +318,17 @@ export async function withApi(
 ): Promise<Response> {
   const auth = await authenticate(request);
   if (auth instanceof Response) return auth;
+  // A-2: cek Origin/Referer hanya untuk sesi cookie SSO (kredensial ambient di
+  // browser); Bearer API key mesin-ke-mesin bukan ambient → tanpa cek.
+  if (
+    auth.keyId.startsWith("sso:") &&
+    request.method !== "GET" &&
+    request.method !== "HEAD" &&
+    request.method !== "OPTIONS"
+  ) {
+    const rejected = rejectForeignOrigin(request);
+    if (rejected) return rejected;
+  }
   if (!auth.scopes.includes(scope)) {
     return apiError(
       403,

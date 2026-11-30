@@ -175,9 +175,13 @@ export function ArticleEditor({
         payload.append("file", image);
         try {
           const response = await fetch("/api/kb/images", { method: "POST", body: payload });
-          const data = (await response.json()) as { url?: string; detail?: string };
+          const data = (await response.json()) as {
+            url?: string;
+            detail?: string;
+            error?: { code?: string; message?: string };
+          };
           if (!response.ok || !data.url) {
-            setError(data.detail ?? t("app.kb.imageRejected"));
+            setError(data.error?.message ?? data.detail ?? t("app.kb.imageRejected"));
             continue;
           }
           // After the current block: an image dropped inside a list step

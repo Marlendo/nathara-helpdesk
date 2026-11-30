@@ -20,6 +20,7 @@
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { onContactMessage, onTicketCreated } from "@openhelpdesk/rules";
+import { apiError, rejectForeignOrigin } from "@/lib/api";
 import {
   challengeResponse,
   changeValues,
@@ -58,13 +59,17 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  // A-2: lapis tambah — tolak browser cross-origin; webhook server-to-server
+  // (tanpa Origin/Referer, mis. Meta) tetap lolos bila signature valid.
+  const foreign = rejectForeignOrigin(request);
+  if (foreign) return foreign;
   const raw = await request.text();
 
   let envelope: WebhookEnvelope;
   try {
     envelope = JSON.parse(raw) as WebhookEnvelope;
   } catch {
-    return NextResponse.json({ error: "invalid_json" }, { status: 400 });
+    return apiError(400, "invalid_json", "The request body is not valid JSON.");
   }
 
   /*
@@ -86,7 +91,7 @@ export async function POST(request: NextRequest) {
   if (!verifySignature(raw, request.headers.get("x-hub-signature-256"), config.appSecret)) {
     // 401 and not 200: a bad signature is not an event we received, and Meta
     // retrying it changes nothing. Retries here would hide a rotated secret.
-    return NextResponse.json({ error: "bad_signature" }, { status: 401 });
+    return apiError(401, "bad_signature", "The webhook signature does not match.");
   }
 
   const results = await ingestWebhook(envelope, (mediaId, token) => fetchMedia(mediaId, token));

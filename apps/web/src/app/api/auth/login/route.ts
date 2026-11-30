@@ -13,6 +13,7 @@ import {
   requireSsoConfig,
   getSsoConfig,
 } from "@/lib/sso";
+import { apiError } from "@/lib/api";
 
 function safeNext(raw: string | null): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/app";
@@ -24,9 +25,10 @@ export async function GET(request: NextRequest) {
   try {
     requireSsoConfig(getSsoConfig());
   } catch (err) {
-    return NextResponse.json(
-      { error: "sso_not_configured", message: err instanceof Error ? err.message : String(err) },
-      { status: 503 },
+    return apiError(
+      503,
+      "sso_not_configured",
+      err instanceof Error ? err.message : String(err),
     );
   }
   const state = createState();

@@ -7,6 +7,7 @@
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { getTenantFromHeaders } from "@/lib/tenant";
+import { apiError } from "@/lib/api";
 import { getKbImageBody } from "@/lib/storage";
 
 const KEY = /^[0-9a-f-]{36}\/[\w.\- ]+$/i;
@@ -26,15 +27,15 @@ export async function GET(
 ) {
   const { key } = await params;
   const path = key.join("/");
-  if (!KEY.test(path)) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  if (!KEY.test(path)) return apiError(404, "not_found", "This image does not exist.");
 
   const tenant = await getTenantFromHeaders();
   if (!tenant || !path.startsWith(`${tenant.id}/`)) {
-    return NextResponse.json({ error: "not_found" }, { status: 404 });
+    return apiError(404, "not_found", "This image does not exist.");
   }
 
   const body = await getKbImageBody(path);
-  if (!body) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  if (!body) return apiError(404, "not_found", "This image does not exist.");
 
   const extension = path.split(".").pop()?.toLowerCase() ?? "";
   return new NextResponse(body.transformToWebStream(), {

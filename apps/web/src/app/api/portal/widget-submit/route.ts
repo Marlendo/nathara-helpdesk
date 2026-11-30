@@ -16,6 +16,7 @@ import {
 import { and, arrayContains, eq } from "drizzle-orm";
 import { onTicketCreated } from "@openhelpdesk/rules";
 import { getPortalTenant } from "@/lib/portal-auth";
+import { apiError } from "@/lib/api";
 import { saveUploadedFiles } from "@/lib/storage";
 import { requestOrigin } from "@/lib/tenant";
 import { getPortalSettings } from "@/lib/portal-config";
@@ -26,9 +27,9 @@ export async function POST(request: NextRequest) {
     return new NextResponse("Not found", { status: 404 });
   }
   const tenant = await getPortalTenant();
-  if (!tenant) return NextResponse.json({ error: "tenant_not_found" }, { status: 404 });
+  if (!tenant) return apiError(404, "tenant_not_found", "This workspace does not exist.");
   if (tenant.status === "suspended" || tenant.status === "deleting") {
-    return NextResponse.json({ error: "tenant_suspended" }, { status: 403 });
+    return apiError(403, "tenant_suspended", "This workspace is suspended.");
   }
 
   const form = await request.formData();
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest) {
   const subject = String(form.get("subject") ?? "").trim();
   const body = String(form.get("body") ?? "").trim();
   if (!email.includes("@") || !subject || !body) {
-    return NextResponse.json({ error: "invalid_payload" }, { status: 422 });
+    return apiError(422, "invalid_payload", "Provide a valid email, subject, and message.");
   }
 
   let [contact] = await db

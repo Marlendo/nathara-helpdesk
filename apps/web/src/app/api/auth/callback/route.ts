@@ -14,13 +14,16 @@ import {
   exchangeAuthCode,
   parseCookies,
   provisionSsoUser,
+  publicAppUrl,
   readSsoFlowCookies,
   requireSsoConfig,
   getSsoConfig,
 } from "@/lib/sso";
 
 function failureUrl(request: NextRequest, code: string): URL {
-  const url = new URL("/login", request.url);
+  // OBS-002: basis publik env-driven (APP_URL/BASE_DOMAIN), bukan request.url
+  // yang membocorkan host internal proxy (0.0.0.0:3000).
+  const url = publicAppUrl(request, "/login");
   url.searchParams.set("error", code);
   return url;
 }
@@ -66,7 +69,7 @@ export async function GET(request: NextRequest) {
     } catch {
       next = "/app";
     }
-    const res = NextResponse.redirect(new URL(next, request.url));
+    const res = NextResponse.redirect(publicAppUrl(request, next));
     for (const c of clearCookies) res.headers.append("set-cookie", c);
     res.headers.append(
       "set-cookie",

@@ -4,23 +4,28 @@
  * Protected by the x-ingress-secret header (MAIL_INGRESS_SECRET).
  */
 import { ingressAuthorized } from "@/lib/ingress-auth";
+import { apiError, rejectForeignOrigin } from "@/lib/api";
 import { NextResponse, type NextRequest } from "next/server";
 import { ingestEmail, type InboundEmail } from "@openhelpdesk/mail";
 import { onContactMessage, onTicketCreated } from "@openhelpdesk/rules";
 
 export async function POST(request: NextRequest) {
+  // A-2: lapis tambah — tolak browser cross-origin; webhook server-to-server
+  // (tanpa Origin/Referer) tetap lolos bila secret valid.
+  const foreign = rejectForeignOrigin(request);
+  if (foreign) return foreign;
   if (!ingressAuthorized(request)) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    return apiError(401, "unauthorized", "Missing or invalid ingress secret.");
   }
 
   let payload: InboundEmail;
   try {
     payload = (await request.json()) as InboundEmail;
   } catch {
-    return NextResponse.json({ error: "invalid_json" }, { status: 400 });
+    return apiError(400, "invalid_json", "The request body is not valid JSON.");
   }
   if (!Array.isArray(payload.to) || !payload.from?.address || typeof payload.subject !== "string") {
-    return NextResponse.json({ error: "invalid_payload" }, { status: 422 });
+    return apiError(422, "invalid_payload", "The request body is missing required fields.");
   }
 
   const result = await ingestEmail(payload);

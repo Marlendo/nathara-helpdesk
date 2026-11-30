@@ -6,7 +6,7 @@
  */
 export async function GET() {
   return Response.json(
-    { error: "gone", message: "mobile SSO handover DINONAKTIFKAN fase-1." },
+    { error: { code: "gone", message: "mobile SSO handover DINONAKTIFKAN fase-1." } },
     { status: 410 },
   );
 }

@@ -8,35 +8,34 @@
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { apiAgent, isManager } from "@/lib/session";
+import { apiError, rejectForeignOrigin } from "@/lib/api";
 import { MAX_ATTACHMENT_BYTES, saveKbImage } from "@/lib/storage";
 
 const TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml"]);
 
 export async function POST(request: NextRequest) {
+  // A-2: mutasi cookie-auth — tolak browser cross-origin; fetch same-origin
+  // dan curl (tanpa Origin) tetap lolos.
+  const foreign = rejectForeignOrigin(request);
+  if (foreign) return foreign;
   const session = await apiAgent();
-  if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!session) return apiError(401, "unauthorized", "Sign in to upload article images.");
   // Uploading an image means writing to the knowledge base: same role
   // boundary as the editor that calls this route.
   if (!isManager(session.agent.role)) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    return apiError(403, "forbidden", "Only owners and admins can upload article images.");
   }
 
   const form = await request.formData();
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) {
-    return NextResponse.json({ error: "missing_file" }, { status: 400 });
+    return apiError(400, "missing_file", 'Attach an image file as "file".');
   }
   if (!TYPES.has(file.type)) {
-    return NextResponse.json(
-      { error: "unsupported_format", detail: "PNG, JPEG, GIF, WebP ou SVG." },
-      { status: 415 },
-    );
+    return apiError(415, "unsupported_format", "Unsupported image format. Use PNG, JPEG, GIF, WebP or SVG.");
   }
   if (file.size > MAX_ATTACHMENT_BYTES) {
-    return NextResponse.json(
-      { error: "file_too_large", detail: "10 Mo maximum." },
-      { status: 413 },
-    );
+    return apiError(413, "file_too_large", "This image exceeds the 10 MB limit.");
   }
 
   const url = await saveKbImage(session.tenant.id, file);

@@ -1,6 +1,7 @@
 /** AG-09 — CSV export of the period's KPIs (toolbar "Export CSV"). */
 import { NextResponse, type NextRequest } from "next/server";
 import { apiAgent } from "@/lib/session";
+import { apiError } from "@/lib/api";
 import { getReportData } from "@/lib/reports";
 import { getT } from "@/i18n/server";
 
@@ -13,7 +14,7 @@ function csvCell(value: string | number | null): string {
 export async function GET(request: NextRequest) {
   const t = await getT();
   const current = await apiAgent();
-  if (!current) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!current) return apiError(401, "unauthorized", "Sign in to export reports.");
 
   const p = Number(request.nextUrl.searchParams.get("p"));
   const days = [7, 30, 90].includes(p) ? p : 30;

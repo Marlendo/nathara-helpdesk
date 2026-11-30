@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { apiAgent, isManager } from "@/lib/session";
+import { apiError } from "@/lib/api";
 import { searchAll } from "@/lib/directory";
 
 export async function GET(request: NextRequest) {
   const current = await apiAgent();
-  if (!current) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!current) return apiError(401, "unauthorized", "Sign in to search.");
 
   const q = (request.nextUrl.searchParams.get("q") ?? "").trim();
   if (q.length < 2) {

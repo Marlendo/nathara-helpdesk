@@ -57,6 +57,47 @@ function appBase(): string {
   return raw ? trimSlash(raw) : "http://localhost:3000";
 }
 
+/**
+ * Basis URL publik untuk redirect auth (OBS-002).
+ *
+ * `new URL(path, request.url)` membocorkan host internal (`0.0.0.0:3000`)
+ * saat app berjalan di belakang proxy — redirect error/sukses auth WAJIB
+ * memakai host publik. Urutan: `APP_URL` → `https://BASE_DOMAIN`
+ * (env-driven, tanpa hardcode host di kode); header proxy
+ * (`x-forwarded-host` + `x-forwarded-proto`, lalu `host`) hanya dipakai bila
+ * env tak terisi (dev lokal). Host header divalidasi polanya agar tak jadi
+ * injeksi redirect.
+ */
+function isSafePublicHost(host: string): boolean {
+  return host.length > 0 && host.length <= 253 && /^[a-z0-9.-]+(?::\d+)?$/i.test(host);
+}
+
+export function publicAppBase(request?: {
+  headers: { get(name: string): string | null };
+}): string {
+  const envBase = appBase();
+  const isLocalEnv =
+    envBase.startsWith("http://localhost") ||
+    envBase.startsWith("http://127.") ||
+    envBase.startsWith("http://0.0.0.0");
+  if (!isLocalEnv) return envBase;
+  const headers = request?.headers;
+  const forwardedHost = headers?.get("x-forwarded-host")?.trim() || "";
+  const host = forwardedHost || headers?.get("host")?.trim() || "";
+  if (!isSafePublicHost(host)) return envBase;
+  const forwardedProto = headers?.get("x-forwarded-proto")?.trim().toLowerCase();
+  const proto = forwardedProto === "http" ? "http" : "https";
+  return `${proto}://${host}`;
+}
+
+/** URL absolut di bawah basis publik — untuk redirect auth (callback/logout). */
+export function publicAppUrl(
+  request: { headers: { get(name: string): string | null } },
+  path: string,
+): URL {
+  return new URL(path, publicAppBase(request));
+}
+
 export function ssoCallbackUrl(): string {
   const override = process.env.SSO_CALLBACK_URL?.trim();
   if (override) return override;

@@ -4,7 +4,7 @@
  * IdP + sesi app dihapus; denylist DB fase-1 TIDAK perlu (keputusan PM).
  */
 import { NextResponse } from "next/server";
-import { clearSsoSessionCookie } from "@/lib/sso";
+import { clearSsoSessionCookie, publicAppUrl } from "@/lib/sso";
 
 export async function POST() {
   const res = NextResponse.json({ ok: true });
@@ -13,7 +13,8 @@ export async function POST() {
 }
 
 export async function GET(request: Request) {
-  const res = NextResponse.redirect(new URL("/login", request.url));
+  // OBS-002: basis publik env-driven agar Location tak bocor host internal.
+  const res = NextResponse.redirect(publicAppUrl(request, "/login"));
   res.headers.append("set-cookie", clearSsoSessionCookie());
   return res;
 }

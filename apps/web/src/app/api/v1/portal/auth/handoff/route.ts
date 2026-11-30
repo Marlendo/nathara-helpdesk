@@ -6,7 +6,7 @@
  */
 export async function GET() {
   return Response.json(
-    { error: "gone", message: "portal handoff DINONAKTIFKAN fase-1 (diganti SSO)." },
+    { error: { code: "gone", message: "portal handoff DINONAKTIFKAN fase-1 (diganti SSO)." } },
     { status: 410 },
   );
 }
