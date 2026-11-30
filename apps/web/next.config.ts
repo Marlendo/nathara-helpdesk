@@ -35,6 +35,34 @@ const nextConfig: NextConfig = {
      */
     serverActions: { bodySizeLimit: "25mb" },
   },
+  /**
+   * Header keamanan global (Sec Medium `sec_helpdesk_0001` §Findings):
+   * HSTS + anti-sniffing/clickjacking + no-referrer + CSP minimal.
+   * TLS terminasi di proxy/VPS; HSTS `preload` disengaja TIDAK diaktifkan
+   * (submission preload = keputusan human/DevOps terpisah).
+   */
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains",
+          },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; " +
+              "form-action 'self'; object-src 'none'",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -83,5 +83,7 @@ export async function exchangeAuthCode(input: {
     throw new SsoJwtError("sub hasil exchange tidak cocok dengan sub JWT");
   }
   const exchangeEmail = typeof exchangeUser.email === "string" ? exchangeUser.email : "";
-  return { claims, email: exchangeEmail || claims.email };
+  // Kanonis = klaim JWT terverifikasi signature; email respons token-endpoint
+  // hanya fallback (keduanya terbitan IdP via TLS + cek `sub` di atas).
+  return { claims, email: claims.email || exchangeEmail };
 }

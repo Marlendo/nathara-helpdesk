@@ -38,7 +38,6 @@ services:
       - "${WEB_PORT:-3000}:3000"
     networks:
       - staging-shared
-      - siakad-network
     restart: unless-stopped
     depends_on:
       migrate:
@@ -65,6 +64,4 @@ services:
 
 networks:
   staging-shared:
-    external: true
-  siakad-network:
     external: true

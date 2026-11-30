@@ -23,6 +23,9 @@ export const SSO_REQUIRED_SCOPE = "HELPDESK";
 /** Cache JWKS: 10 menit memori proses (jangan hantam prod tiap request). */
 export const JWKS_CACHE_TTL_MS = 10 * 60 * 1000;
 
+/** Floor TTL cache JWKS: 60 dtk (operator tak boleh set lebih rendah). */
+export const JWKS_CACHE_TTL_MIN_MS = 60 * 1000;
+
 /** Toleransi clock-skew validasi JWT: ±60 detik. */
 export const CLOCK_SKEW_S = 60;
 
@@ -60,11 +63,28 @@ export function ssoCallbackUrl(): string {
   return `${appBase()}/api/auth/callback`;
 }
 
+function resolveJwksTtlMs(): number {
+  const raw = process.env.SSO_JWKS_TTL_MS?.trim();
+  if (!raw) return JWKS_CACHE_TTL_MS;
+  const parsed = Number(raw);
+  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+    console.warn("[sso] SSO_JWKS_TTL_MS tidak valid — memakai default.");
+    return JWKS_CACHE_TTL_MS;
+  }
+  if (parsed < JWKS_CACHE_TTL_MIN_MS) {
+    console.warn("[sso] SSO_JWKS_TTL_MS di bawah floor 60 dtk — memakai floor.");
+    return JWKS_CACHE_TTL_MIN_MS;
+  }
+  if (parsed !== JWKS_CACHE_TTL_MS) {
+    console.warn("[sso] SSO_JWKS_TTL_MS override dipakai.");
+  }
+  return parsed;
+}
+
 export function getSsoConfig(): SsoConfig {
   const supabaseUrl = trimSlash(
     process.env.SUPABASE_URL?.trim() || "https://api.nathara.ac.id",
   );
-  const ttlRaw = Number(process.env.SSO_JWKS_TTL_MS ?? "");
   const sessionSecret =
     process.env.SSO_SESSION_SECRET?.trim() || process.env.ENCRYPTION_KEY?.trim() || "";
   return {
@@ -78,8 +98,7 @@ export function getSsoConfig(): SsoConfig {
     callbackUrl: ssoCallbackUrl(),
     anonKey: process.env.SUPABASE_ANON_KEY?.trim() || "",
     sessionSecret,
-    jwksTtlMs:
-      Number.isSafeInteger(ttlRaw) && ttlRaw > 0 ? ttlRaw : JWKS_CACHE_TTL_MS,
+    jwksTtlMs: resolveJwksTtlMs(),
   };
 }
 
@@ -99,5 +118,14 @@ export function requireSsoConfig(config: SsoConfig): void {
   if (!config.sessionSecret) missing.push("SSO_SESSION_SECRET (atau ENCRYPTION_KEY)");
   if (missing.length > 0) {
     throw new SsoNotConfiguredError(`env hilang: ${missing.join(", ")}`);
+  }
+  // Samakan packages/crypto: HMAC sesi lemah bila secret < 16 char.
+  if (config.sessionSecret.length < 16) {
+    throw new SsoNotConfiguredError(
+      "SSO_SESSION_SECRET (atau ENCRYPTION_KEY) minimal 16 karakter",
+    );
+  }
+  if (config.jwksTtlMs < JWKS_CACHE_TTL_MIN_MS) {
+    throw new SsoNotConfiguredError("jwksTtlMs di bawah floor 60 dtk");
   }
 }
