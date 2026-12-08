@@ -158,7 +158,7 @@ export function brandedHtml(mail: BrandedEmail): string {
         <tr><td style="padding:0 0 22px">
           ${
             mail.logoUrl
-              ? `<img src="${esc(mail.logoUrl)}" alt="Open*HelpDesk" width="170"
+              ? `<img src="${esc(mail.logoUrl)}" alt="Nathara HelpDesk" width="170"
                       style="display:block;width:170px;height:auto;border:0;outline:none;text-decoration:none">`
               : `<table role="presentation" cellpadding="0" cellspacing="0" border="0">
                    <tr>
@@ -166,7 +166,7 @@ export function brandedHtml(mail: BrandedEmail): string {
                                 vertical-align:middle;color:#ffffff;font-size:20px;font-family:${FONT};
                                 font-weight:700;line-height:32px">&#10033;</td>
                      <td style="padding-left:10px;color:${INK};font-size:17px;font-weight:700;
-                                font-family:${FONT}">Open<span style="color:${BRAND}">&#42;</span>HelpDesk</td>
+                                font-family:${FONT}">Nathara <span style="color:${BRAND}">HelpDesk</span></td>
                    </tr>
                  </table>`
           }

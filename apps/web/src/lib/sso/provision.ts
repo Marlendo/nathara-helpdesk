@@ -15,6 +15,7 @@
 import { and, eq } from "drizzle-orm";
 import { auditEvents, db, tenants, users } from "@openhelpdesk/db";
 import { SSO_REQUIRED_ROLE, SSO_REQUIRED_SCOPE } from "./config";
+import { ssoAuthReject } from "./reject-log";
 import { SsoAccessDeniedError } from "./verify";
 
 export type ProvisionInput = {
@@ -45,11 +46,12 @@ async function auditLogin(input: {
       action: input.ok ? "sso.login.success" : "sso.login.denied",
       targetType: "user",
       targetId: input.userId,
-      after: { email: input.email, sub: input.sub, reason: input.reason },
+      // Audit trail: `sub` + alasan saja (tanpa email/PII lain).
+      after: { sub: input.sub, reason: input.reason },
     });
   } catch (err) {
     console.log(
-      `[sso-audit] login ${input.ok ? "success" : "denied"} ${input.email} (${input.reason})`,
+      `[sso-audit] login ${input.ok ? "success" : "denied"} (${input.reason})`,
       err instanceof Error ? err.message : err,
     );
   }
@@ -64,6 +66,7 @@ export async function provisionSsoUser(input: ProvisionInput) {
   if (!input.sub) throw new SsoAccessDeniedError("sub kosong");
   if (!email) throw new SsoAccessDeniedError("email IdP kosong", input.sub);
   if (!guardOk(input.role, input.scope)) {
+    ssoAuthReject("role-scope");
     throw new SsoAccessDeniedError("klaim role/scope bukan admin+HELPDESK exact", input.sub);
   }
 

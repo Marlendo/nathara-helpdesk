@@ -22,6 +22,7 @@ import {
   serializeTeam,
   withApi,
 } from "@/lib/api";
+import { withSlidingSsoSession } from "@/lib/sso/session";
 
 export async function GET(request: NextRequest) {
   return withApi(request, "read", async (auth) => {
@@ -35,17 +36,20 @@ export async function GET(request: NextRequest) {
       .where(and(eq(teamMembers.tenantId, auth.tenant.id), eq(teamMembers.userId, agent.id)))
       .orderBy(asc(teams.name));
 
-    return apiJson({
-      agent: serializeAgent(agent),
-      teams: rows.map((r) => serializeTeam(r.team)),
-      workspace: {
-        slug: auth.tenant.slug,
-        name: auth.tenant.name,
-        locale: auth.tenant.locale,
-        timezone: auth.tenant.timezone,
-      },
-      session: { id: auth.keyId },
-    });
+    return withSlidingSsoSession(
+      apiJson({
+        agent: serializeAgent(agent),
+        teams: rows.map((r) => serializeTeam(r.team)),
+        workspace: {
+          slug: auth.tenant.slug,
+          name: auth.tenant.name,
+          locale: auth.tenant.locale,
+          timezone: auth.tenant.timezone,
+        },
+        session: { id: auth.keyId },
+      }),
+      request.headers.get("cookie"),
+    );
   });
 }
 

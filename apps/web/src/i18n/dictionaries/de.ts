@@ -1019,7 +1019,7 @@ export const de: Dictionary = {
   "app.settings.sso.spMetadataUrl": "SP-Metadaten-URL",
   "app.settings.sso.spNameIdFormat": "NameID-Format",
   "app.settings.sso.attrSection": "Attributzuordnung",
-  "app.settings.sso.colOhdField": "Open-HelpDesk-Feld",
+  "app.settings.sso.colOhdField": "Nathara-HelpDesk-Feld",
   "app.settings.sso.colSamlAttribute": "SAML-Attribut",
   "app.settings.sso.required": "Erforderlich",
   "app.settings.sso.optional": "Optional",
@@ -2010,7 +2010,7 @@ export const de: Dictionary = {
   "app.onboarding.itemEmailDone": "{address} verwandelt eingehende E-Mails bereits in Tickets.",
   "app.onboarding.ownAddressStep2":
     "Senden Sie eine Testnachricht: Die erste eingehende E-Mail bestätigt die Weiterleitung.",
-  "app.onboarding.ownAddressLabel": "Open-HelpDesk-Supportadresse",
+  "app.onboarding.ownAddressLabel": "Nathara-HelpDesk-Supportadresse",
   "app.onboarding.ownAddressStep1":
     "Fügen Sie in den Einstellungen dieses Postfachs (Gmail, Microsoft 365…) eine Weiterleitung hinzu an:",
   "app.onboarding.ownAddressLede":

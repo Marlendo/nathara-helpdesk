@@ -39,6 +39,8 @@ const ERROR_COPY: Record<string, { en: string }> = {
   "sso-state": { en: "SSO session expired — please try again." },
   "sso-cancelled": { en: "SSO sign-in was cancelled." },
   "sso-not-configured": { en: "SSO is not configured yet — contact the HelpDesk admin." },
+  "sso-model-b-disabled": { en: "The final sign-in route is not active yet — contact the HelpDesk admin." },
+  "sso-interim-disabled": { en: "The interim sign-in route has been retired — please start again at Sign in." },
 };
 
 export function LoginForm({

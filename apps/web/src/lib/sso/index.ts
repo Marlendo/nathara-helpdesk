@@ -8,3 +8,5 @@ export * from "./verify";
 export * from "./session";
 export * from "./provision";
 export * from "./flow";
+export * from "./reject-log";
+export * from "./replay";

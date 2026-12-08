@@ -9,7 +9,7 @@ import { initials, shortName } from "@/i18n/format";
 /**
  * Customer portal chrome (PT mockup): 66 px header (32 logo, serif brand at
  * 19, 14.5 links, user pill) + mobile navigation row (two h46 buttons,
- * "narrow" mockup) + footer "© {year} {tenant} / Powered by Open HelpDesk".
+ * "narrow" mockup) + footer "© {year} {tenant} / Powered by Nathara HelpDesk".
  * /help/login and /help/auth live outside this group — chrome-free (PT-07).
  */
 export default async function PortalChromeLayout({ children }: { children: React.ReactNode }) {
@@ -19,7 +19,7 @@ export default async function PortalChromeLayout({ children }: { children: React
   const adminOrg = session ? await getOrgAdminOrg(session.tenant.id, session.contact.id) : null;
   const name = tenant?.name ?? t("chrome.defaultName");
   const logo = (tenant?.branding as { logoUrl?: string } | null)?.logoUrl ?? null;
-  // "Hide Powered by Open HelpDesk": ST-09 setting, restricted to the Pro plan.
+  // "Hide Powered by Nathara HelpDesk": ST-09 setting, restricted to the Pro plan.
   const hidePoweredBy =
     tenant != null &&
     (tenant.portalConfig as { hidePoweredBy?: boolean } | null)?.hidePoweredBy === true &&

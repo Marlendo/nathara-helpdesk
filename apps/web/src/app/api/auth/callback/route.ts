@@ -1,58 +1,82 @@
 /**
- * GET /api/auth/callback — callback SSO (publik).
+ * GET /api/auth/callback — callback INTERIM (Model A, rollback path).
  *
- * Verifikasi `state` (cookie) → tukar `code` (PKCE + anon key) → validasi JWT
- * RS256 via JWKS prod + cache → cek iss+aud+expiry → auto-provision upsert
- * `app.users` by `supabase_sub` → cookie sesi app (sliding ≤24 jam) → guard
- * `admin/HELPDESK` → inbox; selain itu 403 jelas + audit denied.
+ * Dipertahankan sementara sampai allowlist callback FINAL `/auth/callback`
+ * terdaftar. Bila flag `SSO_MODEL_B_ENABLED=true`, path ini FAIL-CLOSED
+ * (302 /login?error=sso-interim-disabled) — tidak ada dua jalur login aktif.
+ * Tetap pakai state + PKCE + JWKS + guard yang sama dengan callback FINAL.
  */
 import { NextResponse, type NextRequest } from "next/server";
 import {
   SsoAccessDeniedError,
   clearSsoFlowCookies,
+  claimState,
   createSsoSessionCookie,
   exchangeAuthCode,
-  parseCookies,
+  getSsoConfig,
   provisionSsoUser,
   publicAppUrl,
   readSsoFlowCookies,
+  readSsoSession,
   requireSsoConfig,
-  getSsoConfig,
+  safeNext,
+  ssoAuthReject,
 } from "@/lib/sso";
 
 function failureUrl(request: NextRequest, code: string): URL {
-  // OBS-002: basis publik env-driven (APP_URL/BASE_DOMAIN), bukan request.url
-  // yang membocorkan host internal proxy (0.0.0.0:3000).
   const url = publicAppUrl(request, "/login");
   url.searchParams.set("error", code);
   return url;
 }
 
+function withClearedFlow(res: NextResponse): NextResponse {
+  for (const cookie of clearSsoFlowCookies()) res.headers.append("set-cookie", cookie);
+  res.headers.set("cache-control", "no-store");
+  return res;
+}
+
 export async function GET(request: NextRequest) {
+  let config;
   try {
-    requireSsoConfig(getSsoConfig());
+    config = getSsoConfig();
+    requireSsoConfig(config);
   } catch {
-    return NextResponse.redirect(failureUrl(request, "sso-not-configured"));
+    ssoAuthReject("idp-reject", { reason: "not-configured" });
+    return withClearedFlow(NextResponse.redirect(failureUrl(request, "sso-not-configured")));
   }
+  if (config.modelBEnabled) {
+    return withClearedFlow(
+      NextResponse.redirect(failureUrl(request, "sso-interim-disabled")),
+    );
+  }
+
   const params = request.nextUrl.searchParams;
   if (params.get("error")) {
-    return NextResponse.redirect(failureUrl(request, "sso-cancelled"));
+    return withClearedFlow(NextResponse.redirect(failureUrl(request, "sso-cancelled")));
   }
   const code = params.get("code") ?? "";
   const returnedState = params.get("state") ?? "";
   const flow = readSsoFlowCookies(request.headers.get("cookie"));
-  const clearCookies = clearSsoFlowCookies();
 
   if (!code || !returnedState || !flow || flow.state !== returnedState) {
-    const res = NextResponse.redirect(failureUrl(request, "sso-state"));
-    for (const c of clearCookies) res.headers.append("set-cookie", c);
-    return res;
+    ssoAuthReject("state-mismatch");
+    return withClearedFlow(NextResponse.redirect(failureUrl(request, "sso-state")));
   }
 
   try {
+    if (!claimState(returnedState)) {
+      if (readSsoSession(request.headers.get("cookie"))) {
+        return withClearedFlow(
+          NextResponse.redirect(publicAppUrl(request, safeNext(flow.next))),
+        );
+      }
+      ssoAuthReject("state-mismatch", { reason: "claimed" });
+      return withClearedFlow(NextResponse.redirect(failureUrl(request, "sso-state")));
+    }
     const { claims, email } = await exchangeAuthCode({
       code,
       codeVerifier: flow.verifier,
+      redirectUri: config.callbackUrl,
     });
     const agent = await provisionSsoUser({
       sub: claims.sub,
@@ -61,20 +85,9 @@ export async function GET(request: NextRequest) {
       role: claims.role,
       scope: claims.scope,
     });
-    const jar = parseCookies(request.headers.get("cookie"));
-    let next = "/app";
-    try {
-      const raw = jar.get("ohd-sso-next");
-      if (raw && decodeURIComponent(raw).startsWith("/app")) next = decodeURIComponent(raw);
-    } catch {
-      next = "/app";
-    }
-    const res = NextResponse.redirect(publicAppUrl(request, next));
-    for (const c of clearCookies) res.headers.append("set-cookie", c);
-    res.headers.append(
-      "set-cookie",
-      "ohd-sso-next=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax",
-    );
+    const res = NextResponse.redirect(publicAppUrl(request, safeNext(flow.next)));
+    // Urutan: clear flow DULU, baru session cookie.
+    withClearedFlow(res);
     res.headers.append(
       "set-cookie",
       createSsoSessionCookie({
@@ -88,13 +101,11 @@ export async function GET(request: NextRequest) {
     );
     return res;
   } catch (err) {
-    const res = NextResponse.redirect(
-      failureUrl(
-        request,
-        err instanceof SsoAccessDeniedError ? "forbidden" : "sso-failed",
+    if (!(err instanceof SsoAccessDeniedError)) console.warn("[sso] interim callback ditolak");
+    return withClearedFlow(
+      NextResponse.redirect(
+        failureUrl(request, err instanceof SsoAccessDeniedError ? "forbidden" : "sso-failed"),
       ),
     );
-    for (const c of clearCookies) res.headers.append("set-cookie", c);
-    return res;
   }
 }

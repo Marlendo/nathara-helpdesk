@@ -1,17 +1,28 @@
 /**
  * Sesi aplikasi SSO — cookie HMAC-SHA256 `ohd-sso` (httpOnly, SameSite=Lax,
- * Secure bila APP_URL https). Sliding expiry maks 24 jam; tanpa sesi tamu.
+ * Secure bila APP_URL https). Sliding expiry maks 24 jam; refresh di midpoint,
+ * BUKAN tiap request; tanpa sesi tamu.
  *
- * Format: `v1.<body base64url>.<sig base64url>` — body = {userId, sub, email,
- * name, role, scope, iat, exp}. Pembacaan: verifikasi signature + expiry.
+ * Format: `v1.<body base64url>.<sig base64url>` — body = {userId, supabaseSub,
+ * email, name, role, scope, iat, exp}. Pembacaan: verifikasi signature + expiry.
+ * Secret HANYA `SSO_SESSION_SECRET` ≥32 char via file VPS (tanpa fallback).
  */
 
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { SSO_SESSION_MAX_AGE_S, getSsoConfig } from "./config";
+import {
+  SSO_SESSION_MAX_AGE_S,
+  SSO_SESSION_SECRET_MIN,
+  getSsoConfig,
+  requireSsoConfig,
+} from "./config";
 
 export const SSO_SESSION_COOKIE = "ohd-sso";
 export const SSO_STATE_COOKIE = "ohd-sso-state";
 export const SSO_VERIFIER_COOKIE = "ohd-sso-verifier";
+export const SSO_NEXT_COOKIE = "ohd-sso-next";
+
+/** Refresh sliding hanya bila sisa umur < setengah maks (12 jam), bukan tiap request. */
+export const SSO_SLIDING_THRESHOLD_S = Math.floor(SSO_SESSION_MAX_AGE_S / 2);
 
 export type SsoSession = {
   userId: string;
@@ -22,9 +33,13 @@ export type SsoSession = {
   scope: string;
 };
 
+type SessionPayload = SsoSession & { iat: number; exp: number };
+
 function secret(): string {
   const s = getSsoConfig().sessionSecret;
-  if (!s) throw new Error("[sso] SSO_SESSION_SECRET/ENCRYPTION_KEY kosong");
+  if (!s || s.length < SSO_SESSION_SECRET_MIN) {
+    throw new Error(`[sso] SSO_SESSION_SECRET wajib ≥${SSO_SESSION_SECRET_MIN} char via file VPS`);
+  }
   return s;
 }
 
@@ -71,83 +86,122 @@ function flags(maxAgeS: number): string {
   return `Path=/; Max-Age=${maxAgeS}; HttpOnly; SameSite=Lax${useSecureCookies() ? "; Secure" : ""}`;
 }
 
-/** Terbitkan cookie sesi aplikasi (sliding 24 jam). */
+function clear(name: string): string {
+  return `${name}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${useSecureCookies() ? "; Secure" : ""}`;
+}
+
+/** Terbitkan cookie sesi aplikasi (sliding, maks 24 jam). */
 export function createSsoSessionCookie(session: SsoSession): string {
   const nowS = Math.floor(Date.now() / 1000);
   const value = encode({ ...session, iat: nowS, exp: nowS + SSO_SESSION_MAX_AGE_S });
   return `${SSO_SESSION_COOKIE}=${value}; ${flags(SSO_SESSION_MAX_AGE_S)}`;
 }
 
-/** Baca + validasi cookie sesi. Null bila tidak ada/kedaluwarsa/rusak. */
-export function readSsoSession(cookieHeader: string | null): SsoSession | null {
-  const raw = parseCookies(cookieHeader).get(SSO_SESSION_COOKIE);
+function payloadFromCookie(raw: string | undefined): SessionPayload | null {
   if (!raw) return null;
-  const payload = decode<{
-    userId: unknown;
-    supabaseSub: unknown;
-    email: unknown;
-    name: unknown;
-    role: unknown;
-    scope: unknown;
-    exp: unknown;
-  }>(raw);
+  const p = decode<Partial<SessionPayload>>(raw);
   if (
-    !payload ||
-    typeof payload.userId !== "string" ||
-    typeof payload.supabaseSub !== "string" ||
-    typeof payload.email !== "string" ||
-    typeof payload.exp !== "number"
+    !p ||
+    typeof p.userId !== "string" ||
+    typeof p.supabaseSub !== "string" ||
+    typeof p.email !== "string" ||
+    typeof p.exp !== "number"
   ) {
     return null;
   }
-  if (payload.exp * 1000 <= Date.now()) return null;
+  if (p.exp * 1000 <= Date.now()) return null;
+  return p as SessionPayload;
+}
+
+/** Baca + validasi cookie sesi. Null bila tidak ada/kedaluwarsa/rusak. */
+export function readSsoSession(cookieHeader: string | null): SsoSession | null {
+  const p = payloadFromCookie(parseCookies(cookieHeader).get(SSO_SESSION_COOKIE));
+  if (!p) return null;
   return {
-    userId: payload.userId,
-    supabaseSub: payload.supabaseSub,
-    email: payload.email,
-    name: typeof payload.name === "string" ? payload.name : "",
-    role: typeof payload.role === "string" ? payload.role : "",
-    scope: typeof payload.scope === "string" ? payload.scope : "",
+    userId: p.userId,
+    supabaseSub: p.supabaseSub,
+    email: p.email,
+    name: typeof p.name === "string" ? p.name : "",
+    role: typeof p.role === "string" ? p.role : "",
+    scope: typeof p.scope === "string" ? p.scope : "",
   };
+}
+
+/**
+ * Sliding H2: hanya kalau sisa umur < 12 jam. Identitas SAMA, exp di-reset
+ * ke now+24 jam, ditandatangani ulang. Fail-open terbatas pada sisa umur
+ * sesi lama bila re-issue gagal (BUKAN bypass). Bukan refresh tiap request.
+ */
+export function slidingSsoCookie(cookieHeader: string | null): string | null {
+  const p = payloadFromCookie(parseCookies(cookieHeader).get(SSO_SESSION_COOKIE));
+  if (!p) return null;
+  const nowS = Math.floor(Date.now() / 1000);
+  if (p.exp - nowS >= SSO_SLIDING_THRESHOLD_S) return null;
+  try {
+    return createSsoSessionCookie({
+      userId: p.userId,
+      supabaseSub: p.supabaseSub,
+      email: p.email,
+      name: typeof p.name === "string" ? p.name : "",
+      role: typeof p.role === "string" ? p.role : "",
+      scope: typeof p.scope === "string" ? p.scope : "",
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** Tambahkan Set-Cookie sliding ke respons bila ambang batas terlampaui. */
+export function withSlidingSsoSession<T extends Response>(response: T, cookieHeader: string | null): T {
+  const rotated = slidingSsoCookie(cookieHeader);
+  if (rotated) response.headers.append("set-cookie", rotated);
+  return response;
 }
 
 /** Hapus cookie sesi (logout). */
 export function clearSsoSessionCookie(): string {
-  return `${SSO_SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${useSecureCookies() ? "; Secure" : ""}`;
+  return clear(SSO_SESSION_COOKIE);
 }
 
-/* ---------- Cookie flow sementara (state + PKCE verifier, 10 menit) ---------- */
+/* ---------- Cookie flow sementara (3 cookie, state + verifier + next; 10 menit) ---------- */
 
 export function createSsoFlowCookies(input: {
   state: string;
   verifier: string;
+  next: string;
 }): string[] {
   const maxAge = 10 * 60;
+  const iat = Date.now();
   return [
-    `${SSO_STATE_COOKIE}=${encode({ state: input.state, iat: Date.now() })}; ${flags(maxAge)}`,
-    `${SSO_VERIFIER_COOKIE}=${encode({ verifier: input.verifier, state: input.state, iat: Date.now() })}; ${flags(maxAge)}`,
+    `${SSO_STATE_COOKIE}=${encode({ state: input.state, iat })}; ${flags(maxAge)}`,
+    `${SSO_VERIFIER_COOKIE}=${encode({ verifier: input.verifier, state: input.state, iat })}; ${flags(maxAge)}`,
+    `${SSO_NEXT_COOKIE}=${encode({ next: input.next, state: input.state, iat })}; ${flags(maxAge)}`,
   ];
 }
 
-export function readSsoFlowCookies(cookieHeader: string | null): {
-  state: string;
-  verifier: string;
-} | null {
+export type SsoFlowCookies = { state: string; verifier: string; next: string };
+
+/** Semua cookie flow ditandatangani + terikat pada `state` yang sama. */
+export function readSsoFlowCookies(cookieHeader: string | null): SsoFlowCookies | null {
   const jar = parseCookies(cookieHeader);
-  const stateRaw = jar.get(SSO_STATE_COOKIE);
-  const verifierRaw = jar.get(SSO_VERIFIER_COOKIE);
-  if (!stateRaw || !verifierRaw) return null;
-  const s = decode<{ state: string; iat: number }>(stateRaw);
-  const v = decode<{ verifier: string; state: string; iat: number }>(verifierRaw);
-  if (!s || !v || s.state !== v.state) return null;
+  const s = decode<{ state: string; iat: number }>(jar.get(SSO_STATE_COOKIE) ?? "");
+  const v = decode<{ verifier: string; state: string; iat: number }>(
+    jar.get(SSO_VERIFIER_COOKIE) ?? "",
+  );
+  const n = decode<{ next: string; state: string; iat: number }>(jar.get(SSO_NEXT_COOKIE) ?? "");
+  if (!s || !v || !n || !s.state || s.state !== v.state || s.state !== n.state) return null;
   if (Date.now() - s.iat > 10 * 60 * 1000) return null;
-  return { state: s.state, verifier: v.verifier };
+  return { state: s.state, verifier: v.verifier, next: n.next };
 }
 
 export function clearSsoFlowCookies(): string[] {
-  const clear = (name: string) =>
-    `${name}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${useSecureCookies() ? "; Secure" : ""}`;
-  return [SSO_STATE_COOKIE, SSO_VERIFIER_COOKIE].map(clear);
+  return [SSO_STATE_COOKIE, SSO_VERIFIER_COOKIE, SSO_NEXT_COOKIE].map(clear);
+}
+
+/** Tujuan lanjutan — HANYA path internal `/app/*` (anti open-redirect). */
+export function safeNext(raw: string | null | undefined): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/app";
+  return /^\/app(\/|$)/.test(raw) ? raw : "/app";
 }
 
 export function parseCookies(header: string | null): Map<string, string> {
@@ -159,4 +213,9 @@ export function parseCookies(header: string | null): Map<string, string> {
     jar.set(part.slice(0, i).trim(), part.slice(i + 1).trim());
   }
   return jar;
+}
+
+/** Guard konfigurasi sesi — dipakai sebelum terbitkan cookie. */
+export function requireSessionConfig(): void {
+  requireSsoConfig(getSsoConfig());
 }

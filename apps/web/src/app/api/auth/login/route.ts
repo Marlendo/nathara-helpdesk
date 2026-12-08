@@ -1,25 +1,24 @@
 /**
  * GET /api/auth/login — mulai login SSO Nathara (publik).
  *
- * Membuat state + PKCE verifier (cookie httpOnly 10 menit), lalu redirect ke
- * IdP prod. Callback: /api/auth/callback.
+ * Model B FINAL (flag `SSO_MODEL_B_ENABLED=true`): 302 MURNI ke UI sentral
+ * `SSO_LOGIN_URL` dengan konteks penuh (client_id + redirect_uri `/auth/callback`
+ * sama-persis + PKCE S256 + state), scope KOSONG. 3 cookie flow bertanda tangan
+ * (state/verifier/next), HttpOnly+Secure+SameSite=Lax, Max-Age=600.
+ * Interim dipertahankan untuk rollback (flag off → authorize Supabase + `/api/auth/callback`).
+ * Tombol di /login SELALU lewat sini — TIDAK ada link langsung tanpa konteks.
  */
 import { NextResponse, type NextRequest } from "next/server";
 import {
   buildAuthorizeUrl,
   createPkcePair,
-  createState,
   createSsoFlowCookies,
-  requireSsoConfig,
+  createState,
   getSsoConfig,
+  requireSsoConfig,
+  safeNext,
 } from "@/lib/sso";
 import { apiError } from "@/lib/api";
-
-function safeNext(raw: string | null): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/app";
-  if (/^\/app(\/|$)/.test(raw)) return raw;
-  return "/app";
-}
 
 export async function GET(request: NextRequest) {
   try {
@@ -36,13 +35,10 @@ export async function GET(request: NextRequest) {
   const next = safeNext(request.nextUrl.searchParams.get("next"));
   const url = buildAuthorizeUrl({ state, codeChallenge: challenge });
   const res = NextResponse.redirect(url);
-  for (const cookie of createSsoFlowCookies({ state, verifier })) {
+  // Urutan: cookie flow DULU; tidak ada cookie sesi di initiate.
+  for (const cookie of createSsoFlowCookies({ state, verifier, next })) {
     res.headers.append("set-cookie", cookie);
   }
-  // Tujuan lanjutan dibawa via cookie `next` aman (bukan query terbuka).
-  res.headers.append(
-    "set-cookie",
-    `ohd-sso-next=${encodeURIComponent(next)}; Path=/; Max-Age=600; HttpOnly; SameSite=Lax`,
-  );
+  res.headers.set("cache-control", "no-store");
   return res;
 }

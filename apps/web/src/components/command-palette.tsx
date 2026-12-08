@@ -41,15 +41,23 @@ export function CommandPalette({ edition }: { edition: Edition }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
+  const [submitted, setSubmitted] = useState("");
   const [results, setResults] = useState<Results>(EMPTY);
   const [active, setActive] = useState(0);
+  const [rateLimited, setRateLimited] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const lastClickRef = useRef(0);
 
   const close = useCallback(() => {
     setOpen(false);
     setQ("");
+    setSubmitted("");
     setResults(EMPTY);
     setActive(0);
+    setRateLimited(false);
+    setAttempt(0);
   }, []);
 
   useEffect(() => {
@@ -76,30 +84,66 @@ export function CommandPalette({ edition }: { edition: Edition }) {
     if (open) inputRef.current?.focus();
   }, [open]);
 
-  useEffect(() => {
-    if (!open || q.trim().length < 2) {
+  /**
+   * Anti-429: pencarian HANYA saat tombol Cari ditekan (atau Enter), bukan
+   * setiap ketikan. Debounce klik 400 ms + retry maksimal 2x dengan backoff.
+   * 429 yang masih terjadi ditampilkan jujur + tombol Coba lagi — TANPA
+   * auto-retry tak berhenti yang membanjiri backend. Query key stabil: satu
+   * permintaan per `submitted`, `attempt` hanya naik saat backoff.
+   */
+  const runSearch = useCallback((raw: string) => {
+    const now = Date.now();
+    if (busy || now - lastClickRef.current < 400) return;
+    lastClickRef.current = now;
+    const query = raw.trim();
+    if (query.length < 2) {
       setResults(EMPTY);
+      setRateLimited(false);
       return;
     }
+    setSubmitted(query);
+    setAttempt(0);
+    setRateLimited(false);
+  }, [busy]);
+
+  useEffect(() => {
+    if (!open || submitted.length < 2) return;
     const controller = new AbortController();
+    let cancelled = false;
+    setBusy(true);
+    const delay = attempt === 0 ? 0 : Math.min(4000, 400 * 2 ** (attempt - 1));
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(q.trim())}`, {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(submitted)}`, {
           signal: controller.signal,
+          cache: "no-store",
         });
+        if (res.status === 429 && attempt < 2) {
+          setAttempt((a) => a + 1);
+          return;
+        }
+        if (res.status === 429) {
+          setRateLimited(true);
+          setResults(EMPTY);
+          return;
+        }
         if (res.ok) {
           setResults((await res.json()) as Results);
           setActive(0);
+          setRateLimited(false);
         }
       } catch {
-        /* request aborted */
+        /* aborted / network — biarkan hasil sebelumnya tampil */
+      } finally {
+        if (!cancelled) setBusy(false);
       }
-    }, 180);
+    }, delay);
     return () => {
+      cancelled = true;
       clearTimeout(timer);
       controller.abort();
     };
-  }, [q, open]);
+  }, [open, submitted, attempt]);
 
   const statusLabel = (status: string) => {
     const key = STATUS_KEYS[status];
@@ -185,9 +229,13 @@ export function CommandPalette({ edition }: { edition: Edition }) {
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActive((a) => Math.max(a - 1, 0));
-    } else if (e.key === "Enter" && items[active]) {
-      router.push(items[active].href);
-      close();
+    } else if (e.key === "Enter") {
+      if (items[active]) {
+        router.push(items[active].href);
+        close();
+      } else {
+        runSearch(q);
+      }
     }
   }
 
@@ -241,6 +289,21 @@ export function CommandPalette({ edition }: { edition: Edition }) {
             className="min-w-0 flex-1 outline-none"
             style={{ fontSize: 15, background: "transparent", color: "var(--ink)" }}
           />
+          <button
+            type="button"
+            onClick={() => runSearch(q)}
+            disabled={busy || q.trim().length < 2}
+            className="shrink-0 rounded-md font-semibold"
+            style={{
+              fontSize: 12,
+              padding: "6px 11px",
+              background: "var(--brand)",
+              color: "var(--on-brand)",
+              opacity: busy || q.trim().length < 2 ? 0.5 : 1,
+            }}
+          >
+            {busy ? "…" : t("app.shell.search")}
+          </button>
           <kbd
             className="shrink-0"
             style={{
@@ -257,12 +320,34 @@ export function CommandPalette({ edition }: { edition: Edition }) {
         </div>
 
         <div className="overflow-y-auto" style={{ maxHeight: "56vh", padding: 8 }}>
-          {q.trim().length < 2 && (
+          {rateLimited && (
+            <div
+              className="flex flex-col items-center gap-2 px-3 py-4 text-center text-[13px]"
+              style={{ color: "var(--dang)" }}
+            >
+              <p>Too many requests. Wait a moment, then try the search once more.</p>
+              <button
+                type="button"
+                onClick={() => runSearch(submitted)}
+                className="rounded-md font-semibold"
+                style={{
+                  fontSize: 12,
+                  padding: "6px 11px",
+                  background: "var(--panel)",
+                  color: "var(--ink)",
+                  border: "1px solid var(--line)",
+                }}
+              >
+                Try again
+              </button>
+            </div>
+          )}
+          {!rateLimited && q.trim().length < 2 && (
             <p className="px-3 py-4 text-center text-[13px]" style={{ color: "var(--ink-3)" }}>
               {t("app.shell.paletteMinChars")}
             </p>
           )}
-          {q.trim().length >= 2 && items.length === ACTION_COUNT && (
+          {!rateLimited && q.trim().length >= 2 && items.length === ACTION_COUNT && (
             <p className="px-3 py-4 text-center text-[13px]" style={{ color: "var(--ink-3)" }}>
               {t("app.shell.paletteNoResults", { query: q })}
             </p>

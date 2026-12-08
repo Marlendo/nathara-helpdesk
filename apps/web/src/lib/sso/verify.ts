@@ -1,13 +1,14 @@
 /**
  * Verifikasi JWT RS256 prod via JWKS + cache (tanpa dependency baru —
- * memakai `node:crypto` saja agar tidak menambah approval supply-chain).
+ * `node:crypto` saja, tanpa approval supply-chain).
  *
- * Spesifikasi (SA §4):
- * - Algoritma RS256 wajib; tolak `none`/HS256/alg lain.
- * - JWKS di-cache 10 menit di memori proses (bukan cache decision user).
+ * Model B FINAL (0008):
+ * - RS256 wajib; tolak `none`/HS256/alg lain.
+ * - JWKS di-cache 10 menit di memori proses (HANYA kunci, bukan decision user).
  * - 1x retry refresh JWKS bila `kid` tak dikenal (rotasi kunci).
- * - Cek `iss` + `aud` + `expiry` exact; skew ≤ 60 detik.
- * - Klaim role/scope: exact match `admin` + `HELPDESK`.
+ * - Cek `iss` exact + `expiry` dengan skew ±60 dtk. TIDAK ADA validasi AUD.
+ * - Guard exact `role == admin && scope == HELPDESK` → default deny 403 + audit.
+ * - Label `sso-auth-reject` TANPA token/code/verifier/key/email/state mentah.
  */
 
 import { createPublicKey, createVerify } from "node:crypto";
@@ -19,11 +20,15 @@ import {
   requireSsoConfig,
   type SsoConfig,
 } from "./config";
+import { ssoAuthReject } from "./reject-log";
 
 export class SsoJwtError extends Error {
-  constructor(reason: string) {
+  /** Kode stabil untuk label log — bukan pesan upstream yang bebas. */
+  readonly code: string;
+  constructor(reason: string, code = "jwt-invalid") {
     super(`[sso] token SSO tidak valid: ${reason}`);
     this.name = "SsoJwtError";
+    this.code = code;
   }
 }
 
@@ -70,11 +75,16 @@ export function __testResetJwksCache(): void {
 }
 
 async function fetchJwksKeys(jwksUrl: string): Promise<JwksKey[]> {
-  const res = await fetch(jwksUrl, { headers: { accept: "application/json" } });
-  if (!res.ok) throw new SsoJwtError(`JWKS prod HTTP ${res.status}`);
+  let res: Response;
+  try {
+    res = await fetch(jwksUrl, { headers: { accept: "application/json" } });
+  } catch {
+    throw new SsoJwtError("JWKS prod tidak dapat dihubungi", "jwks-network");
+  }
+  if (!res.ok) throw new SsoJwtError(`JWKS prod HTTP ${res.status}`, "jwks-http");
   const data = (await res.json()) as { keys?: unknown };
   if (!data || !Array.isArray(data.keys) || data.keys.length === 0) {
-    throw new SsoJwtError("JWKS prod kosong");
+    throw new SsoJwtError("JWKS prod kosong", "jwks-empty");
   }
   return data.keys as JwksKey[];
 }
@@ -101,17 +111,13 @@ function parseSegment<T>(segment: string, label: string): T {
   try {
     return JSON.parse(b64urlDecode(segment).toString("utf8")) as T;
   } catch {
-    throw new SsoJwtError(`${label} JWT tidak dapat diparse`);
+    throw new SsoJwtError(`${label} JWT tidak dapat diparse`, `${label}-parse`);
   }
 }
 
 /* ---------- Verifikasi signature RS256 ---------- */
 
-function verifyRs256(
-  signingInput: string,
-  signature: Buffer,
-  key: JwksKey,
-): boolean {
+function verifyRs256(signingInput: string, signature: Buffer, key: JwksKey): boolean {
   try {
     const publicKey = createPublicKey({ key: key as object, format: "jwk" });
     return createVerify("RSA-SHA256").update(signingInput).verify(publicKey, signature);
@@ -124,8 +130,7 @@ function pickCandidates(keys: JwksKey[], kid: string | undefined): JwksKey[] {
   const rsa = keys.filter((k) => k.kty === "RSA");
   if (kid) {
     const exact = rsa.filter((k) => k.kid === kid);
-    if (exact.length > 0) return exact;
-    return []; // kid tak dikenal → pemanggil me-refresh sekali
+    return exact; // kid tak dikenal → pemanggil me-refresh sekali
   }
   return rsa;
 }
@@ -155,47 +160,39 @@ function checkTimeClaims(payload: Record<string, unknown>): { iat: number; exp: 
   const exp = payload.exp;
   const nbf = payload.nbf;
   const iat = payload.iat;
-  if (typeof exp !== "number") throw new SsoJwtError("klaim exp hilang");
-  if (exp + CLOCK_SKEW_S <= nowS) throw new SsoJwtError("token kedaluwarsa");
+  if (typeof exp !== "number") throw new SsoJwtError("klaim exp hilang", "exp-missing");
+  if (exp + CLOCK_SKEW_S <= nowS) throw new SsoJwtError("token kedaluwarsa", "expired");
   if (typeof nbf === "number" && nbf - CLOCK_SKEW_S > nowS) {
-    throw new SsoJwtError("token belum berlaku (nbf)");
+    throw new SsoJwtError("token belum berlaku (nbf)", "nbf");
   }
   if (typeof iat === "number" && iat - CLOCK_SKEW_S > nowS) {
-    throw new SsoJwtError("token dari masa depan (iat)");
+    throw new SsoJwtError("token dari masa depan (iat)", "iat");
   }
   return { iat: typeof iat === "number" ? iat : 0, exp };
 }
 
-function checkIssuerAudience(
-  payload: Record<string, unknown>,
-  config: SsoConfig,
-): void {
+/** Model B FINAL: `iss` exact WAJIB; AUD SENGAJA TIDAK DIVALIDASI. */
+function checkIssuer(payload: Record<string, unknown>, config: SsoConfig): void {
   if (payload.iss !== config.issuer) {
-    throw new SsoJwtError("issuer tidak cocok");
+    throw new SsoJwtError("issuer tidak cocok", "issuer");
   }
-  // `aud` string atau array — exact match salah satunya.
-  const aud = payload.aud;
-  const ok = typeof aud === "string" ? aud === config.audience : Array.isArray(aud) && aud.includes(config.audience);
-  if (!ok) throw new SsoJwtError("audience tidak cocok");
 }
 
-/**
- * Verifikasi penuh JWT Supabase prod: signature RS256 via JWKS prod (cache +
- * 1x retry kid tak dikenal) → cek `iss` + `aud` + `expiry` (skew ≤ 60 dtk) →
- * guard exact `admin` + `HELPDESK`.
- */
-export async function verifySupabaseJwt(token: string): Promise<VerifiedClaims> {
+async function verifyInner(token: string): Promise<VerifiedClaims> {
   const config = getSsoConfig();
   requireSsoConfig(config);
 
   const parts = token.split(".");
   if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
-    throw new SsoJwtError("format token bukan JWT");
+    throw new SsoJwtError("format token bukan JWT", "format");
   }
   const [hB64, pB64, sB64] = parts as [string, string, string];
   const header = parseSegment<{ alg?: unknown; kid?: unknown }>(hB64, "header");
   if (header.alg !== "RS256") {
-    throw new SsoJwtError(`algoritma ditolak: ${String(header.alg ?? "?")} (wajib RS256)`);
+    throw new SsoJwtError(
+      `algoritma ditolak: ${String(header.alg ?? "?")} (wajib RS256)`,
+      "algorithm",
+    );
   }
   const kid = typeof header.kid === "string" ? header.kid : undefined;
   const signingInput = `${hB64}.${pB64}`;
@@ -211,26 +208,26 @@ export async function verifySupabaseJwt(token: string): Promise<VerifiedClaims> 
 
   let ok = await tryKeys(false);
   if (!ok) {
-    // kid tak dikenal (rotasi) → refresh sekali lalu coba lagi.
+    // kid tak dikenal (rotasi) → refresh sekali lalu coba semua RSA key.
     const keys = await getJwksKeys(config, true);
-    const candidates = pickCandidates(keys, undefined);
-    for (const key of candidates) {
+    for (const key of pickCandidates(keys, undefined)) {
       if (verifyRs256(signingInput, signature, key)) {
         ok = true;
         break;
       }
     }
   }
-  if (!ok) throw new SsoJwtError("signature tidak valid");
+  if (!ok) throw new SsoJwtError("signature tidak valid", "signature");
 
   const payload = parseSegment<Record<string, unknown>>(pB64, "payload");
   if (typeof payload.sub !== "string" || !payload.sub) {
-    throw new SsoJwtError("klaim sub hilang");
+    throw new SsoJwtError("klaim sub hilang", "sub-missing");
   }
-  checkIssuerAudience(payload, config);
+  checkIssuer(payload, config);
   const { iat, exp } = checkTimeClaims(payload);
   const mapped = checkRoleScope(payload, config.roleClaim, config.scopeClaim);
   if (!mapped) {
+    ssoAuthReject("role-scope");
     throw new SsoAccessDeniedError("klaim role/scope bukan admin+HELPDESK exact", payload.sub);
   }
   const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
@@ -239,4 +236,20 @@ export async function verifySupabaseJwt(token: string): Promise<VerifiedClaims> 
     (typeof payload.preferred_username === "string" && payload.preferred_username.trim()) ||
     null;
   return { sub: payload.sub, email, name, role: mapped.role, scope: mapped.scope, iat, exp };
+}
+
+/**
+ * Verifikasi penuh JWT: RS256 via JWKS prod (cache + 1x retry kid) → iss + expiry
+ * (skew 60 dtk) → guard exact. TANPA validasi AUD. Satu baris reject log per
+ * kegagalan, tanpa nilai sensitif.
+ */
+export async function verifySupabaseJwt(token: string): Promise<VerifiedClaims> {
+  try {
+    return await verifyInner(token);
+  } catch (err) {
+    if (err instanceof SsoJwtError) {
+      ssoAuthReject("jwt-invalid", { reason: err.code });
+    }
+    throw err;
+  }
 }

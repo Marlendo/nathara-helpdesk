@@ -3,9 +3,10 @@ import { getT } from "@/i18n/server";
 import { requireTenant } from "@/lib/tenant";
 
 /**
- * The workspace-branded card that /login, /forgot-password and /reset-password
- * share. Factored out so the three auth screens stay visually identical and a
- * change to the shell touches one place.
+ * Workspace-branded card (legacy helper). Halaman password lokal
+ * (/forgot-password, /reset-password) sudah DIPOTONG — satu-satunya pintu
+ * masuk = SSO Nathara via /login. Dipertahankan hanya untuk kompatibilitas
+ * komponen, BUKAN jalur auth.
  *
  * requireTenant is called here: these pages render to anonymous visitors, so an
  * invented subdomain must 404 rather than show a branded form (see the domain
