@@ -1,34 +1,81 @@
 /**
  * /login — SATU tombol SSO. TANPA input kredensial, TANPA magic-link.
  * Tombol menuju endpoint BE yang melakukan PKCE + state + 3 cookie flow.
+ *
+ * Visual dipulihkan 1:1 dari Next lama (`apps/web/src/app/login/page.tsx` +
+ * `login-form.tsx`): kolom 400 px terpusat di atas gradient brand, identitas
+ * workspace di atas kartu radius-16, tombol SSO bertanda jam, footer
+ * "Powered by". Seluruh gaya ada di `styles.css` (CSP `script-src 'self'`
+ * tetap tanpa `unsafe-inline`, NOL inline style / NOL inline script).
+ * URL, query `next`/`error`, dan alur SSO TIDAK diubah.
  */
 function query(name: string): string {
   return new URLSearchParams(window.location.search).get(name) ?? "";
+}
+
+/** Sama seperti ERROR_COPY di Next lama — kode error tetap dari BE. */
+const ERROR_COPY: Record<string, string> = {
+  "not-a-member": "Your account has no access to this workspace.",
+  forbidden: "Your account has no HelpDesk access — contact the HelpDesk admin.",
+  "sso-failed": "SSO sign-in failed — please try again.",
+  "sso-state": "SSO session expired — please try again.",
+  "sso-cancelled": "SSO sign-in was cancelled.",
+  "sso-not-configured": "SSO is not configured yet — contact the HelpDesk admin.",
+  "sso-model-b-disabled":
+    "The final sign-in route is not active yet — contact the HelpDesk admin.",
+  "sso-interim-disabled":
+    "The interim sign-in route has been retired — please start again at Sign in.",
+};
+
+function SsoMark() {
+  return (
+    <svg
+      className="nh-login-sso-mark"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 3v9l6 3" />
+    </svg>
+  );
 }
 
 export function LoginPage() {
   const next = query("next");
   const error = query("error");
   const href = `/v1/auth/login${next ? `?next=${encodeURIComponent(next)}` : ""}`;
+  const host = window.location.host;
+  const errorCopy = error ? (ERROR_COPY[error] ?? error) : null;
 
   return (
-    <section className="auth-page">
-      <div className="auth-card">
-        <p className="eyebrow">Nathara</p>
-        <h1>Nathara HelpDesk</h1>
-        <p className="muted">Masuk dengan akun SSO Nathara Anda.</p>
-        {error ? (
-          <p className="error" role="alert">
-            {error === "forbidden"
-              ? "Akun Anda tidak memiliki akses HelpDesk — hubungi admin HelpDesk."
-              : "Masuk gagal. Silakan coba lagi atau hubungi admin HelpDesk."}
-          </p>
-        ) : null}
-        <a className="primary-button" href={href}>
-          Lanjut dengan SSO Nathara
-        </a>
-        <p className="fineprint">Registrasi mandiri dinonaktifkan.</p>
+    <main className="nh-login-page">
+      <div className="nh-login-column">
+        <div className="nh-login-identity">
+          <div className="nh-login-mark" aria-hidden="true">
+            N
+          </div>
+          <h1 className="nh-login-title">Nathara HelpDesk</h1>
+          <p className="nh-login-host">{host}</p>
+        </div>
+
+        <div className="nh-login-card">
+          {errorCopy ? (
+            <p className="nh-login-error" role="alert">
+              {errorCopy}
+            </p>
+          ) : null}
+          <a className="nh-login-sso" href={href}>
+            <SsoMark />
+            Sign in with Nathara SSO
+          </a>
+          <p className="nh-login-hint">The only way in — no password.</p>
+        </div>
+
+        <p className="nh-login-powered">Powered by Nathara HelpDesk</p>
       </div>
-    </section>
+    </main>
   );
 }

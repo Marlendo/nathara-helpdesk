@@ -135,24 +135,107 @@ function pickCandidates(keys: JwksKey[], kid: string | undefined): JwksKey[] {
   return rsa;
 }
 
-/* ---------- Klaim role/scope — EXACT, tanpa normalisasi ---------- */
+/* ---------- Klaim role/scope — ekstraksi luas, normalisasi sesi ---------- */
+/*
+ * SA-HelpDesk 0011 §4.2. Single-akses sudah lolos lewat jalur lama; user
+ * multi-akses (`CMS,SIMRS,HELPDESK`, array, `scopes`, nested metadata, `;`/`|`)
+ * dulu jatuh ke `role-scope` buta. Sekarang EKSTRAKSI yang diperluas, tetapi
+ * guard hilir TETAP exact: sesi hanya pernah menyimpan nilai ternormalisasi
+ * `{role:"admin", scope:"HELPDESK"}` — tidak pernah string multi mentah.
+ */
 
-function extractStringList(value: unknown): string[] {
-  if (Array.isArray(value)) return value.filter((v): v is string => typeof v === "string");
-  if (typeof value === "string") return value.split(/[\s,]+/).filter(Boolean);
-  return [];
+/** Kandidat tambahan setelah nama klaim dari env (env tetap prioritas pertama). */
+const ROLE_CLAIM_FALLBACKS = ["role", "app_metadata.role", "user_metadata.role"];
+const SCOPE_CLAIM_FALLBACKS = [
+  "scope",
+  "scopes",
+  "app_metadata.scope",
+  "user_metadata.scope",
+  "user_metadata.scopes",
+  "app_metadata.scopes",
+];
+
+type RejectReason = "role-mismatch" | "scope-missing" | "claim-shape";
+
+export type ClaimCheck =
+  | { ok: true; role: string; scope: string }
+  | { ok: false; reason: RejectReason };
+
+function claimCandidates(configured: string, fallbacks: string[]): string[] {
+  return [configured, ...fallbacks].filter((v, i, all) => v && all.indexOf(v) === i);
 }
 
-function checkRoleScope(
+/** Baca jalur bertitik (`app_metadata.role`) tanpa mengikuti array/prototipe. */
+function readClaim(payload: Record<string, unknown>, path: string): unknown {
+  let current: unknown = payload;
+  for (const part of path.split(".")) {
+    if (current === null || typeof current !== "object" || Array.isArray(current)) {
+      return undefined;
+    }
+    if (!Object.prototype.hasOwnProperty.call(current, part)) return undefined;
+    current = (current as Record<string, unknown>)[part];
+  }
+  return current;
+}
+
+/**
+ * Pemisah diperluas `/[\s,;|]+/` — `,` `;` `|` dan spasi. Array tiap elemen
+ * boleh berisi multi nilai (`["CMS,SIMRS","HELPDESK"]`) → gabung lalu split.
+ */
+export function extractStringList(value: unknown): string[] {
+  const parts = Array.isArray(value)
+    ? value.filter((v): v is string => typeof v === "string")
+    : typeof value === "string"
+      ? [value]
+      : [];
+  return parts.flatMap((v) => v.split(/[\s,;|]+/)).filter(Boolean);
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+/**
+ * Scope: kandidat berurutan, PERTAMA yang "ada" menang. Terima string | string[];
+ * token hasil split dibandingkan per-token `=== "HELPDESK"` (BUKAN substring).
+ * Null / angka / object → `claim-shape`; token ada tapi tanpa HELPDESK →
+ * `scope-missing`.
+ */
+function checkScope(payload: Record<string, unknown>, scopeClaim: string): RejectReason | null {
+  for (const path of claimCandidates(scopeClaim, SCOPE_CLAIM_FALLBACKS)) {
+    const raw = readClaim(payload, path);
+    if (raw === undefined) continue;
+    if (typeof raw !== "string" && !isStringArray(raw)) return "claim-shape";
+    if (!extractStringList(raw).some((token) => token === SSO_REQUIRED_SCOPE)) {
+      return "scope-missing";
+    }
+    return null;
+  }
+  return "claim-shape";
+}
+
+/**
+ * Kandidat berurutan; PERTAMA yang "ada" (bukan undefined) menang — termasuk
+ * bila bentuknya salah → tolak, jangan lanjut ke kandidat berikutnya (anti-bypass).
+ * Role wajib string trim exact `admin` (case-sensitive); array/object → `claim-shape`,
+ * string lain → `role-mismatch`, tidak ada sama sekali → `role-mismatch`.
+ * Hasil selalu dinormalisasi `{role:"admin", scope:"HELPDESK"}`.
+ */
+export function checkRoleScope(
   payload: Record<string, unknown>,
   roleClaim: string,
   scopeClaim: string,
-): { role: string; scope: string } | null {
-  const role = payload[roleClaim];
-  if (typeof role !== "string" || role !== SSO_REQUIRED_ROLE) return null;
-  const scopeList = extractStringList(payload[scopeClaim]);
-  if (!scopeList.includes(SSO_REQUIRED_SCOPE)) return null;
-  return { role: SSO_REQUIRED_ROLE, scope: SSO_REQUIRED_SCOPE };
+): ClaimCheck {
+  for (const path of claimCandidates(roleClaim, ROLE_CLAIM_FALLBACKS)) {
+    const raw = readClaim(payload, path);
+    if (raw === undefined) continue;
+    if (typeof raw !== "string") return { ok: false, reason: "claim-shape" };
+    if (raw.trim() !== SSO_REQUIRED_ROLE) return { ok: false, reason: "role-mismatch" };
+    const scopeReason = checkScope(payload, scopeClaim);
+    if (scopeReason) return { ok: false, reason: scopeReason };
+    return { ok: true, role: SSO_REQUIRED_ROLE, scope: SSO_REQUIRED_SCOPE };
+  }
+  return { ok: false, reason: "role-mismatch" };
 }
 
 function checkTimeClaims(payload: Record<string, unknown>): { iat: number; exp: number } {
@@ -226,8 +309,9 @@ async function verifyInner(token: string): Promise<VerifiedClaims> {
   checkIssuer(payload, config);
   const { iat, exp } = checkTimeClaims(payload);
   const mapped = checkRoleScope(payload, config.roleClaim, config.scopeClaim);
-  if (!mapped) {
-    ssoAuthReject("role-scope");
+  if (!mapped.ok) {
+    // reason berkode saja — JANGAN log nilai klaim/email/sub/token (SA-0011 §4.2.5).
+    ssoAuthReject("role-scope", { reason: mapped.reason });
     throw new SsoAccessDeniedError("klaim role/scope bukan admin+HELPDESK exact", payload.sub);
   }
   const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
@@ -235,6 +319,7 @@ async function verifyInner(token: string): Promise<VerifiedClaims> {
     (typeof payload.name === "string" && payload.name.trim()) ||
     (typeof payload.preferred_username === "string" && payload.preferred_username.trim()) ||
     null;
+  // mapped.ok memastikan nilai ternormalisasi (tunggal) — guard hilir exact aman.
   return { sub: payload.sub, email, name, role: mapped.role, scope: mapped.scope, iat, exp };
 }
 

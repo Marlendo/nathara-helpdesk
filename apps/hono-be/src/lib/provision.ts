@@ -66,7 +66,10 @@ export async function provisionSsoUser(input: ProvisionInput) {
   if (!input.sub) throw new SsoAccessDeniedError("sub kosong");
   if (!email) throw new SsoAccessDeniedError("email IdP kosong", input.sub);
   if (!guardOk(input.role, input.scope)) {
-    ssoAuthReject("role-scope");
+    // Nilai di sini SUDAH ternormalisasi verify → tak mungkin `claim-shape`.
+    ssoAuthReject("role-scope", {
+      reason: input.role !== SSO_REQUIRED_ROLE ? "role-mismatch" : "scope-missing",
+    });
     throw new SsoAccessDeniedError("klaim role/scope bukan admin+HELPDESK exact", input.sub);
   }
 
