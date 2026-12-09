@@ -110,6 +110,21 @@ const appLayout = createRoute({
   component: () => <AppShell />,
 });
 
+/**
+ * /app index — 1:1 dengan redirect Next lama (`app/page.tsx` → tiket).
+ * Guard tetap di appLayout (beforeLoad requireSsoSession): 401 → /login?next=,
+ * 403 → /403. Callback default `next=/app` (safeNext BE) mendarat di sini lalu
+ * di-redirect ke /app/tickets — satu lompatan otomatis, tanpa klik kedua.
+ */
+const appIndex = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app",
+  beforeLoad: () => {
+    throw redirect({ href: "/app/tickets" });
+  },
+  component: () => null,
+});
+
 const appLeaf = <P extends string>(path: P, title: string, section?: string) =>
   createRoute({
     getParentRoute: () => appLayout,
@@ -259,6 +274,7 @@ const routeTree = rootRoute.addChildren([
   callbackRoute,
   forbiddenRoute,
   appLayout.addChildren([
+    appIndex,
     appContacts,
     appContactId,
     appKb,
