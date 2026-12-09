@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { callAction, getLoader } from "../lib/api";
 import { Modal } from "./Modal";
 
@@ -7,32 +7,119 @@ type InboxRow = {
   id: string;
   number: number;
   subject: string;
+  excerpt?: string | null;
   priority: string;
   status: string;
   contactName?: string | null;
+  orgName?: string | null;
+  updatedAt?: string;
+  firstReplyDueAt?: string | null;
+  resolveDueAt?: string | null;
 };
-type InboxData = { rows: InboxRow[]; total: number; firstLaunch: boolean; loadError: boolean };
+type SavedView = { id: string; name: string; count?: number };
+type InboxData = {
+  rows: InboxRow[];
+  total: number;
+  counts?: Record<string, number>;
+  savedViews?: SavedView[];
+  firstLaunch: boolean;
+  loadError: boolean;
+};
+
+/** Sama seperti DEFAULT_VIEWS di `apps/web/src/lib/data.ts` (label ID sesuai UI Vite). */
+const VIEWS = [
+  { key: "mine", label: "Tiket saya" },
+  { key: "unassigned", label: "Belum ditugaskan" },
+  { key: "breaching", label: "Segera melanggar" },
+  { key: "resolved", label: "Baru selesai" },
+  { key: "urgent", label: "Mendesak minggu ini" },
+  { key: "escalation", label: "Eskalasi" },
+] as const;
+
+const STATUS_TONE: Record<string, string> = {
+  new: "new",
+  open: "open",
+  waiting: "open",
+  on_hold: "pause",
+  resolved: "ok",
+  closed: "closed",
+};
+const STATUS_LABEL: Record<string, string> = {
+  new: "Baru",
+  open: "Buka",
+  waiting: "Menunggu",
+  on_hold: "Ditunda",
+  resolved: "Selesai",
+  closed: "Ditutup",
+};
+const PRIORITY_TONE: Record<string, string> = {
+  low: "closed",
+  normal: "open",
+  high: "wait",
+  urgent: "dang",
+};
+const PRIORITY_LABEL: Record<string, string> = {
+  low: "Rendah",
+  normal: "Normal",
+  high: "Tinggi",
+  urgent: "Mendesak",
+};
+const PRIORITY_FLAGGED = new Set(["high", "urgent"]);
+
+function initials(name: string): string {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0] ?? "").join("").toUpperCase();
+}
+
+function relative(value?: string): string {
+  if (!value) return "";
+  const time = Date.parse(value);
+  if (!Number.isFinite(time)) return "";
+  const minutes = Math.max(0, Math.round((Date.now() - time) / 60000));
+  if (minutes < 1) return "baru";
+  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)}j`;
+  return `${Math.floor(minutes / 1440)}h`;
+}
+
+function slaOf(row: InboxRow): { text: string; tone: string } | null {
+  if (["resolved", "closed"].includes(row.status)) return null;
+  const due = row.firstReplyDueAt ?? row.resolveDueAt;
+  if (!due) return null;
+  const time = Date.parse(due);
+  if (!Number.isFinite(time)) return null;
+  const minutes = Math.round((time - Date.now()) / 60000);
+  if (minutes < 0) return { text: "Terlambat", tone: "dang" };
+  if (minutes < 30) return { text: "< 30m", tone: "wait" };
+  return { text: relative(new Date(time).toISOString()) || "SLA", tone: "sunk" };
+}
 
 /**
- * Daftar tiket (loader RSC → GET /v1/loaders/tickets/inbox) + fallback @modal.
- * Tombol "Tiket baru" menuju URL kanonis /app/tickets/new dan juga membuka
- * modal client di atas daftar — UI identik dengan intercepting route Next.
+ * Daftar tiket — loader RSC → GET /v1/loaders/tickets/inbox (query diteruskan
+ * apa adanya, sama seperti Next lama), + fallback @modal. Tombol "Tiket baru"
+ * menuju URL kanonis /app/tickets/new dan juga membuka modal client di atas
+ * daftar — UI identik dengan intercepting route Next.
  */
 export function TicketsPage() {
   const navigate = useNavigate();
+  const search = useLocation({ select: (l) => l.searchStr });
+  const params = new URLSearchParams(search);
+  const view = params.get("view") ?? "mine";
+  const teamViewId = params.get("tv") ?? "";
   const [modal, setModal] = useState<null | "new" | "view">(null);
   const [data, setData] = useState<InboxData | null>(null);
   const [notice, setNotice] = useState("");
 
   const load = () => {
-    getLoader<InboxData>("/tickets/inbox").then((res) => {
-      if (res.ok && res.data) setData(res.data);
-      else if (res.status === 401) navigate({ to: "/login" });
+    getLoader<InboxData>(`/tickets/inbox${search || ""}`).then((res) => {
+      if (res.ok && res.data) {
+        setData(res.data);
+        setNotice("");
+      } else if (res.status === 401) navigate({ to: "/login" });
       else if (res.status === 403) navigate({ to: "/403" });
       else setNotice("Tiket tidak dapat dimuat.");
     });
   };
-  useEffect(load, []);
+  useEffect(load, [search]);
 
   const submitTicket = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -62,52 +149,135 @@ export function TicketsPage() {
     });
   };
 
+  const rows = data?.rows ?? [];
+  const activeName = teamViewId
+    ? (data?.savedViews?.find((v) => v.id === teamViewId)?.name ?? "Tampilan tim")
+    : (VIEWS.find((v) => v.key === view)?.label ?? "Tiket saya");
+
   return (
-    <section className="page">
-      <div className="page-head">
-        <div>
-          <p className="eyebrow">Nathara HelpDesk</p>
-          <h1>Tiket</h1>
-        </div>
-        <div className="page-actions">
-          <button type="button" className="primary-button" onClick={() => setModal("new")}>
-            Tiket baru
-          </button>
-          <button type="button" className="secondary-button" onClick={() => setModal("view")}>
-            Tampilan baru
-          </button>
-          <Link to="/app/tickets/new">Buka halaman penuh</Link>
-        </div>
-      </div>
-      {notice ? <p className="error" role="alert">{notice}</p> : null}
-      {data?.firstLaunch ? <p className="muted">Belum ada tiket di workspace ini.</p> : null}
-      {data?.loadError ? <p className="error">Daftar tiket sementara tidak tersedia.</p> : null}
-      {data && data.rows.length > 0 ? (
-        <table className="ticket-table">
-          <thead>
-            <tr><th>#</th><th>Subjek</th><th>Peminta</th><th>Prioritas</th><th>Status</th></tr>
-          </thead>
-          <tbody>
-            {data.rows.map((row) => (
-              <tr key={row.id}>
-                <td>
-                  <Link to="/app/tickets/$number" params={{ number: String(row.number) }}>
-                    #{row.number}
-                  </Link>
-                </td>
-                <td>{row.subject}</td>
-                <td>{row.contactName ?? "—"}</td>
-                <td>{row.priority}</td>
-                <td>{row.status}</td>
-              </tr>
+    <div className="nh-inbox">
+      {/* Views panel — 232 px, seperti Next lama */}
+      <nav className="nh-views" aria-label="Tampilan tiket">
+        <div className="nh-views-group">Tampilan</div>
+        {VIEWS.map((v) => (
+          <a
+            key={v.key}
+            href={`/app/tickets?view=${v.key}`}
+            className={`nh-view${!teamViewId && view === v.key ? " active" : ""}`}
+          >
+            <span className="nh-view-name">{v.label}</span>
+            <span className="nh-view-count">{data?.counts?.[v.key] ?? 0}</span>
+          </a>
+        ))}
+        {(data?.savedViews?.length ?? 0) > 0 ? (
+          <>
+            <div className="nh-view-rule" />
+            <div className="nh-views-group">Tampilan tim</div>
+            {data?.savedViews?.map((v) => (
+              <a
+                key={v.id}
+                href={`/app/tickets?tv=${encodeURIComponent(v.id)}`}
+                className={`nh-view${teamViewId === v.id ? " active" : ""}`}
+              >
+                <span className="nh-view-name">{v.name}</span>
+                <span className="nh-view-count">{v.count ?? 0}</span>
+              </a>
             ))}
-          </tbody>
-        </table>
-      ) : null}
+          </>
+        ) : null}
+        <span className="nh-rail-spacer" />
+        <button type="button" className="nh-view-new" onClick={() => setModal("view")}>+ Tampilan baru</button>
+      </nav>
+
+      <section className="nh-inbox-main">
+        <div className="nh-inbox-head">
+          <h1 className="nh-inbox-title">{activeName}</h1>
+          <span className="nh-count-pill">{data?.total ?? 0}</span>
+          <span className="nh-head-spacer" />
+          <button type="button" className="nh-filter-btn" onClick={() => setModal("new")}>Tiket baru</button>
+          <Link to="/app/tickets/new" className="nh-filter-btn">Buka halaman penuh</Link>
+        </div>
+
+        {notice ? <p className="nh-error nh-inline-alert" role="alert">{notice}</p> : null}
+
+        <div className="nh-cards">
+          {data?.loadError ? (
+            <div className="nh-empty">
+              <div className="nh-empty-card">
+                <p className="nh-empty-title">Daftar tiket tidak tersedia</p>
+                <p className="nh-muted">Coba muat ulang halaman ini.</p>
+                <button type="button" className="nh-btn nh-btn-primary" onClick={load}>Coba lagi</button>
+              </div>
+            </div>
+          ) : data?.firstLaunch ? (
+            <div className="nh-empty">
+              <div className="nh-empty-card">
+                <span className="nh-empty-icon" aria-hidden="true">
+                  <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                    <path d="M3.5 7.5 12 13l8.5-5.5" />
+                  </svg>
+                </span>
+                <p className="nh-empty-title">Belum ada tiket di workspace ini.</p>
+                <button type="button" className="nh-btn nh-btn-primary" onClick={() => setModal("new")}>Buat tiket pertama</button>
+              </div>
+            </div>
+          ) : rows.length === 0 && data ? (
+            <div className="nh-empty">
+              <div className="nh-empty-card">
+                <p className="nh-empty-title">Tidak ada tiket di tampilan ini.</p>
+                <p className="nh-muted">Ubah tampilan atau filter untuk melihat tiket lain.</p>
+              </div>
+            </div>
+          ) : (
+            rows.map((row) => {
+              const sla = slaOf(row);
+              const tone = STATUS_TONE[row.status] ?? "open";
+              return (
+                <Link
+                  key={row.id}
+                  to="/app/tickets/$number"
+                  params={{ number: String(row.number) }}
+                  className="nh-card"
+                >
+                  <span className="nh-avatar" aria-hidden="true">{initials(row.contactName ?? "?")}</span>
+                  <span className="nh-card-body">
+                    <span className="nh-card-line">
+                      <span className="nh-card-num">#{row.number}</span>
+                      <span className="nh-card-subject">{row.subject}</span>
+                    </span>
+                    <span className="nh-card-excerpt">
+                      {[row.contactName, row.orgName, row.excerpt].filter(Boolean).join(" · ")}
+                    </span>
+                  </span>
+                  {PRIORITY_FLAGGED.has(row.priority) ? (
+                    <span className={`nh-pill nh-tone-${PRIORITY_TONE[row.priority] ?? "wait"}`}>
+                      <span className="nh-pill-dot" />{PRIORITY_LABEL[row.priority] ?? row.priority}
+                    </span>
+                  ) : null}
+                  {sla ? <span className={`nh-pill nh-tone-${sla.tone}`}>{sla.text}</span> : null}
+                  <span className={`nh-pill nh-tone-${tone}`}>
+                    <span className="nh-pill-dot" />{STATUS_LABEL[row.status] ?? row.status}
+                  </span>
+                  <span className="nh-activity">{relative(row.updatedAt)}</span>
+                </Link>
+              );
+            })
+          )}
+        </div>
+
+        <div className="nh-shortcuts">
+          <span><kbd>j</kbd><kbd>k</kbd> navigasi</span>
+          <span><kbd>↵</kbd> buka</span>
+          <span><kbd>x</kbd> pilih</span>
+          <span className="nh-kbd-spacer" />
+          <span><i className="nh-live-dot" /> data tersinkron</span>
+        </div>
+      </section>
 
       {modal === "new" ? (
         <Modal title="Tiket baru" onClose={() => setModal(null)}>
-          <form className="form" onSubmit={submitTicket}>
+          <form className="nh-form" onSubmit={submitTicket}>
             <label>Email peminta<input name="email" type="email" required /></label>
             <label>Nama<input name="name" type="text" /></label>
             <label>Subjek<input name="subject" type="text" required /></label>
@@ -120,19 +290,19 @@ export function TicketsPage() {
                 <option value="urgent">Mendesak</option>
               </select>
             </label>
-            <button type="submit" className="primary-button">Simpan</button>
+            <button type="submit" className="nh-btn nh-btn-primary">Simpan</button>
           </form>
         </Modal>
       ) : null}
       {modal === "view" ? (
         <Modal title="Tampilan baru" onClose={() => setModal(null)}>
-          <form className="form" onSubmit={submitView}>
+          <form className="nh-form" onSubmit={submitView}>
             <label>Nama tampilan<input name="name" type="text" required /></label>
-            <label className="check"><input name="shared" type="checkbox" value="team" /> Bagikan ke tim</label>
-            <button type="submit" className="primary-button">Simpan</button>
+            <label className="nh-check"><input name="shared" type="checkbox" value="team" /> Bagikan ke tim</label>
+            <button type="submit" className="nh-btn nh-btn-primary">Simpan</button>
           </form>
         </Modal>
       ) : null}
-    </section>
+    </div>
   );
 }

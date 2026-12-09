@@ -13,14 +13,16 @@ export function KbPage() {
     });
   }, []);
   return (
-    <section className="page">
-      <p className="eyebrow">Nathara HelpDesk</p>
+    <section className="nh-page">
+      <p className="nh-eyebrow">Nathara HelpDesk</p>
       <h1>Basis Pengetahuan</h1>
-      {data?.rows.length ? (
-        <ul>
-          {data.rows.map((a) => <li key={a.id}>{a.title}</li>)}
-        </ul>
-      ) : <p className="muted">Belum ada artikel.</p>}
+      <div className="nh-panel">
+        {data?.rows.length ? (
+          <ul>
+            {data.rows.map((a) => <li key={a.id}>{a.title}</li>)}
+          </ul>
+        ) : <p className="nh-muted">Belum ada artikel.</p>}
+      </div>
     </section>
   );
 }

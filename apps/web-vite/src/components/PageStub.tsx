@@ -4,13 +4,13 @@
  */
 export function PageStub({ title, section }: { title: string; section?: string }) {
   return (
-    <section className="page">
-      <p className="eyebrow">{section ?? "Nathara HelpDesk"}</p>
+    <div className="nh-page">
+      <p className="nh-eyebrow">{section ?? "Nathara HelpDesk"}</p>
       <h1>{title}</h1>
-      <p className="muted">
+      <p className="nh-muted">
         Halaman ini sudah terdaftar 1:1 dengan rute lama. Konten fungsional
         dipindah bertahap per-domain ke endpoint BE Hono.
       </p>
-    </section>
+    </div>
   );
 }

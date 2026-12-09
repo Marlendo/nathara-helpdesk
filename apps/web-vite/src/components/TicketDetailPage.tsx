@@ -41,22 +41,22 @@ export function TicketDetailPage() {
   };
 
   return (
-    <section className="page">
-      <p className="eyebrow">Nathara HelpDesk · Tiket</p>
-      {notice ? <p className="error" role="alert">{notice}</p> : null}
+    <section className="nh-page">
+      <p className="nh-eyebrow">Nathara HelpDesk · Tiket</p>
+      {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
       {detail ? (
         <>
-          <h1>#{detail.ticket.number} — {detail.ticket.subject}</h1>
-          <p className="muted">Status: {detail.ticket.status} · Prioritas: {detail.ticket.priority}</p>
-          <div className="thread">
+          <h1 className="nh-title">#{detail.ticket.number} — {detail.ticket.subject}</h1>
+          <p className="nh-muted">Status: {detail.ticket.status} · Prioritas: {detail.ticket.priority}</p>
+          <div className="nh-thread">
             {detail.messages.map((m) => (
-              <article key={m.id} className="message">
-                <p className="muted">{m.authorType} · {m.kind}</p>
+              <article key={m.id} className="nh-message">
+                <p className="nh-muted">{m.authorType} · {m.kind}</p>
                 <p>{m.bodyText}</p>
               </article>
             ))}
           </div>
-          <form className="form" onSubmit={reply}>
+          <form className="nh-form" onSubmit={reply}>
             <label>Balasan<textarea name="body" required /></label>
             <label>Jenis
               <select name="kind" defaultValue="public_reply">
@@ -72,7 +72,7 @@ export function TicketDetailPage() {
                 <option value="resolved">Selesai</option>
               </select>
             </label>
-            <button type="submit" className="primary-button">Kirim balasan</button>
+            <button type="submit" className="nh-btn nh-btn-primary">Kirim balasan</button>
           </form>
         </>
       ) : null}
