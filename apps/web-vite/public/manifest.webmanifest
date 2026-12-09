@@ -1,0 +1,17 @@
+{
+  "name": "Nathara HelpDesk",
+  "short_name": "HelpDesk",
+  "description": "Nathara HelpDesk — help desk internal Nathara.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b5f46",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

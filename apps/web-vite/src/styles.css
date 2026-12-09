@@ -1,0 +1,41 @@
+/* Nathara HelpDesk — self-host, tanpa font/image pihak ketiga (CSP connect-src 'self'). */
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nh-green: #0b5f46;
+  --nh-ink: #11211c;
+  --nh-muted: #51615b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #f4f6f5; color: var(--nh-ink); }
+a { color: var(--nh-green); }
+.app-header, .app-footer {
+  display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap;
+  padding: 1rem 1.5rem; background: #fff; border-bottom: 1px solid #e2e8e4;
+}
+.app-header .brand { font-weight: 700; font-size: 1.1rem; text-decoration: none; }
+.app-header nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+.app-main { padding: 1.5rem; max-width: 960px; margin: 0 auto; }
+.app-footer { border: 0; border-top: 1px solid #e2e8e4; font-size: .85rem; color: var(--nh-muted); }
+.page-head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: center; }
+.page-actions { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; color: var(--nh-muted); margin: 0 0 .25rem; }
+.muted { color: var(--nh-muted); }
+.fineprint { font-size: .8rem; color: var(--nh-muted); margin-top: 1.25rem; }
+.error { color: #a12b2b; background: #fdecec; padding: .6rem .8rem; border-radius: 6px; }
+.auth-page { display: flex; align-items: center; justify-content: center; min-height: 70vh; padding: 1.5rem; }
+.auth-card { background: #fff; border: 1px solid #e2e8e4; border-radius: 12px; padding: 2rem; max-width: 420px; width: 100%; }
+.primary-button, .secondary-button {
+  display: inline-block; border-radius: 8px; padding: .65rem 1rem; cursor: pointer;
+  font: inherit; text-decoration: none; border: 1px solid var(--nh-green);
+}
+.primary-button { background: var(--nh-green); color: #fff; }
+.secondary-button { background: #fff; color: var(--nh-green); }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(17,33,28,.5); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.modal { background: #fff; border-radius: 12px; width: min(560px, 100%); max-height: 85vh; overflow: auto; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.25rem; border-bottom: 1px solid #e2e8e4; }
+.modal-head h2 { margin: 0; font-size: 1.1rem; }
+.modal-body { padding: 1.25rem; }
+.form { display: grid; gap: .9rem; }
+.form label { display: grid; gap: .3rem; font-size: .9rem; }
+.form input, .form textarea { font: inherit; padding: .5rem; border: 1px solid #cbd5d0; border-radius: 6px; }
