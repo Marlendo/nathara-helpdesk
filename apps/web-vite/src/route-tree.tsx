@@ -23,6 +23,8 @@ import { LoginPage } from "./components/LoginPage";
 import { CallbackPage } from "./components/CallbackPage";
 import { ForbiddenPage } from "./components/ForbiddenPage";
 import { TicketsPage } from "./components/TicketsPage";
+import { TicketDetailPage } from "./components/TicketDetailPage";
+import { KbPage } from "./components/KbPage";
 import { fetchMe } from "./lib/auth";
 
 /** Guard client — hanya menerjemahkan status dari BE, tidak mengambil keputusan. */
@@ -117,7 +119,11 @@ const appLeaf = <P extends string>(path: P, title: string, section?: string) =>
 
 const appContacts = appLeaf("/app/contacts", "Kontak");
 const appContactId = appLeaf("/app/contacts/$id", "Detail Kontak");
-const appKb = appLeaf("/app/kb", "Basis Pengetahuan");
+const appKb = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/kb",
+  component: KbPage,
+});
 const appKbId = appLeaf("/app/kb/$id", "Artikel");
 const appOrganizations = appLeaf("/app/organizations", "Organisasi");
 const appOrganizationId = appLeaf("/app/organizations/$id", "Detail Organisasi");
@@ -166,7 +172,11 @@ const appTickets = createRoute({
   component: TicketsPage,
 });
 const appTicketsNew = appLeaf("/app/tickets/new", "Tiket Baru", "Tiket");
-const appTicketNumber = appLeaf("/app/tickets/$number", "Detail Tiket", "Tiket");
+const appTicketNumber = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/tickets/$number",
+  component: TicketDetailPage,
+});
 const appTicketsViewsNew = appLeaf("/app/tickets/views/new", "Tampilan Baru", "Tiket");
 
 /* ---------------- Portal /desk/* (5) ---------------- */

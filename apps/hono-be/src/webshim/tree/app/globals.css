@@ -1,0 +1,472 @@
+@import "tailwindcss";
+@import "@openhelpdesk/ui/tokens.css";
+@import "@openhelpdesk/ui/fonts.css";
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  /* Agent app density: 14 px */
+  font-size: 14px;
+  line-height: 1.45;
+  /* The mockups smooth the text: at this density Inter 600 visibly thickens
+     without it, and the 11–12.5 px labels no longer hold the same weight as
+     they do in the design. */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Product surfaces — what the mockups put on the document ----------
+ * `.ohd` is the root class of the agent workspace and administration mockups.
+ * What they declare globally lives here, scoped to that class: the customer
+ * portal has its own link convention (underlined at rest) and its own
+ * typography, and must not inherit this one. */
+
+/* Text link: accent, never underlined at rest; on hover the tint moves closer
+   to the opposite background — darker in light, lighter in dark — and the
+   underline appears. The dark hover is hardcoded: the mockup aims there for a
+   tint lighter than --acc-2, which has no token.
+ *
+ * An explicit class, not `.ohd a`. The mockups can put the rule on the tag
+ * because over there EVERY control is a <div>: the only <a> on a screen is a
+ * real link inside a sentence. Here table rows, navigation and icon buttons are
+ * <Link>, hence <a> — 37 of them on the inbox, against three text links in the
+ * whole product space. On the tag, the rule underlined navigation labels on
+ * hover: a flaw the mockup does not have. */
+.ohd-link {
+  color: var(--acc-2);
+  text-decoration: none;
+}
+
+.ohd-link:hover {
+  color: var(--acc);
+  text-decoration: underline;
+}
+
+[data-theme="dark"] .ohd-link {
+  color: var(--acc);
+}
+
+[data-theme="dark"] .ohd-link:hover {
+  color: #5bd3a8;
+}
+
+/* Scrollbars: a discreet hairline, never a grey gutter. The transparent border
+   in `content-box` thins the thumb without shrinking the grab area. */
+.ohd ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.ohd ::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background-clip: content-box;
+}
+
+/* ---------- Hover: the mockups' complete vocabulary ----------
+ * The mockups use only these reactions, and NONE of them is animated — no
+ * `transition` on a hover. The design's only two transitions are the switch's
+ * (.ohd-toggle). A `transition-colors` added here would be enough to make the
+ * difference felt on a dense list.
+ *
+ * `!important` is not laziness, it is what makes these classes reliable.
+ * Like the mockups, this screen is written with inline `style`: nearly every
+ * bordered button sets its `borderColor` there, and an inline declaration always
+ * beats a stylesheet `:hover`. Without `!important`, adding the class produces
+ * nothing — a mute hover, only noticed in use. The constraint would turn against
+ * the next button written in the house style.
+ * Elements that must ALSO paint their rest state (selected row, bordered
+ * thumbnail) go through a variable instead: --row-bg, --edge. */
+
+/* The default hover: table row, list item, ghost button, pill, icon button. */
+.ohd-hover:hover {
+  background: var(--sunk) !important;
+}
+
+/* Table row and navigation item: same reactions, but the element already
+   carries a rest background (--acc-t when selected). That background goes
+   through --row-bg and not through `style`, otherwise the inline declaration
+   would always beat the stylesheet's :hover and the row would stay inert. */
+.ohd-row {
+  background: var(--row-bg, transparent);
+}
+
+.ohd-row:hover {
+  background: var(--sunk) !important;
+}
+
+/* Bordered box — field, card: only the hairline reacts. */
+.ohd-hover-edge:hover {
+  border-color: var(--acc-b) !important;
+}
+
+/* Inbox card (AG-03): the mockup lifts the card on hover — brand hairline and a
+   soft drop shadow — and changes nothing else. The class was being applied with
+   no rule behind it, so the only visible reaction to the mouse was the keyboard
+   cursor moving, which is a different thing entirely. */
+.ohd-card {
+  transition:
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.ohd-card:hover {
+  border-color: var(--brand-b) !important;
+  box-shadow:
+    0 1px 2px rgba(13, 28, 23, 0.03),
+    0 8px 20px -12px rgba(13, 28, 23, 0.15) !important;
+}
+
+/* Bordered secondary button: hairline and label both go to the accent. */
+.ohd-hover-edge-ink:hover {
+  border-color: var(--acc-b) !important;
+  color: var(--acc-2) !important;
+}
+
+/* Selectable card (administration): hairline and background both go to the accent. */
+.ohd-hover-edge-fill:hover {
+  border-color: var(--acc-b) !important;
+  background: var(--acc-t) !important;
+}
+
+/* Attachment thumbnail (zoom-in cursor): hairline to the full accent. The rest
+   hairline comes through --edge, for the same reason as --row-bg above. */
+.ohd-hover-acc {
+  border: 1px solid var(--edge, var(--line));
+}
+
+.ohd-hover-acc:hover {
+  border-color: var(--acc) !important;
+}
+
+/* Keyboard focus: the mockups' ring — 2px of accent, offset by 2px.
+   `:has()` covers the box whose real field is hidden inside it (file drop): it
+   is the box we must see take focus, not the field. */
+.ohd-focus:focus-visible,
+.ohd-focus:has(:focus-visible) {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+/* V2 field: the focused state the mockups draw — the hairline turns brand and a
+   4px halo stands in for the ring. On `:focus`, not `:focus-visible`: this is a
+   field one types into, and clicking into it must look like tabbing into it.
+   `:focus-within` covers the box that borders a textarea or a toolbar. */
+.ohd-field:focus,
+.ohd-field:focus-within {
+  border-color: var(--brand) !important;
+  box-shadow: 0 0 0 4px var(--brand-t);
+  outline: none;
+}
+
+/* ---------- 34×20 switch ----------
+ * Track 34×20 radius 11, white 16 knob from left 2 to left 16, drop shadow
+ * 0 1px 3px. The design's only two transitions: the track on `background`, the
+ * knob on `left`, both at .15s.
+ *
+ * Expected: <label class="ohd-toggle"><input type="checkbox"><span class="ohd-knob"/>…
+ * The `input` stays in the flow (hidden, zero-sized) to keep native keyboard
+ * focus and labelling. */
+.ohd-toggle input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+.ohd-toggle .ohd-knob {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  /* As in the mockup: the switch always sits beside a label on two lines,
+     top-aligned. The 1px offset centres it on the first line's cap height
+     rather than on its leading. */
+  margin-top: 1px;
+  border-radius: 11px;
+  background: var(--line);
+  transition: background 0.15s;
+}
+
+.ohd-toggle .ohd-knob::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+  transition: left 0.15s;
+}
+
+.ohd-toggle input:checked + .ohd-knob {
+  background: var(--acc);
+}
+
+.ohd-toggle input:checked + .ohd-knob::after {
+  left: 16px;
+}
+
+.ohd-toggle input:focus-visible + .ohd-knob {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+/* The same switch, driven by `aria-checked`: screens whose state leaves through
+   a server action submit a <button role="switch">, not a checkbox.
+   The geometry must not be copied again at every call site for all that — that
+   is how the app's five switches had ended up differing (drop shadow missing
+   here, track transition missing there). */
+.ohd-switch {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: var(--line);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.ohd-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+  transition: left 0.15s;
+}
+
+.ohd-switch[aria-checked="true"] {
+  background: var(--acc);
+}
+
+.ohd-switch[aria-checked="true"]::after {
+  left: 16px;
+}
+
+/* ---------- Agent space design animations ---------- */
+@keyframes ohd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The mockup fades a --hi background back to transparent, alternating: the row
+   that just changed lights up then goes out. An opacity pulse would make the
+   text blink, which is not the same thing at all. */
+@keyframes ohd-flash {
+  from {
+    background: var(--hi);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+@keyframes ohd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Five durations, one per surface depth — from the viewer (.14s, it already
+   covers the whole screen) to the full screen (.25s). */
+.ohd-rise-viewer {
+  animation: ohd-rise 0.14s ease both;
+}
+
+.ohd-rise-fast {
+  animation: ohd-rise 0.16s ease both;
+}
+
+.ohd-rise {
+  animation: ohd-rise 0.2s ease both;
+}
+
+.ohd-rise-slow {
+  animation: ohd-rise 0.25s ease both;
+}
+
+.ohd-flash {
+  animation: ohd-flash 1.4s infinite alternate;
+}
+
+.ohd-spin {
+  animation: ohd-spin 0.8s linear infinite;
+}
+
+/* Keyboard key (⌘K, j, k, ↵…) */
+.ohd-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  padding: 1px 4px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--sunk);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+/* ---------- Article editor: the text renders as it will be published ---------- */
+.kb-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: var(--ink);
+  outline: none;
+  text-wrap: pretty;
+}
+
+.kb-prose > * {
+  margin: 0;
+}
+
+.kb-prose h2 {
+  margin-top: 10px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.kb-prose h3 {
+  margin-top: 4px;
+  font-size: 17.5px;
+  font-weight: 600;
+}
+
+/* Bullets and steps: the same markers as on the portal (numbered pill). */
+.kb-prose ul,
+.kb-prose ol {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.kb-prose ol {
+  counter-reset: kb-step;
+  gap: 11px;
+}
+
+.kb-prose li {
+  position: relative;
+  padding-left: 34px;
+}
+
+.kb-prose li > p {
+  margin: 0;
+}
+
+.kb-prose ul > li::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 12px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--acc);
+}
+
+.kb-prose ol > li {
+  counter-increment: kb-step;
+}
+
+.kb-prose ol > li::before {
+  content: counter(kb-step);
+  position: absolute;
+  left: 0;
+  top: 3px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--acc-t);
+  color: var(--acc);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.kb-prose blockquote {
+  padding: 15px 18px;
+  border-left: 3px solid var(--acc);
+  border-radius: 0 10px 10px 0;
+  background: var(--acc-t);
+  font-size: 15.5px;
+}
+
+.kb-prose pre {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  overflow-x: auto;
+}
+
+.kb-prose code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--sunk);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.kb-prose pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.kb-prose a {
+  color: var(--acc);
+  text-decoration: underline;
+}
+
+.kb-prose img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.kb-prose img.ProseMirror-selectednode {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+/* Prompt shown while the article is empty. */
+.kb-prose p.is-editor-empty:first-child::before {
+  content: "Write your article…";
+  float: left;
+  height: 0;
+  color: var(--ink-3);
+  pointer-events: none;
+}

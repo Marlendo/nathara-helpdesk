@@ -5,17 +5,14 @@ import { requestContext } from "./middlewares/request";
 import { authRoutes } from "./routes/auth";
 import { healthRoutes } from "./routes/health";
 import { legacyRoutes } from "./routes/legacy";
+import { actionRoutes } from "./routes/actions";
+import { loaderRoutes } from "./routes/loaders";
 
 export const app = new Hono();
 
 app.onError((err, c) => {
   if (err instanceof HTTPException) {
-    return errorResponse(
-      c,
-      err.status as unknown as ErrorStatus,
-      "http_error",
-      err.message,
-    );
+    return errorResponse(c, err.status as unknown as ErrorStatus, "http_error", err.message);
   }
   // Tidak mencetak body/header/token — hanya label ringkas.
   console.error("[hono-be] internal-error", err instanceof Error ? err.name : "unknown");
@@ -24,9 +21,10 @@ app.onError((err, c) => {
 
 app.use("*", requestContext);
 
-// Modul per-domain ditambahkan bertahap (auth sudah, tiket/kb/settings berikutnya).
 app.route("/v1/auth", authRoutes);
 app.route("/v1", healthRoutes);
+app.route("/v1", loaderRoutes);
+app.route("/v1/actions", actionRoutes);
 app.route("/", legacyRoutes);
 
 app.notFound((c) => errorResponse(c, 404, "not_found", "Tidak ditemukan."));

@@ -4,7 +4,14 @@
     "lib": ["ES2022"],
     "types": ["node"],
     "moduleResolution": "bundler",
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "@/*": ["./src/webshim/tree/*"],
+      "next/cache": ["./src/webshim/next-cache.ts"],
+      "next/headers": ["./src/webshim/next-headers.ts"],
+      "next/navigation": ["./src/webshim/next-navigation.ts"]
+    }
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/webshim/tree"]
 }

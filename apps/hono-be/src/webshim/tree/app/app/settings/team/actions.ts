@@ -1,0 +1,241 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { db, mailboxes, teamMembers, teams, tickets, users } from "@openhelpdesk/db";
+import { and, eq, inArray } from "@/lib/orm-shim";
+import { occupiedSeats, seatLimitFor } from "@/lib/entitlements";
+import { sendAgentInvite } from "@/lib/agent-invite";
+import { requireManager } from "../guard";
+
+
+/** ST-02 — Multi-email invitation (comma-separated) with a shared role. */
+export async function inviteAgents(formData: FormData) {
+  const { tenant } = await requireManager();
+  const emailsRaw = String(formData.get("emails") ?? "");
+  const role = String(formData.get("role") ?? "agent");
+  const safeRole = (["admin", "agent", "viewer"].includes(role) ? role : "agent") as
+    | "admin"
+    | "agent"
+    | "viewer";
+
+  const emails = emailsRaw
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+  if (emails.length === 0) return;
+
+  // Seat quota (cloud): paid invitations do not exceed the plan limit. Emails
+  // that are already known consume nothing — the insert below runs with
+  // onConflictDoNothing.
+  const limit = seatLimitFor(tenant);
+  if (limit !== null && safeRole !== "viewer") {
+    const existing = await db
+      .select({ email: users.email })
+      .from(users)
+      .where(and(eq(users.tenantId, tenant.id), inArray(users.email, emails)));
+    const known = new Set(existing.map((u) => u.email.toLowerCase()));
+    const fresh = emails.filter((e) => !known.has(e)).length;
+    if (fresh > 0 && (await occupiedSeats(tenant.id)) + fresh > limit) {
+      redirect("/app/settings/team?error=seats");
+    }
+  }
+
+  for (const email of emails) {
+    const localPart = email.split("@")[0] ?? email;
+    const name = localPart
+      .split(/[._-]+/)
+      .filter(Boolean)
+      .map((p) => p[0]!.toUpperCase() + p.slice(1))
+      .join(" ");
+    // returning() only yields the rows actually inserted: an address that is
+    // already a member gets no email.
+    const inserted = await db
+      .insert(users)
+      .values({ tenantId: tenant.id, email, name: name || email, role: safeRole, status: "invited" })
+      .onConflictDoNothing()
+      .returning({ id: users.id, email: users.email });
+    for (const row of inserted) {
+      await sendAgentInvite(tenant, row);
+    }
+  }
+
+  revalidatePath("/app/settings/team");
+  redirect("/app/settings/team?saved=1");
+}
+
+export async function updateAgentRole(formData: FormData) {
+  const { tenant, agent: me } = await requireManager();
+  const userId = String(formData.get("userId"));
+  const role = String(formData.get("role"));
+  if (userId === me.id) return; // you do not change your own role
+  if (!["owner", "admin", "agent", "viewer"].includes(role)) return;
+  if (role === "owner" && me.role !== "owner") return; // only an owner appoints an owner
+
+  const [target] = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.tenantId, tenant.id), eq(users.id, userId)));
+  if (!target) return;
+  if (target.role === "owner" && me.role !== "owner") return;
+
+  // Moving from viewer → a paid role: consumes a seat (cloud).
+  if (target.role === "viewer" && role !== "viewer" && target.status !== "disabled") {
+    const limit = seatLimitFor(tenant);
+    if (limit !== null && (await occupiedSeats(tenant.id)) >= limit) {
+      redirect("/app/settings/team?error=seats");
+    }
+  }
+
+  await db
+    .update(users)
+    .set({ role: role as "owner" | "admin" | "agent" | "viewer" })
+    .where(and(eq(users.tenantId, tenant.id), eq(users.id, userId)));
+  revalidatePath("/app/settings/team");
+}
+
+/** Deactivation: the agent's open tickets go back to unassigned (ST-02). */
+export async function toggleAgentActive(formData: FormData) {
+  const { tenant, agent: me } = await requireManager();
+  const userId = String(formData.get("userId"));
+  if (userId === me.id) return; // you do not deactivate yourself
+
+  const [target] = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.tenantId, tenant.id), eq(users.id, userId)));
+  if (!target) return;
+  if (target.role === "owner" && me.role !== "owner") return;
+
+  if (target.status === "disabled") {
+    // Reactivation: the seat must be available (cloud).
+    const limit = seatLimitFor(tenant);
+    if (limit !== null && target.role !== "viewer" && (await occupiedSeats(tenant.id)) >= limit) {
+      redirect("/app/settings/team?error=seats");
+    }
+    await db.update(users).set({ status: "active" }).where(eq(users.id, target.id));
+  } else {
+    await db.update(users).set({ status: "disabled" }).where(eq(users.id, target.id));
+    await db
+      .update(tickets)
+      .set({ assigneeId: null, updatedAt: new Date() })
+      .where(
+        and(
+          eq(tickets.tenantId, tenant.id),
+          eq(tickets.assigneeId, target.id),
+          inArray(tickets.status, ["new", "open", "waiting", "on_hold"]),
+        ),
+      );
+  }
+  revalidatePath("/app/settings/team");
+}
+
+/** Resending an invitation: new token, new email. */
+export async function resendInvite(formData: FormData) {
+  const { tenant } = await requireManager();
+  const userId = String(formData.get("userId"));
+  const [target] = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.tenantId, tenant.id), eq(users.id, userId)));
+  if (!target || target.status !== "invited") return;
+  await sendAgentInvite(tenant, { id: target.id, email: target.email });
+  revalidatePath("/app/settings/team");
+}
+
+/* ---------- Teams tab — CRUD teams / teamMembers ---------- */
+
+function memberIdsOf(formData: FormData): string[] {
+  return formData.getAll("memberIds").map(String).filter(Boolean);
+}
+
+export async function createTeam(formData: FormData) {
+  const { tenant } = await requireManager();
+  const name = String(formData.get("name") ?? "").trim().slice(0, 80);
+  if (!name) return;
+  const bhId = String(formData.get("businessHoursId") ?? "");
+
+  const [team] = await db
+    .insert(teams)
+    .values({ tenantId: tenant.id, name, businessHoursId: bhId || null })
+    .returning();
+
+  const memberIds = memberIdsOf(formData);
+  if (team && memberIds.length > 0) {
+    const valid = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.tenantId, tenant.id), inArray(users.id, memberIds)));
+    if (valid.length > 0) {
+      await db
+        .insert(teamMembers)
+        .values(valid.map((u) => ({ tenantId: tenant.id, teamId: team.id, userId: u.id })))
+        .onConflictDoNothing();
+    }
+  }
+
+  revalidatePath("/app/settings/team");
+  redirect("/app/settings/team?tab=teams&saved=1");
+}
+
+export async function updateTeam(formData: FormData) {
+  const { tenant } = await requireManager();
+  const teamId = String(formData.get("teamId") ?? "");
+  const name = String(formData.get("name") ?? "").trim().slice(0, 80);
+  const bhId = String(formData.get("businessHoursId") ?? "");
+  if (!teamId || !name) return;
+
+  const [team] = await db
+    .select()
+    .from(teams)
+    .where(and(eq(teams.tenantId, tenant.id), eq(teams.id, teamId)));
+  if (!team) return;
+
+  await db
+    .update(teams)
+    .set({ name, businessHoursId: bhId || null })
+    .where(eq(teams.id, team.id));
+
+  // Replaces the composition (members checked in the drawer).
+  await db.delete(teamMembers).where(eq(teamMembers.teamId, team.id));
+  const memberIds = memberIdsOf(formData);
+  if (memberIds.length > 0) {
+    const valid = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.tenantId, tenant.id), inArray(users.id, memberIds)));
+    if (valid.length > 0) {
+      await db
+        .insert(teamMembers)
+        .values(valid.map((u) => ({ tenantId: tenant.id, teamId: team.id, userId: u.id })))
+        .onConflictDoNothing();
+    }
+  }
+
+  revalidatePath("/app/settings/team");
+  redirect("/app/settings/team?tab=teams&saved=1");
+}
+
+export async function deleteTeam(formData: FormData) {
+  const { tenant } = await requireManager();
+  const teamId = String(formData.get("teamId") ?? "");
+  const [team] = await db
+    .select()
+    .from(teams)
+    .where(and(eq(teams.tenantId, tenant.id), eq(teams.id, teamId)));
+  if (!team) return;
+
+  // Detaches the non-cascading references before deletion.
+  await db
+    .update(tickets)
+    .set({ teamId: null })
+    .where(and(eq(tickets.tenantId, tenant.id), eq(tickets.teamId, team.id)));
+  await db
+    .update(mailboxes)
+    .set({ defaultTeamId: null })
+    .where(and(eq(mailboxes.tenantId, tenant.id), eq(mailboxes.defaultTeamId, team.id)));
+  await db.delete(teams).where(eq(teams.id, team.id));
+
+  revalidatePath("/app/settings/team");
+  redirect("/app/settings/team?tab=teams");
+}
