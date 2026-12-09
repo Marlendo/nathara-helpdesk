@@ -31,6 +31,16 @@ const ERROR_COPY: Record<string, string> = {
     "The interim sign-in route has been retired — please start again at Sign in.",
 };
 
+/**
+ * Revisi human 0012: bila SSO tidak membawa email (Lapis A+B kosong), BE
+ * menolak `email-missing` — tampilkan petunjuk spesifik di /login. Alasan
+ * tetap berkode (safeReason), TANPA email/token/sub di UI maupun log.
+ */
+const REASON_COPY: Record<string, string> = {
+  "email-missing":
+    "Your SSO account has no email — contact the HelpDesk admin to complete your SSO email.",
+};
+
 function SsoMark() {
   return (
     <svg
@@ -55,7 +65,7 @@ export function LoginPage() {
     /^[a-z0-9_.-]{1,64}$/i.test(reason) && reason !== "undefined" ? reason : "";
   const href = `/v1/auth/login${next ? `?next=${encodeURIComponent(next)}` : ""}`;
   const host = window.location.host;
-  const errorCopy = error ? (ERROR_COPY[error] ?? error) : null;
+  const errorCopy = error ? (REASON_COPY[safeReason] ?? ERROR_COPY[error] ?? error) : null;
 
   return (
     <main className="nh-login-page">

@@ -2,20 +2,21 @@
  * Auto-provision SSO — upsert `app.users` by `supabase_sub` (kolom aditif
  * migrasi `0030_sso_supabase_sub`) + audit log tiap login (sukses/gagal).
  *
- * Aturan (SA §4.5):
- * - Lookup `supabase_sub` → pakai baris yang ada.
- * - Lookup email → tautkan `supabase_sub` (sekali saja).
- * - Tanpa baris → buat baru HANYA bila klaim memenuhi guard admin/HELPDESK,
- *   role lokal `admin`, status `active`, tenant = tenant aktif.
- * - Email kosong → tolak provision. Nama kosong → prefix email.
- * - Selain guard → tolak (default deny), akun terprovision TANPA akses tidak
- *   dibuat otomatis — tolak di guard dengan 403 jelas.
+ * Aturan (SA §4.5 + revisi human 0012 — Fallback E DIBATALKAN TOTAL):
+ * - Email MUTLAK asli dari Lapis A (JWT terverifikasi) / Lapis B (userinfo
+ *   self). NOL alamat palsu: `users.email NOT NULL` hanya menerima email asli.
+ * - `sub` kosong → 403 `sub-missing`.
+ * - email kosong/tak valid pasca A+B → 403 `email-missing` fail-closed:
+ *   "hubungi admin — lengkapi email SSO". NOL akun dibuat, NOL tulis DB.
+ * - Guard `admin/HELPDESK` tetap exact + default deny.
+ * - Lookup `supabase_sub` → pakai baris yang ada; lookup email → tautkan
+ *   `supabase_sub` sekali saja; tanpa baris → buat baru `admin`/`active`.
  */
 
 import { and, eq } from "@openhelpdesk/db";
 import { auditEvents, db, tenants, users } from "@openhelpdesk/db";
 import { SSO_REQUIRED_ROLE, SSO_REQUIRED_SCOPE } from "./config";
-import { denySsoAccess } from "./verify";
+import { denySsoAccess, normalizeEmail } from "./verify";
 
 export type ProvisionInput = {
   sub: string;
@@ -59,11 +60,13 @@ async function auditLogin(input: {
 /**
  * Provision + guard. Mengembalikan baris `users` lokal yang boleh masuk, atau
  * melempar `SsoAccessDeniedError` (→ 403 jelas + audit denied).
+ *
+ * Email MUTLAK harus asli hasil Lapis A/B — bila kosong, tolak di sini. NOL
+ * fallback apa pun, NOL penulisan email palsu ke kolom `NOT NULL`.
  */
 export async function provisionSsoUser(input: ProvisionInput) {
-  const email = input.email.trim().toLowerCase();
-  // SETIAP jalur deny wajib meninggalkan `sso-auth-reject reason=...` — dulu
-  // cabang-cabang ini sunyi sehingga 403 tak bisa ditelusur dari docker logs.
+  const email = normalizeEmail(input.email);
+  // SETIAP jalur deny wajib meninggalkan `sso-auth-reject reason=...`.
   if (!input.sub) denySsoAccess("sub-missing");
   if (!email) denySsoAccess("email-missing", input.sub);
   if (!guardOk(input.role, input.scope)) {
@@ -115,7 +118,7 @@ export async function provisionSsoUser(input: ProvisionInput) {
     return { ...existing, email, name };
   }
 
-  // 2. email dikenal, sub belum tertaut → tautkan sekali saja.
+  // 2. email asli dikenal, sub belum tertaut → tautkan sekali saja.
   const [byEmail] = await db
     .select()
     .from(users)
@@ -167,7 +170,7 @@ export async function provisionSsoUser(input: ProvisionInput) {
     return { ...byEmail, email, name };
   }
 
-  // 3. Baru — HANYA klaim admin/HELPDESK (dijamin guard di atas).
+  // 3. Baru — HANYA email asli + guard admin/HELPDESK (dijamin di atas).
   const [created] = await db
     .insert(users)
     .values({

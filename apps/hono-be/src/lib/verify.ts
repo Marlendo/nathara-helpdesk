@@ -52,6 +52,13 @@ export type SsoDenyReason =
 export const SSO_FORBIDDEN_MESSAGE =
   "Your account has no HelpDesk access — contact the HelpDesk admin.";
 
+/**
+ * Revisi human 0012: email asli wajib. Bila Lapis A+B tetap kosong, 403
+ * `email-missing` fail-closed dengan petunjuk jelas (tanpa PII di log/body).
+ */
+export const SSO_EMAIL_MISSING_MESSAGE =
+  "Your SSO account has no email — contact the HelpDesk admin to complete your SSO email.";
+
 export class SsoAccessDeniedError extends Error {
   readonly reason: SsoDenyReason;
   readonly sub?: string;
@@ -232,6 +239,62 @@ function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
 
+/* ---------- Email — Lapis A (SA-HelpDesk 0012 §4.2) ---------- */
+
+/** Batas panjang alamat email (≤ 320). */
+const EMAIL_MAX_LEN = 320;
+/** Satu `@` + domain bertitik. Regex ini juga memaksa `preferred_username` berbentuk email. */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Normalisasi + validasi satu kandidat email: `trim().toLowerCase()`, tolak
+ * panjang > 320 dan bentuk bukan email. Kandidat tak valid → `""` (lanjut ke
+ * kandidat berikutnya). TIDAK pernah mencatat nilai kandidat — PII.
+ */
+export function normalizeEmail(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const email = value.trim().toLowerCase();
+  if (!email || email.length > EMAIL_MAX_LEN) return "";
+  return EMAIL_RE.test(email) ? email : "";
+}
+
+/**
+ * Lapis A (§4.2): kandidat email berurutan, PERTAMA yang valid menang.
+ * Sumber = JWT terverifikasi (`payload`) lalu body edge (`data`), tanpa network.
+ * 1 `payload.email` · 2 `user_metadata.email`/`app_metadata.email` · 3 `emails[]`
+ * · 4 `upn` · 5 `preferred_username` (wajib mengandung `@`) · 6 `data.user.email`.
+ */
+export function extractEmail(payload: Record<string, unknown>, data?: unknown): string {
+  const candidates: Array<() => string> = [
+    () => normalizeEmail(payload.email),
+    () => normalizeEmail(readClaim(payload, "user_metadata.email")),
+    () => normalizeEmail(readClaim(payload, "app_metadata.email")),
+    () => {
+      const emails = payload.emails;
+      if (!Array.isArray(emails)) return "";
+      for (const item of emails) {
+        const email = normalizeEmail(item);
+        if (email) return email;
+      }
+      return "";
+    },
+    () => normalizeEmail(payload.upn),
+    () => normalizeEmail(payload.preferred_username),
+    () => {
+      const obj = data && typeof data === "object" ? (data as Record<string, unknown>) : null;
+      const user = obj?.user;
+      return user && typeof user === "object"
+        ? normalizeEmail((user as Record<string, unknown>).email)
+        : "";
+    },
+  ];
+  for (const candidate of candidates) {
+    const email = candidate();
+    if (email) return email;
+  }
+  return "";
+}
+
 /**
  * Scope: kandidat berurutan, PERTAMA yang "ada" menang. Terima string | string[];
  * token hasil split dibandingkan per-token `=== "HELPDESK"` (BUKAN substring).
@@ -350,7 +413,8 @@ async function verifyInner(token: string): Promise<VerifiedClaims> {
     // reason berkode saja — JANGAN log nilai klaim/email/sub/token (SA-0011 §4.2.5).
     denySsoAccess(mapped.reason, payload.sub, "role-scope");
   }
-  const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
+  // Lapis A: ekstraksi luas dari klaim terverifikasi (§4.2). NOL network di sini.
+  const email = extractEmail(payload);
   const name =
     (typeof payload.name === "string" && payload.name.trim()) ||
     (typeof payload.preferred_username === "string" && payload.preferred_username.trim()) ||

@@ -18,7 +18,11 @@ import {
   createState,
   exchangeAuthCode,
 } from "../lib/flow";
-import { SsoAccessDeniedError, SSO_FORBIDDEN_MESSAGE } from "../lib/verify";
+import {
+  SsoAccessDeniedError,
+  SSO_EMAIL_MISSING_MESSAGE,
+  SSO_FORBIDDEN_MESSAGE,
+} from "../lib/verify";
 import {
   clearSsoFlowCookies,
   clearSsoSessionCookie,
@@ -150,9 +154,14 @@ authRoutes.post(
           ssoAuthReject("provision-reject", { status: 403, reason: err.reason });
         }
         // reason ikut ke body → FE CallbackPage meneruskannya ke ?reason=...
-        return errorResponse(c, 403, "forbidden", SSO_FORBIDDEN_MESSAGE, {
-          reason: err.reason,
-        });
+        // email-missing dapat copy spesifik: admin harus melengkapi email SSO.
+        return errorResponse(
+          c,
+          403,
+          "forbidden",
+          err.reason === "email-missing" ? SSO_EMAIL_MISSING_MESSAGE : SSO_FORBIDDEN_MESSAGE,
+          { reason: err.reason },
+        );
       }
       auditReject("jwt-invalid", { reason: "exchange-failed" });
       return errorResponse(c, 401, "sso_failed", "Pertukaran SSO gagal. Silakan coba lagi.");

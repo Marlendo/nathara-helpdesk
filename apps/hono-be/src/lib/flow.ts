@@ -15,7 +15,13 @@
 import { createHash, randomBytes } from "node:crypto";
 import { getSsoConfig, ssoCallbackUrl } from "./config";
 import { ssoAuthReject } from "./reject-log";
-import { SsoJwtError, verifySupabaseJwt, type VerifiedClaims } from "./verify";
+import {
+  extractEmail,
+  normalizeEmail,
+  SsoJwtError,
+  verifySupabaseJwt,
+  type VerifiedClaims,
+} from "./verify";
 
 function b64url(bytes: Uint8Array): string {
   return Buffer.from(bytes).toString("base64url");
@@ -91,6 +97,83 @@ function exchangeSubFrom(data: unknown): string {
   return "";
 }
 
+/** Timeout keras Lapis B — ±5 dtk, TANPA retry. */
+const USERINFO_TIMEOUT_MS = 5_000;
+
+/**
+ * Lapis B (SA-HelpDesk 0012 §4.3): userinfo self
+ * `GET {SUPABASE_URL}/auth/v1/user` dengan `apikey: anonKey` + Bearer token
+ * milik user yang baru di-exchange. TANPA kunci istimewa/privilese, TANPA
+ * apikey lain, SATU GET, `cache: no-store`, timeout 5 dtk, TANPA retry.
+ *
+ * Gagal / timeout / non-200 / JSON tanpa email valid → `""` (provision yang
+ * memutuskan Fallback E). sub respons bila ada WAJIB cocok — mismatch → tolak
+ * `sub-mismatch`, provisioning tidak boleh dipanggil. Satu baris
+ * `sso-auth-reject` berkode per kegagalan, TANPA email/sub/token mentah.
+ */
+export async function fetchUserinfoEmail(
+  accessToken: string,
+  expectedSub: string,
+): Promise<string> {
+  const config = getSsoConfig();
+  if (!config.anonKey) return "";
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), USERINFO_TIMEOUT_MS);
+  try {
+    const res = await fetch(`${config.supabaseUrl}/auth/v1/user`, {
+      method: "GET",
+      headers: {
+        apikey: config.anonKey,
+        Authorization: `Bearer ${accessToken}`,
+        accept: "application/json",
+      },
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      ssoAuthReject("userinfo-error", { status: res.status, reason: "userinfo-http" });
+      return "";
+    }
+
+    let body: unknown = null;
+    try {
+      body = await res.json();
+    } catch {
+      body = null; // response bukan JSON → anggap kosong
+    }
+    const obj = body && typeof body === "object" ? (body as Record<string, unknown>) : null;
+
+    // Pola sama seperti exchangeSubFrom (flow.ts:83-92) + cek sub-mismatch.
+    const returnedSub = exchangeSubFrom(obj);
+    if (returnedSub && returnedSub !== expectedSub) {
+      ssoAuthReject("sub-mismatch");
+      throw new SsoJwtError("sub userinfo tidak cocok dengan sub JWT", "sub-mismatch");
+    }
+
+    const userMeta = obj?.user_metadata;
+    const fromMeta =
+      userMeta && typeof userMeta === "object"
+        ? normalizeEmail((userMeta as Record<string, unknown>).email)
+        : "";
+    const email = obj ? normalizeEmail(obj.email) : "";
+    const result = email || fromMeta;
+    if (!result) ssoAuthReject("userinfo-empty");
+    return result;
+  } catch (err) {
+    if (err instanceof SsoJwtError) throw err; // mismatch sudah dilog, jangan di-duplikat
+    ssoAuthReject("userinfo-error", {
+      reason:
+        err instanceof Error && err.name === "AbortError"
+          ? "userinfo-timeout"
+          : "userinfo-network",
+    });
+    return "";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function postJson(
   url: string,
   headers: Record<string, string>,
@@ -122,20 +205,13 @@ async function verifyExchange(
     ssoAuthReject("sub-mismatch");
     throw new SsoJwtError("sub hasil exchange tidak cocok dengan sub JWT", "sub-mismatch");
   }
-  const exchangeEmail =
-    data && typeof data === "object"
-      ? (() => {
-          const user = (data as Record<string, unknown>).user;
-          if (user && typeof user === "object") {
-            const email = (user as Record<string, unknown>).email;
-            return typeof email === "string" ? email : "";
-          }
-          return "";
-        })()
-      : "";
-  // Kanonis = klaim JWT terverifikasi signature; email respons endpoint hanya
-  // fallback (keduanya terbitan IdP via TLS + cek `sub` di atas).
-  return { claims, email: claims.email || exchangeEmail };
+  // A: klaim luas (verify.ts) → kandidat #6 `data.user.email` dari body edge,
+  // semua tanpa network. `{}` sengaja dipakai agar hanya kandidat #6 yang jalan.
+  const fromA = claims.email || extractEmail({}, data);
+  // B: userinfo self HANYA bila A masih kosong. Gagal/empty → "" → provision
+  // yang memutuskan Fallback E (guard tetap default-deny).
+  const email = fromA || (await fetchUserinfoEmail(accessToken, claims.sub));
+  return { claims, email };
 }
 
 /**

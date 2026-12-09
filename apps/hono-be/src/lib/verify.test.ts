@@ -5,7 +5,7 @@
  * hilir tetap exact (token-boundary, bukan substring).
  */
 import { describe, expect, it } from "vitest";
-import { checkRoleScope, extractStringList } from "./verify";
+import { checkRoleScope, extractEmail, extractStringList, normalizeEmail } from "./verify";
 
 const check = (payload: Record<string, unknown>) =>
   checkRoleScope(payload, "role", "scope");
@@ -125,5 +125,87 @@ describe("checkRoleScope — yang DITOLAK (default deny)", () => {
       ok: false,
       reason: "claim-shape",
     });
+  });
+});
+
+/* ---------- SA-0012 Lapis A — ekstraksi email tanpa network ---------- */
+
+describe("normalizeEmail — validasi kandidat (§4.2)", () => {
+  it("trim + lowercase untuk email sah", () => {
+    expect(normalizeEmail("  Ardhana332@Example.COM  ")).toBe("ardhana332@example.com");
+  });
+
+  it("kandidat tak valid jadi '' (tidak melempar, tidak dicatat)", () => {
+    expect(normalizeEmail("ardhana332")).toBe("");
+    expect(normalizeEmail("a@b")).toBe("");
+    expect(normalizeEmail("a b@example.com")).toBe("");
+    expect(normalizeEmail("a@@example.com")).toBe("");
+    expect(normalizeEmail(42)).toBe("");
+    expect(normalizeEmail(null)).toBe("");
+    expect(normalizeEmail({})).toBe("");
+  });
+
+  it("batas panjang 320 (inklusif), 321 ditolak", () => {
+    expect(normalizeEmail(`${"a".repeat(316)}@b.c`)).toHaveLength(320);
+    expect(normalizeEmail(`${"a".repeat(317)}@b.c`)).toBe("");
+  });
+});
+
+describe("extractEmail — prioritas kandidat berurutan (§4.2)", () => {
+  it("prioritas 1: payload.email menang", () => {
+    expect(
+      extractEmail({
+        email: " Top@Example.com ",
+        upn: "upn@example.com",
+        user_metadata: { email: "meta@example.com" },
+      }),
+    ).toBe("top@example.com");
+  });
+
+  it("prioritas 2: user_metadata lalu app_metadata", () => {
+    expect(extractEmail({ user_metadata: { email: " U@EX.com " } })).toBe("u@ex.com");
+    expect(extractEmail({ app_metadata: { email: "A@EX.com" } })).toBe("a@ex.com");
+    expect(
+      extractEmail({
+        user_metadata: { email: "u@ex.com" },
+        app_metadata: { email: "a@ex.com" },
+      }),
+    ).toBe("u@ex.com");
+  });
+
+  it("prioritas 3: emails[] — elemen string valid pertama", () => {
+    expect(extractEmail({ emails: ["invalid", "  SECOND@EX.com  ", "third@ex.com"] })).toBe(
+      "second@ex.com",
+    );
+    expect(extractEmail({ emails: [42, null, "x@ex.com"] })).toBe("x@ex.com");
+    expect(extractEmail({ emails: "bukan-array" })).toBe("");
+  });
+
+  it("prioritas 4/5: upn, lalu preferred_username yang berbentuk email saja", () => {
+    expect(extractEmail({ upn: "UPN@EX.com", preferred_username: "p@ex.com" })).toBe(
+      "upn@ex.com",
+    );
+    expect(extractEmail({ preferred_username: "  P@EX.com " })).toBe("p@ex.com");
+    // preferred_username non-email dilewati → lanjut ke kandidat berikutnya.
+    expect(
+      extractEmail({ preferred_username: "ardhana332" }, { user: { email: "edge@ex.com" } }),
+    ).toBe("edge@ex.com");
+  });
+
+  it("prioritas 6: data.user.email terakhir (fallback lama flow.ts)", () => {
+    expect(extractEmail({}, { user: { email: " EDGE@EX.com " } })).toBe("edge@ex.com");
+    expect(extractEmail({}, { user: { email: "invalid" } })).toBe("");
+    expect(extractEmail({}, null)).toBe("");
+    expect(extractEmail({}, { user: null })).toBe("");
+  });
+
+  it("kandidat atas invalid → jatuh ke kandidat valid berikutnya", () => {
+    expect(
+      extractEmail({ email: "tidak-email", user_metadata: { email: "fallback@ex.com" } }),
+    ).toBe("fallback@ex.com");
+  });
+
+  it("semua kandidat gagal → '' (provision yang putuskan Fallback E)", () => {
+    expect(extractEmail({ email: "x", upn: "y" }, { user: { email: "z" } })).toBe("");
   });
 });

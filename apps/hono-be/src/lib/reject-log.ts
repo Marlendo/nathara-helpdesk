@@ -14,7 +14,9 @@ export type RejectLabel =
   | "state-mismatch"
   | "throttle-429"
   | "role-scope"
-  | "provision-reject";
+  | "provision-reject"
+  | "userinfo-empty"
+  | "userinfo-error";
 
 function safeCode(value: string): string {
   return /^[a-z0-9_.-]{1,64}$/i.test(value) ? value : "unknown";
