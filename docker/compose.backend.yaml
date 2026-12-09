@@ -1,0 +1,33 @@
+# Nathara HelpDesk — BE Hono, compose APP SAJA (PROD-efektif, TARGET_ENV=staging).
+#
+# DILARANG db/redis/storage per-app: reuse `staging-postgres-18` + `staging-redis`
+# via network external `staging-shared`; storage = Cloudflare R2 bucket
+# `nathara-helpdesk` (kredensial HANYA file env VPS chmod 600).
+# TIDAK publish port: nginx mencapai container via DNS `helpdesk-backend:3000`.
+# SEED_DEMO=false eksplisit — tanpa data demo di PROD-efektif.
+
+name: nathara-helpdesk-be
+
+services:
+  helpdesk-backend:
+    container_name: helpdesk-backend
+    build:
+      context: ..
+      dockerfile: apps/hono-be/Dockerfile
+      target: be
+    env_file:
+      - ${APP_ENV_FILE:-/home/marlendo/staging/docker/helpdesk.env}
+    environment:
+      SEED_DEMO: "false"
+      NODE_ENV: production
+      PORT: "3000"
+      BASE_DOMAIN: help-desk.nathara.ac.id
+      DEFAULT_TENANT_SLUG: helpdesk
+      MAIL_FROM: support@help-desk.nathara.ac.id
+    networks:
+      - staging-shared
+    restart: unless-stopped
+
+networks:
+  staging-shared:
+    external: true
