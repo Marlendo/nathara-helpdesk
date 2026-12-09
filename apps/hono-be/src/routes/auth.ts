@@ -10,6 +10,7 @@ import { requireSso } from "../middlewares/auth";
 import { csrfGuard } from "../middlewares/csrf";
 import { errorResponse } from "../lib/errors";
 import { auditReject } from "../lib/audit";
+import { ssoAuthReject } from "../lib/reject-log";
 import { getSsoConfig, requireSsoConfig } from "../lib/config";
 import {
   buildAuthorizeUrl,
@@ -17,7 +18,7 @@ import {
   createState,
   exchangeAuthCode,
 } from "../lib/flow";
-import { SsoAccessDeniedError } from "../lib/verify";
+import { SsoAccessDeniedError, SSO_FORBIDDEN_MESSAGE } from "../lib/verify";
 import {
   clearSsoFlowCookies,
   clearSsoSessionCookie,
@@ -144,12 +145,14 @@ authRoutes.post(
       return res;
     } catch (err) {
       if (err instanceof SsoAccessDeniedError) {
-        return errorResponse(
-          c,
-          403,
-          "forbidden",
-          "Akun Anda tidak memiliki akses HelpDesk — hubungi admin HelpDesk.",
-        );
+        // Jamin satu baris log juga untuk throw site baru yang lupa mencatat.
+        if (!err.logged) {
+          ssoAuthReject("provision-reject", { status: 403, reason: err.reason });
+        }
+        // reason ikut ke body → FE CallbackPage meneruskannya ke ?reason=...
+        return errorResponse(c, 403, "forbidden", SSO_FORBIDDEN_MESSAGE, {
+          reason: err.reason,
+        });
       }
       auditReject("jwt-invalid", { reason: "exchange-failed" });
       return errorResponse(c, 401, "sso_failed", "Pertukaran SSO gagal. Silakan coba lagi.");

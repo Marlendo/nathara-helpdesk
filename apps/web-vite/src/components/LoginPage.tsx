@@ -13,7 +13,11 @@ function query(name: string): string {
   return new URLSearchParams(window.location.search).get(name) ?? "";
 }
 
-/** Sama seperti ERROR_COPY di Next lama — kode error tetap dari BE. */
+/**
+ * Sama PERSIS seperti ERROR_COPY di Next lama (`apps/web/src/app/login/login-form.tsx`)
+ * — satu bahasa (EN) di seluruh copy /login, tidak campur ID/EN. Kode error tetap
+ * dari BE; reason (bila ada) ditampilkan terpisah sebagai petunjuk berkode.
+ */
 const ERROR_COPY: Record<string, string> = {
   "not-a-member": "Your account has no access to this workspace.",
   forbidden: "Your account has no HelpDesk access — contact the HelpDesk admin.",
@@ -46,6 +50,9 @@ function SsoMark() {
 export function LoginPage() {
   const next = query("next");
   const error = query("error");
+  const reason = query("reason");
+  const safeReason =
+    /^[a-z0-9_.-]{1,64}$/i.test(reason) && reason !== "undefined" ? reason : "";
   const href = `/v1/auth/login${next ? `?next=${encodeURIComponent(next)}` : ""}`;
   const host = window.location.host;
   const errorCopy = error ? (ERROR_COPY[error] ?? error) : null;
@@ -65,6 +72,11 @@ export function LoginPage() {
           {errorCopy ? (
             <p className="nh-login-error" role="alert">
               {errorCopy}
+            </p>
+          ) : null}
+          {safeReason ? (
+            <p className="nh-login-reason" aria-label="SSO rejection reason">
+              Reason: {safeReason}
             </p>
           ) : null}
           <a className="nh-login-sso" href={href}>

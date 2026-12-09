@@ -20,7 +20,7 @@ import {
   requireSsoConfig,
   type SsoConfig,
 } from "./config";
-import { ssoAuthReject } from "./reject-log";
+import { ssoAuthReject, type RejectLabel } from "./reject-log";
 
 export class SsoJwtError extends Error {
   /** Kode stabil untuk label log — bukan pesan upstream yang bebas. */
@@ -32,15 +32,52 @@ export class SsoJwtError extends Error {
   }
 }
 
+/**
+ * Alasan deny yang STABIL dan aman untuk log/query (regex `safeCode` di reject-log).
+ * BUKAN pesan bebas dari IdP — tidak ada email/sub/token di sini.
+ */
+export type SsoDenyReason =
+  | "sub-missing"
+  | "email-missing"
+  | "role-mismatch"
+  | "scope-missing"
+  | "claim-shape"
+  | "tenant-missing"
+  | "account-disabled"
+  | "email-bound"
+  | "provision-failed"
+  | "unspecified";
+
+/** Copy user-facing = SAMA PERSIS dengan Next lama (EN), bukan campuran ID/EN. */
+export const SSO_FORBIDDEN_MESSAGE =
+  "Your account has no HelpDesk access — contact the HelpDesk admin.";
+
 export class SsoAccessDeniedError extends Error {
+  readonly reason: SsoDenyReason;
   readonly sub?: string;
-  constructor(reason?: string, sub?: string) {
-    super(
-      `[sso] Akun Anda tidak memiliki akses HelpDesk — hubungi admin HelpDesk.${reason ? ` (${reason})` : ""}`,
-    );
+  /** Sudah ada satu baris sso-auth-reject di titik asal (elak duplikat log). */
+  logged = false;
+  constructor(reason: SsoDenyReason = "unspecified", sub?: string) {
+    super(`[sso] ${SSO_FORBIDDEN_MESSAGE} (${reason})`);
     this.name = "SsoAccessDeniedError";
+    this.reason = reason;
     this.sub = sub;
   }
+}
+
+/**
+ * Satu pintu untuk SEMUA jalur forbidden: catat `sso-auth-reject` + reason lalu
+ * lempar. Dipakai verify maupun provision supaya tidak ada cabang 403 sunyi.
+ */
+export function denySsoAccess(
+  reason: SsoDenyReason,
+  sub?: string,
+  label: RejectLabel = "provision-reject",
+): never {
+  const err = new SsoAccessDeniedError(reason, sub);
+  err.logged = true;
+  ssoAuthReject(label, { status: 403, reason });
+  throw err;
 }
 
 export type VerifiedClaims = {
@@ -311,8 +348,7 @@ async function verifyInner(token: string): Promise<VerifiedClaims> {
   const mapped = checkRoleScope(payload, config.roleClaim, config.scopeClaim);
   if (!mapped.ok) {
     // reason berkode saja — JANGAN log nilai klaim/email/sub/token (SA-0011 §4.2.5).
-    ssoAuthReject("role-scope", { reason: mapped.reason });
-    throw new SsoAccessDeniedError("klaim role/scope bukan admin+HELPDESK exact", payload.sub);
+    denySsoAccess(mapped.reason, payload.sub, "role-scope");
   }
   const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
   const name =

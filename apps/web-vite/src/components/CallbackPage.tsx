@@ -15,8 +15,15 @@ export function CallbackPage() {
     // Buang ?code&state dari URL & history SEGERA (R8).
     window.history.replaceState({}, document.title, "/auth/callback");
 
-    const fail = (why: string) => {
-      window.location.assign(`/login?error=${encodeURIComponent(why)}`);
+    // reason berkode dari BE (details.reason) — dipakai untuk ?reason= di /login
+    // supaya laporan/user bisa menyebut cabang deny tanpa membaca docker logs.
+    const safeReason = (value: unknown): string =>
+      typeof value === "string" && /^[a-z0-9_.-]{1,64}$/i.test(value) ? value : "";
+
+    const fail = (why: string, reason = "") => {
+      const query = new URLSearchParams({ error: why });
+      if (why === "forbidden" && reason) query.set("reason", reason);
+      window.location.assign(`/login?${query.toString()}`);
     };
 
     if (error || !code || !state) {
@@ -36,13 +43,23 @@ export function CallbackPage() {
         settled = true;
         if (!res.ok) {
           let why = "sso-failed";
+          let reason = "";
           try {
-            const body = (await res.json()) as { error?: { code?: string } };
-            if (body.error?.code === "forbidden") why = "forbidden";
+            const body = (await res.json()) as {
+              error?: {
+                code?: string;
+                reason?: string;
+                details?: { reason?: string };
+              };
+            };
+            if (body.error?.code === "forbidden") {
+              why = "forbidden";
+              reason = safeReason(body.error.details?.reason ?? body.error.reason);
+            }
           } catch {
             /* respons bukan JSON */
           }
-          fail(why);
+          fail(why, reason);
           return;
         }
         const body = (await res.json()) as { next?: string };

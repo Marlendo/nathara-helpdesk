@@ -13,7 +13,8 @@ export type RejectLabel =
   | "sub-mismatch"
   | "state-mismatch"
   | "throttle-429"
-  | "role-scope";
+  | "role-scope"
+  | "provision-reject";
 
 function safeCode(value: string): string {
   return /^[a-z0-9_.-]{1,64}$/i.test(value) ? value : "unknown";
@@ -28,5 +29,7 @@ export function ssoAuthReject(
     parts.push(`status=${detail.status}`);
   }
   if (detail.reason) parts.push(`reason=${safeCode(detail.reason)}`);
-  console.warn(`[sso] ${parts.join(" ")}`);
+  // stdout (bukan stderr): docker logs helpdesk-backend harus selalu menampilkan
+  // baris ini tanpa bergantung pada filter level/stream collector mana pun.
+  console.log(`[sso] ${parts.join(" ")}`);
 }

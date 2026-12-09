@@ -15,8 +15,7 @@
 import { and, eq } from "@openhelpdesk/db";
 import { auditEvents, db, tenants, users } from "@openhelpdesk/db";
 import { SSO_REQUIRED_ROLE, SSO_REQUIRED_SCOPE } from "./config";
-import { ssoAuthReject } from "./reject-log";
-import { SsoAccessDeniedError } from "./verify";
+import { denySsoAccess } from "./verify";
 
 export type ProvisionInput = {
   sub: string;
@@ -63,19 +62,22 @@ async function auditLogin(input: {
  */
 export async function provisionSsoUser(input: ProvisionInput) {
   const email = input.email.trim().toLowerCase();
-  if (!input.sub) throw new SsoAccessDeniedError("sub kosong");
-  if (!email) throw new SsoAccessDeniedError("email IdP kosong", input.sub);
+  // SETIAP jalur deny wajib meninggalkan `sso-auth-reject reason=...` — dulu
+  // cabang-cabang ini sunyi sehingga 403 tak bisa ditelusur dari docker logs.
+  if (!input.sub) denySsoAccess("sub-missing");
+  if (!email) denySsoAccess("email-missing", input.sub);
   if (!guardOk(input.role, input.scope)) {
     // Nilai di sini SUDAH ternormalisasi verify → tak mungkin `claim-shape`.
-    ssoAuthReject("role-scope", {
-      reason: input.role !== SSO_REQUIRED_ROLE ? "role-mismatch" : "scope-missing",
-    });
-    throw new SsoAccessDeniedError("klaim role/scope bukan admin+HELPDESK exact", input.sub);
+    denySsoAccess(
+      input.role !== SSO_REQUIRED_ROLE ? "role-mismatch" : "scope-missing",
+      input.sub,
+      "role-scope",
+    );
   }
 
   const slug = process.env.DEFAULT_TENANT_SLUG?.trim() || "helpdesk";
   const [tenant] = await db.select().from(tenants).where(eq(tenants.slug, slug));
-  if (!tenant) throw new SsoAccessDeniedError(`tenant "${slug}" tidak ada`, input.sub);
+  if (!tenant) denySsoAccess("tenant-missing", input.sub);
 
   const name =
     (input.name?.trim() || "").slice(0, 120) || email.split("@")[0] || "SSO User";
@@ -96,7 +98,7 @@ export async function provisionSsoUser(input: ProvisionInput) {
         ok: false,
         reason: "akun nonaktif/tenant lain",
       });
-      throw new SsoAccessDeniedError("akun nonaktif", input.sub);
+      denySsoAccess("account-disabled", input.sub);
     }
     await db
       .update(users)
@@ -130,7 +132,7 @@ export async function provisionSsoUser(input: ProvisionInput) {
         ok: false,
         reason: "email sudah terikat sub lain",
       });
-      throw new SsoAccessDeniedError("email sudah terikat akun lain", input.sub);
+      denySsoAccess("email-bound", input.sub);
     }
     if (byEmail.status === "disabled") {
       await auditLogin({
@@ -141,7 +143,7 @@ export async function provisionSsoUser(input: ProvisionInput) {
         ok: false,
         reason: "akun nonaktif",
       });
-      throw new SsoAccessDeniedError("akun nonaktif", input.sub);
+      denySsoAccess("account-disabled", input.sub);
     }
     await db
       .update(users)
@@ -179,7 +181,7 @@ export async function provisionSsoUser(input: ProvisionInput) {
       ssoLastLoginAt: new Date(),
     })
     .returning();
-  if (!created) throw new SsoAccessDeniedError("provisioning gagal", input.sub);
+  if (!created) denySsoAccess("provision-failed", input.sub);
   await auditLogin({
     tenantId: tenant.id,
     userId: created.id,
