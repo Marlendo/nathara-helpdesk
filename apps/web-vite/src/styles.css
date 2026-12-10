@@ -505,3 +505,58 @@ h1, h2, h3, p { margin-top: 0; }
 .ticket-table th, .ticket-table td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; font-size: 13px; }
 .thread { display: grid; gap: 10px; margin: 16px 0; }
 .message { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+
+/* ---------- Rute hasil port penuh (loader → BE, action → BE) ---------- */
+.nh-resource { max-width: 1240px; }
+.nh-reload { margin-top: 18px; }
+.nh-data-sections { display: grid; gap: 14px; margin: 16px 0; }
+.nh-data-section {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px 16px; box-shadow: var(--sh-1);
+}
+.nh-data-heading {
+  margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.nh-data-value { margin: 4px 0; font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+.nh-data-list { margin: 4px 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); }
+.nh-table-wrap { overflow-x: auto; }
+.nh-data-table { width: 100%; border-collapse: collapse; background: var(--panel); }
+.nh-data-table th, .nh-data-table td {
+  padding: 8px 10px; border-bottom: 1px solid var(--line-2); text-align: left;
+  font-size: 12.5px; vertical-align: top; max-width: 320px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+.nh-data-table th { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+.nh-data-table tbody tr:hover { background: var(--sunk); }
+.nh-heat-wrap { overflow-x: auto; padding: 4px 0 10px; }
+.nh-heat-grid { display: grid; grid-template-columns: 42px repeat(12, 26px); gap: 3px; align-items: center; }
+.nh-heat-row { display: contents; }
+.nh-heat-corner { width: 42px; }
+.nh-heat-label { font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.nh-heat-cell { width: 26px; height: 20px; border-radius: 4px; background: var(--sunk); }
+.nh-heat-1 { background: var(--brand-t); }
+.nh-heat-2 { background: var(--brand-b); }
+.nh-heat-3 { background: var(--brand-2); }
+.nh-heat-4 { background: var(--brand); }
+.nh-data-forms { margin-top: 22px; }
+.nh-forms-heading { margin: 0 0 12px; font-family: var(--font-title); font-size: 16px; font-weight: 600; }
+.nh-forms-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.nh-action-form {
+  display: grid; gap: 10px; align-content: start; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: var(--sh-1);
+}
+.nh-action-title { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.nh-action-form label { display: grid; gap: 4px; font-size: 12px; color: var(--ink-2); }
+.nh-action-form input, .nh-action-form textarea, .nh-action-form select {
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+  color: var(--ink); padding: 8px 10px; font-size: 13px; min-width: 0;
+}
+.nh-action-form input:focus, .nh-action-form textarea:focus, .nh-action-form select:focus {
+  border-color: var(--brand); outline: none; box-shadow: 0 0 0 4px var(--brand-t);
+}
+.nh-action-form .nh-check { display: flex; align-items: center; gap: 8px; }
+.nh-action-form .nh-check input { width: auto; }
+.nh-action-msg { margin: 0; font-size: 12.5px; color: var(--ok); }
+.nh-attachments { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; }
+.nh-widget-form { max-width: 420px; }

@@ -1,14 +1,10 @@
 /**
  * Nathara HelpDesk — 66 rute code-based, 1:1 dengan 66 page.tsx Next lama.
  *
- * Aturan (SA-0010 §5 / dev_0011 §4):
- * - `[id]→$id`, `[number]→$number`, `[token]→$token`, `[slug]→$slug`,
- *   `[...key]→$key`, `[[...path]]→{$path}`.
- * - Route group Next `(portal)` HILANG → pathless layout + Outlet.
- * - `@modal/(.)new` + `@modal/(.)views/new` TIDAK jadi route: fallback modal
- *   state client di TicketsPage (URL kanonis tetap).
- * - Guard tipis via GET /v1/auth/me: 401 → /login?next=, 403 → /403.
- *   Guard sejati (default-deny admin+HELPDESK) ADA di BE Hono.
+ * Setiap halaman kini memanggil loader BE same-origin
+ * `/v1/loaders/resource/:key` dan menulis lewat action bridge `/v1/actions/*`.
+ * Guard tipis via GET /v1/auth/me: 401 → /login?next=, 403 → /403.
+ * Guard sejati (default-deny admin+HELPDESK) ADA di BE Hono.
  */
 import {
   createRootRoute,
@@ -18,14 +14,42 @@ import {
   redirect,
 } from "@tanstack/react-router";
 import { AppShell } from "./components/AppShell";
-import { PageStub } from "./components/PageStub";
 import { LoginPage } from "./components/LoginPage";
 import { CallbackPage } from "./components/CallbackPage";
 import { ForbiddenPage } from "./components/ForbiddenPage";
 import { TicketsPage } from "./components/TicketsPage";
 import { TicketDetailPage } from "./components/TicketDetailPage";
-import { KbPage } from "./components/KbPage";
+import { ResourcePage, resourcePage } from "./components/ResourcePage";
+import { PortalLoginPage, SubmittedPage, WidgetPage } from "./components/PublicPages";
 import { fetchMe } from "./lib/auth";
+import type { FormSpec } from "./components/ActionForm";
+import {
+  CONTACT_FORMS,
+  DESK_APPS_FORMS,
+  DESK_CONFIG_FORMS,
+  DESK_HARDWARE_FORMS,
+  DESK_PEOPLE_FORMS,
+  DESK_PORTAL_FORMS,
+  DESK_REQUEST_FORMS,
+  HELP_FORMS,
+  KB_ARTICLE_FORMS,
+  KB_FORMS,
+  ORGANIZATION_FORMS,
+  SETTINGS_API_FORMS,
+  SETTINGS_AUTOMATION_FORMS,
+  SETTINGS_CSAT_FORMS,
+  SETTINGS_EMAIL_FORMS,
+  SETTINGS_FIELDS_FORMS,
+  SETTINGS_GENERAL_FORMS,
+  SETTINGS_IMPORT_FORMS,
+  SETTINGS_MACROS_FORMS,
+  SETTINGS_PORTAL_FORMS,
+  SETTINGS_SLA_FORMS,
+  SETTINGS_TEAM_FORMS,
+  SETTINGS_WHATSAPP_FORMS,
+  TICKET_NEW_FORMS,
+  TICKET_VIEW_FORMS,
+} from "./pages/forms";
 
 /** Guard client — hanya menerjemahkan status dari BE, tidak mengambil keputusan. */
 async function requireSsoSession(): Promise<void> {
@@ -38,7 +62,7 @@ async function requireSsoSession(): Promise<void> {
   if (result.status !== 200) throw redirect({ href: "/login?error=sso-failed" });
 }
 
-/** Invite + onboarding = stub fail-closed (SA-0010 §6.5). */
+/** Invite + onboarding = stub fail-closed (SA-0010 §6.5, keputusan SA). */
 function deadUi(): never {
   throw redirect({ href: "/login?error=sso-disabled" });
 }
@@ -57,7 +81,6 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  // Cermin guard lama: / mengalihkan ke /login (baseline 307 → kini client redirect).
   beforeLoad: () => {
     throw redirect({ href: "/login" });
   },
@@ -73,7 +96,7 @@ const loginRoute = createRoute({
 const widgetRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/widget",
-  component: () => <PageStub title="Widget" section="Nathara HelpDesk" />,
+  component: WidgetPage,
 });
 
 const inviteRoute = createRoute({
@@ -110,12 +133,6 @@ const appLayout = createRoute({
   component: () => <AppShell />,
 });
 
-/**
- * /app index — 1:1 dengan redirect Next lama (`app/page.tsx` → tiket).
- * Guard tetap di appLayout (beforeLoad requireSsoSession): 401 → /login?next=,
- * 403 → /403. Callback default `next=/app` (safeNext BE) mendarat di sini lalu
- * di-redirect ke /app/tickets — satu lompatan otomatis, tanpa klik kedua.
- */
 const appIndex = createRoute({
   getParentRoute: () => appLayout,
   path: "/app",
@@ -125,74 +142,239 @@ const appIndex = createRoute({
   component: () => null,
 });
 
-const appLeaf = <P extends string>(path: P, title: string, section?: string) =>
-  createRoute({
-    getParentRoute: () => appLayout,
-    path,
-    component: () => <PageStub title={title} section={section ?? "Nathara HelpDesk"} />,
-  });
+const page = resourcePage;
 
-const appContacts = appLeaf("/app/contacts", "Kontak");
-const appContactId = appLeaf("/app/contacts/$id", "Detail Kontak");
+const appContacts = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/contacts",
+  component: page("Kontak", "contacts", "Nathara HelpDesk", CONTACT_FORMS),
+});
+const appContactId = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/contacts/$id",
+  component: page("Detail Kontak", "contacts/id", "Kontak", CONTACT_FORMS),
+});
 const appKb = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/kb",
-  component: KbPage,
+  component: page("Basis Pengetahuan", "kb", "Nathara HelpDesk", KB_FORMS),
 });
-const appKbId = appLeaf("/app/kb/$id", "Artikel");
-const appOrganizations = appLeaf("/app/organizations", "Organisasi");
-const appOrganizationId = appLeaf("/app/organizations/$id", "Detail Organisasi");
-const appReports = appLeaf("/app/reports", "Laporan");
+const appKbId = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/kb/$id",
+  component: page("Artikel", "kb/article", "Basis Pengetahuan", KB_ARTICLE_FORMS),
+});
+const appOrganizations = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/organizations",
+  component: page("Organisasi", "organizations", "Nathara HelpDesk", ORGANIZATION_FORMS),
+});
+const appOrganizationId = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/organizations/$id",
+  component: page("Detail Organisasi", "organizations/id", "Organisasi", ORGANIZATION_FORMS),
+});
+const appReports = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/reports",
+  component: page(
+    "Laporan",
+    "reports",
+    "Nathara HelpDesk",
+    [],
+    "Volume tiket, heatmap jam × hari, kanal, agen, dan CSAT.",
+  ),
+});
+const appDesk = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/desk",
+  component: page("Desk", "desk", "Nathara HelpDesk", DESK_REQUEST_FORMS),
+});
+const appDeskApps = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/desk/apps",
+  component: page("Aplikasi", "desk/apps", "Desk", DESK_APPS_FORMS),
+});
+const appDeskConfig = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/desk/config",
+  component: page("Konfigurasi", "desk/config", "Desk", DESK_CONFIG_FORMS),
+});
+const appDeskHardware = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/desk/hardware",
+  component: page("Perangkat Keras", "desk/hardware", "Desk", DESK_HARDWARE_FORMS),
+});
+const appDeskLicences = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/desk/licences",
+  component: page("Lisensi", "desk/licences", "Desk"),
+});
+const appDeskLifecycle = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/desk/lifecycle",
+  component: page("Siklus Hidup", "desk/lifecycle", "Desk"),
+});
+const appDeskPeople = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/desk/people",
+  component: page("Orang", "desk/people", "Desk", DESK_PEOPLE_FORMS),
+});
+const appDeskPeopleId = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/desk/people/$id",
+  component: page("Detail Orang", "desk/people/id", "Desk", DESK_PEOPLE_FORMS),
+});
+const appDeskRequests = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/desk/requests",
+  component: page("Permintaan", "desk/requests", "Desk", DESK_REQUEST_FORMS),
+});
+const appDeskRequestId = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/desk/requests/$id",
+  component: page("Detail Permintaan", "desk/requests/id", "Desk", DESK_REQUEST_FORMS),
+});
+const appDeskReviews = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/desk/reviews",
+  component: page("Ulasan", "desk/reviews", "Desk"),
+});
+const appDeskShadow = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/desk/shadow",
+  component: page("Shadow", "desk/shadow", "Desk"),
+});
 
-const appDesk = appLeaf("/app/desk", "Desk");
-const appDeskApps = appLeaf("/app/desk/apps", "Aplikasi", "Desk");
-const appDeskConfig = appLeaf("/app/desk/config", "Konfigurasi", "Desk");
-const appDeskHardware = appLeaf("/app/desk/hardware", "Perangkat Keras", "Desk");
-const appDeskLicences = appLeaf("/app/desk/licences", "Lisensi", "Desk");
-const appDeskLifecycle = appLeaf("/app/desk/lifecycle", "Siklus Hidup", "Desk");
-const appDeskPeople = appLeaf("/app/desk/people", "Orang", "Desk");
-const appDeskPeopleId = appLeaf("/app/desk/people/$id", "Detail Orang", "Desk");
-const appDeskRequests = appLeaf("/app/desk/requests", "Permintaan", "Desk");
-const appDeskRequestId = appLeaf("/app/desk/requests/$id", "Detail Permintaan", "Desk");
-const appDeskReviews = appLeaf("/app/desk/reviews", "Ulasan", "Desk");
-const appDeskShadow = appLeaf("/app/desk/shadow", "Shadow", "Desk");
+const setting = (title: string, key: string, forms: FormSpec[] = []) =>
+  page(title, key, "Pengaturan", forms);
 
-const setLeaf = <P extends string>(path: P, title: string) =>
-  appLeaf(path, title, "Pengaturan");
-const appSettingsAgentSso = setLeaf("/app/settings/agent-sso", "SSO Agen");
-const appSettingsApi = setLeaf("/app/settings/api", "API");
-const appSettingsAssistant = setLeaf("/app/settings/assistant", "Asisten");
-const appSettingsAudit = setLeaf("/app/settings/audit", "Audit");
-const appSettingsAutomations = setLeaf("/app/settings/automations", "Otomatisasi");
-const appSettingsAutomationId = setLeaf("/app/settings/automations/$id", "Detail Otomatisasi");
-const appSettingsBilling = setLeaf("/app/settings/billing", "Tagihan");
-const appSettingsCsat = setLeaf("/app/settings/csat", "CSAT");
-const appSettingsCustomerSso = setLeaf("/app/settings/customer-sso", "SSO Pelanggan");
-const appSettingsCustomerSsoId = setLeaf("/app/settings/customer-sso/$id", "Detail SSO Pelanggan");
-const appSettingsEmail = setLeaf("/app/settings/email", "Email");
-const appSettingsFields = setLeaf("/app/settings/fields", "Kolom");
-const appSettingsGeneral = setLeaf("/app/settings/general", "Umum");
-const appSettingsImport = setLeaf("/app/settings/import", "Impor");
-const appSettingsMacros = setLeaf("/app/settings/macros", "Makro");
-const appSettingsMacroId = setLeaf("/app/settings/macros/$id", "Detail Makro");
-const appSettingsPortal = setLeaf("/app/settings/portal", "Portal");
-const appSettingsSla = setLeaf("/app/settings/sla", "SLA");
-const appSettingsSlaNew = setLeaf("/app/settings/sla/new", "SLA Baru");
-const appSettingsTeam = setLeaf("/app/settings/team", "Tim");
-const appSettingsWhatsapp = setLeaf("/app/settings/whatsapp", "WhatsApp");
+const appSettingsAgentSso = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/agent-sso",
+  component: setting("SSO Agen", "settings/agent-sso"),
+});
+const appSettingsApi = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/api",
+  component: setting("API", "settings/api", SETTINGS_API_FORMS),
+});
+const appSettingsAssistant = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/assistant",
+  component: setting("Asisten", "settings/assistant"),
+});
+const appSettingsAudit = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/audit",
+  component: setting("Audit", "settings/audit"),
+});
+const appSettingsAutomations = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/automations",
+  component: setting("Otomatisasi", "settings/automations", SETTINGS_AUTOMATION_FORMS),
+});
+const appSettingsAutomationId = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/automations/$id",
+  component: setting("Detail Otomatisasi", "settings/automations", SETTINGS_AUTOMATION_FORMS),
+});
+const appSettingsBilling = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/billing",
+  component: setting("Tagihan", "settings/billing"),
+});
+const appSettingsCsat = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/csat",
+  component: setting("CSAT", "settings/csat", SETTINGS_CSAT_FORMS),
+});
+const appSettingsCustomerSso = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/customer-sso",
+  component: setting("SSO Pelanggan", "settings/customer-sso"),
+});
+const appSettingsCustomerSsoId = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/customer-sso/$id",
+  component: setting("Detail SSO Pelanggan", "settings/customer-sso"),
+});
+const appSettingsEmail = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/email",
+  component: setting("Email", "settings/email", SETTINGS_EMAIL_FORMS),
+});
+const appSettingsFields = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/fields",
+  component: setting("Kolom", "settings/fields", SETTINGS_FIELDS_FORMS),
+});
+const appSettingsGeneral = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/general",
+  component: setting("Umum", "settings/general", SETTINGS_GENERAL_FORMS),
+});
+const appSettingsImport = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/import",
+  component: setting("Impor", "settings/import", SETTINGS_IMPORT_FORMS),
+});
+const appSettingsMacros = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/macros",
+  component: setting("Makro", "settings/macros", SETTINGS_MACROS_FORMS),
+});
+const appSettingsMacroId = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/macros/$id",
+  component: setting("Detail Makro", "settings/macros", SETTINGS_MACROS_FORMS),
+});
+const appSettingsPortal = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/portal",
+  component: setting("Portal", "settings/portal", SETTINGS_PORTAL_FORMS),
+});
+const appSettingsSla = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/sla",
+  component: setting("SLA", "settings/sla", SETTINGS_SLA_FORMS),
+});
+const appSettingsSlaNew = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/sla/new",
+  component: setting("SLA Baru", "settings/sla", SETTINGS_SLA_FORMS),
+});
+const appSettingsTeam = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/team",
+  component: setting("Tim", "settings/team", SETTINGS_TEAM_FORMS),
+});
+const appSettingsWhatsapp = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/settings/whatsapp",
+  component: setting("WhatsApp", "settings/whatsapp", SETTINGS_WHATSAPP_FORMS),
+});
 
 const appTickets = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/tickets",
   component: TicketsPage,
 });
-const appTicketsNew = appLeaf("/app/tickets/new", "Tiket Baru", "Tiket");
+const appTicketsNew = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/tickets/new",
+  component: page("Tiket Baru", "tickets/new", "Tiket", TICKET_NEW_FORMS),
+});
 const appTicketNumber = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/tickets/$number",
   component: TicketDetailPage,
 });
-const appTicketsViewsNew = appLeaf("/app/tickets/views/new", "Tampilan Baru", "Tiket");
+const appTicketsViewsNew = createRoute({
+  getParentRoute: () => appLayout,
+  path: "/app/tickets/views/new",
+  component: page("Tampilan Baru", "tickets/views/new", "Tiket", TICKET_VIEW_FORMS),
+});
 
 /* ---------------- Portal /desk/* (5) ---------------- */
 const deskLayout = createRoute({
@@ -203,7 +385,7 @@ const deskLayout = createRoute({
 const deskLogin = createRoute({
   getParentRoute: () => deskLayout,
   path: "/desk/login",
-  component: () => <PageStub title="Masuk Desk" section="Portal" />,
+  component: () => <PortalLoginPage next="/desk" />,
 });
 const deskPortalLayout = createRoute({
   getParentRoute: () => deskLayout,
@@ -216,16 +398,28 @@ const deskPortalLayout = createRoute({
     </div>
   ),
 });
-const deskLeaf = <P extends string>(path: P, title: string) =>
-  createRoute({
-    getParentRoute: () => deskPortalLayout,
-    path,
-    component: () => <PageStub title={title} section="Portal Desk" />,
-  });
-const deskRoot = deskLeaf("/desk", "Desk");
-const deskApprovals = deskLeaf("/desk/approvals", "Persetujuan");
-const deskHistory = deskLeaf("/desk/history", "Riwayat");
-const deskMine = deskLeaf("/desk/mine", "Milik Saya");
+const deskPage = (title: string, key: string) =>
+  page(title, key, "Portal Desk", DESK_PORTAL_FORMS);
+const deskRoot = createRoute({
+  getParentRoute: () => deskPortalLayout,
+  path: "/desk",
+  component: deskPage("Desk", "portal/desk"),
+});
+const deskApprovals = createRoute({
+  getParentRoute: () => deskPortalLayout,
+  path: "/desk/approvals",
+  component: deskPage("Persetujuan", "portal/desk/approvals"),
+});
+const deskHistory = createRoute({
+  getParentRoute: () => deskPortalLayout,
+  path: "/desk/history",
+  component: deskPage("Riwayat", "portal/desk/history"),
+});
+const deskMine = createRoute({
+  getParentRoute: () => deskPortalLayout,
+  path: "/desk/mine",
+  component: deskPage("Milik Saya", "portal/desk/mine"),
+});
 
 /* ---------------- Portal /help/* (10) ---------------- */
 const helpLayout = createRoute({
@@ -236,7 +430,7 @@ const helpLayout = createRoute({
 const helpLogin = createRoute({
   getParentRoute: () => helpLayout,
   path: "/help/login",
-  component: () => <PageStub title="Masuk Help" section="Portal" />,
+  component: () => <PortalLoginPage next="/help" />,
 });
 const helpPortalLayout = createRoute({
   getParentRoute: () => helpLayout,
@@ -249,21 +443,53 @@ const helpPortalLayout = createRoute({
     </div>
   ),
 });
-const helpLeaf = <P extends string>(path: P, title: string) =>
-  createRoute({
-    getParentRoute: () => helpPortalLayout,
-    path,
-    component: () => <PageStub title={title} section="Portal Help" />,
-  });
-const helpRoot = helpLeaf("/help", "Help");
-const helpArticleSlug = helpLeaf("/help/articles/$slug", "Artikel");
-const helpCategorySlug = helpLeaf("/help/categories/$slug", "Kategori");
-const helpOrganization = helpLeaf("/help/organization", "Organisasi");
-const helpRequests = helpLeaf("/help/requests", "Permintaan");
-const helpRequestsNew = helpLeaf("/help/requests/new", "Permintaan Baru");
-const helpRequestNumber = helpLeaf("/help/requests/$number", "Detail Permintaan");
-const helpRequestsSubmitted = helpLeaf("/help/requests/submitted", "Terkirim");
-const helpSearch = helpLeaf("/help/search", "Pencarian");
+const helpPage = (title: string, key: string, forms: FormSpec[] = []) =>
+  page(title, key, "Portal Help", forms);
+const helpRoot = createRoute({
+  getParentRoute: () => helpPortalLayout,
+  path: "/help",
+  component: helpPage("Help", "portal/help"),
+});
+const helpArticleSlug = createRoute({
+  getParentRoute: () => helpPortalLayout,
+  path: "/help/articles/$slug",
+  component: helpPage("Artikel", "portal/help/article"),
+});
+const helpCategorySlug = createRoute({
+  getParentRoute: () => helpPortalLayout,
+  path: "/help/categories/$slug",
+  component: helpPage("Kategori", "portal/help/category"),
+});
+const helpOrganization = createRoute({
+  getParentRoute: () => helpPortalLayout,
+  path: "/help/organization",
+  component: helpPage("Organisasi", "portal/help/organization"),
+});
+const helpRequests = createRoute({
+  getParentRoute: () => helpPortalLayout,
+  path: "/help/requests",
+  component: helpPage("Permintaan", "portal/help/requests", HELP_FORMS),
+});
+const helpRequestsNew = createRoute({
+  getParentRoute: () => helpPortalLayout,
+  path: "/help/requests/new",
+  component: helpPage("Permintaan Baru", "portal/help/requests/new", HELP_FORMS),
+});
+const helpRequestNumber = createRoute({
+  getParentRoute: () => helpPortalLayout,
+  path: "/help/requests/$number",
+  component: helpPage("Detail Permintaan", "portal/help/requests/number", HELP_FORMS),
+});
+const helpRequestsSubmitted = createRoute({
+  getParentRoute: () => helpPortalLayout,
+  path: "/help/requests/submitted",
+  component: SubmittedPage,
+});
+const helpSearch = createRoute({
+  getParentRoute: () => helpPortalLayout,
+  path: "/help/search",
+  component: helpPage("Pencarian", "portal/help/search"),
+});
 
 const routeTree = rootRoute.addChildren([
   indexRoute,

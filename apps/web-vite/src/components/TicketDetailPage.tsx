@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { useParams } from "@tanstack/react-router";
 import { callAction, getLoader } from "../lib/api";
 
+type Attachment = { id: string; filename: string; contentType: string; sizeBytes: number };
 type Message = { id: string; kind: string; bodyText: string; createdAt: string; authorType: string };
 type Detail = {
   ticket: { id: string; number: number; subject: string; status: string; priority: string };
   messages: Message[];
+  attachmentsByMessage?: Record<string, Attachment[]>;
   taskRows?: unknown[];
 };
 
@@ -53,11 +55,23 @@ export function TicketDetailPage() {
               <article key={m.id} className="nh-message">
                 <p className="nh-muted">{m.authorType} · {m.kind}</p>
                 <p>{m.bodyText}</p>
+                {(detail.attachmentsByMessage?.[m.id] ?? []).length > 0 ? (
+                  <ul className="nh-attachments">
+                    {(detail.attachmentsByMessage?.[m.id] ?? []).map((a) => (
+                      <li key={a.id}>
+                        <a href={`/v1/attachments/${encodeURIComponent(a.id)}`}>
+                          {a.filename} · {a.sizeBytes} B
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </article>
             ))}
           </div>
           <form className="nh-form" onSubmit={reply}>
             <label>Balasan<textarea name="body" required /></label>
+            <label>Lampiran (R2)<input name="files" type="file" multiple /></label>
             <label>Jenis
               <select name="kind" defaultValue="public_reply">
                 <option value="public_reply">Balasan publik</option>
