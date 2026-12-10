@@ -21,8 +21,16 @@ import { ForbiddenPage } from "./components/ForbiddenPage";
 import { TicketsPage } from "./components/TicketsPage";
 import { TicketDetailPage } from "./components/TicketDetailPage";
 import { ReportsPage } from "./components/ReportsPage";
-import { ResourcePage, resourcePage } from "./components/ResourcePage";
+import { resourcePage } from "./components/ResourcePage";
 import { PortalLoginPage, SubmittedPage, WidgetPage } from "./components/PublicPages";
+import { DeskPortalShell, HelpPortalShell } from "./components/PortalShell";
+import {
+  HelpArticlePage,
+  HelpCategoryPage,
+  HelpHomePage,
+  HelpSearchPage,
+} from "./components/HelpPortalPages";
+import { DeskCataloguePage } from "./components/DeskPortalPages";
 import { fetchMe, fetchPortalMe } from "./lib/auth";
 import type { FormSpec } from "./components/ActionForm";
 import {
@@ -421,19 +429,14 @@ const deskPortalLayout = createRoute({
   getParentRoute: () => deskLayout,
   id: "_desk_portal",
   beforeLoad: requirePortalSession,
-  component: () => (
-    <div className="app-shell">
-      <header className="app-header"><span className="brand">Nathara HelpDesk — Desk</span></header>
-      <main className="app-main"><Outlet /></main>
-    </div>
-  ),
+  component: DeskPortalShell,
 });
 const deskPage = (title: string, key: string) =>
   page(title, key, "Portal Desk", DESK_PORTAL_FORMS);
 const deskRoot = createRoute({
   getParentRoute: () => deskPortalLayout,
   path: "/desk",
-  component: deskPage("Desk", "portal/desk"),
+  component: DeskCataloguePage,
 });
 const deskApprovals = createRoute({
   getParentRoute: () => deskPortalLayout,
@@ -466,29 +469,24 @@ const helpPortalLayout = createRoute({
   getParentRoute: () => helpLayout,
   id: "_help_portal",
   beforeLoad: requirePortalSession,
-  component: () => (
-    <div className="app-shell">
-      <header className="app-header"><span className="brand">Nathara HelpDesk — Help</span></header>
-      <main className="app-main"><Outlet /></main>
-    </div>
-  ),
+  component: HelpPortalShell,
 });
 const helpPage = (title: string, key: string, forms: FormSpec[] = []) =>
   page(title, key, "Portal Help", forms);
 const helpRoot = createRoute({
   getParentRoute: () => helpPortalLayout,
   path: "/help",
-  component: helpPage("Help", "portal/help"),
+  component: HelpHomePage,
 });
 const helpArticleSlug = createRoute({
   getParentRoute: () => helpPortalLayout,
   path: "/help/articles/$slug",
-  component: helpPage("Artikel", "portal/help/article"),
+  component: HelpArticlePage,
 });
 const helpCategorySlug = createRoute({
   getParentRoute: () => helpPortalLayout,
   path: "/help/categories/$slug",
-  component: helpPage("Kategori", "portal/help/category"),
+  component: HelpCategoryPage,
 });
 const helpOrganization = createRoute({
   getParentRoute: () => helpPortalLayout,
@@ -518,7 +516,7 @@ const helpRequestsSubmitted = createRoute({
 const helpSearch = createRoute({
   getParentRoute: () => helpPortalLayout,
   path: "/help/search",
-  component: helpPage("Pencarian", "portal/help/search"),
+  component: HelpSearchPage,
 });
 
 const routeTree = rootRoute.addChildren([
