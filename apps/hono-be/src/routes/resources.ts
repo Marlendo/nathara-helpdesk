@@ -74,7 +74,7 @@ import {
 } from "@openhelpdesk/db";
 import { getDeskConfig } from "@openhelpdesk/desk";
 import { requireSso, type AuthEnv } from "../middlewares/auth";
-import { errorResponse } from "../lib/errors";
+import { errorResponse, errorTrace } from "../lib/errors";
 import { resolveResourceKey } from "./resource-key";
 import {
   ActionForbidden,
@@ -106,6 +106,77 @@ function clean(value: unknown): unknown {
     return out;
   }
   return value;
+}
+
+/**
+ * Kolom `id` di `app.contacts` / `app.organizations` adalah `uuid NOT NULL`.
+ * FE hanya mengirim `selected`/`id` saat ada baris dipilih; pada tenant kosong
+ * nilainya kosong, dan `eq(id, "")` membuat Postgres menolak:
+ *   `invalid input syntax for type uuid: ""` (DrizzleQueryError → 500).
+ * Kembalikan "" bila tidak ada id sah agar loader menjawab 200 dengan
+ * `detail: null` — bukan 500 "Data gagal dimuat".
+ */
+export function pickDetailId(selected: string | undefined, rows: readonly { id?: string }[]): string {
+  const explicit = (selected ?? "").trim();
+  if (explicit) return explicit;
+  const first = rows[0]?.id?.trim();
+  return first ?? "";
+}
+
+/** Antarmuka minimal `@/lib/directory` yang dipakai tiap loader. */
+export type ContactsDirectory<T extends { id?: string } = { id?: string }> = {
+  listContacts: (tenantId: string, q?: string) => Promise<T[]>;
+  getContact: (tenantId: string, id: string) => Promise<unknown>;
+};
+export type OrganizationsDirectory<T extends { id?: string } = { id?: string }> = {
+  listOrganizations: (tenantId: string, q?: string) => Promise<T[]>;
+  getOrganization: (tenantId: string, id: string) => Promise<unknown>;
+};
+
+/** Loader `/app/contacts` —tenant-scoped, detail hanya bila id uuid tersedia. */
+export async function loadContacts<T extends { id?: string }>(
+  tenantId: string,
+  params: Params,
+  dir: ContactsDirectory<T>,
+) {
+  const rows = await dir.listContacts(tenantId, params.q || undefined);
+  const id = pickDetailId(params.selected ?? params.id, rows);
+  return {
+    rows,
+    detail: id ? await dir.getContact(tenantId, id) : null,
+    tenantTimezone: params.tz ?? "",
+  };
+}
+
+/** Loader `/app/contacts/:id`. */
+export async function loadContactDetail(
+  tenantId: string,
+  params: Params,
+  dir: ContactsDirectory,
+) {
+  const id = (params.id ?? "").trim();
+  return { detail: id ? await dir.getContact(tenantId, id) : null };
+}
+
+/** Loader `/app/organizations` —tenant-scoped, detail hanya bila id uuid tersedia. */
+export async function loadOrganizations<T extends { id?: string }>(
+  tenantId: string,
+  params: Params,
+  dir: OrganizationsDirectory<T>,
+) {
+  const rows = await dir.listOrganizations(tenantId, params.q || undefined);
+  const id = pickDetailId(params.selected ?? params.id, rows);
+  return { rows, detail: id ? await dir.getOrganization(tenantId, id) : null };
+}
+
+/** Loader `/app/organizations/:id`. */
+export async function loadOrganizationDetail(
+  tenantId: string,
+  params: Params,
+  dir: OrganizationsDirectory,
+) {
+  const id = (params.id ?? "").trim();
+  return { detail: id ? await dir.getOrganization(tenantId, id) : null };
 }
 
 /** Plain tenant-scoped read. No secret is interpolated — only identifiers. */
@@ -301,24 +372,14 @@ const SPECIAL: Record<string, Special> = {
       params.id ?? "",
     ),
   }),
-  "contacts": async (tenantId, params) => {
-    const dir = await import("@/lib/directory");
-    const rows = await dir.listContacts(tenantId, params.q || undefined);
-    const detail = await dir.getContact(tenantId, params.selected || (rows[0]?.id ?? ""));
-    return { rows, detail, tenantTimezone: params.tz ?? "" };
-  },
-  "contacts/id": async (tenantId, params) => ({
-    detail: await (await import("@/lib/directory")).getContact(tenantId, params.id ?? ""),
-  }),
-  "organizations": async (tenantId, params) => {
-    const dir = await import("@/lib/directory");
-    const rows = await dir.listOrganizations(tenantId, params.q || undefined);
-    const detail = await dir.getOrganization(tenantId, params.selected || (rows[0]?.id ?? ""));
-    return { rows, detail };
-  },
-  "organizations/id": async (tenantId, params) => ({
-    detail: await (await import("@/lib/directory")).getOrganization(tenantId, params.id ?? ""),
-  }),
+  "contacts": async (tenantId, params) =>
+    loadContacts(tenantId, params, await import("@/lib/directory")),
+  "contacts/id": async (tenantId, params) =>
+    loadContactDetail(tenantId, params, await import("@/lib/directory")),
+  "organizations": async (tenantId, params) =>
+    loadOrganizations(tenantId, params, await import("@/lib/directory")),
+  "organizations/id": async (tenantId, params) =>
+    loadOrganizationDetail(tenantId, params, await import("@/lib/directory")),
   "kb/article": async (tenantId, params) => {
     const rows = (await db.execute(sql`
       select * from app.kb_articles
@@ -502,7 +563,7 @@ resourceRoutes.get("/loaders/resource/*", requireSso, async (c: Ctx) => {
     if (err instanceof ActionForbidden) {
       return errorResponse(c, 403, "forbidden", "Akses ditolak — hubungi admin HelpDesk.");
     }
-    console.error("[hono-be] resource-error", key, err instanceof Error ? err.name : "unknown");
+    console.error("[hono-be] resource-error", key, errorTrace(err));
     return errorResponse(c, 500, "loader_failed", "Data gagal dimuat.");
   }
 });

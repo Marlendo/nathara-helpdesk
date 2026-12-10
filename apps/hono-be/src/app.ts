@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
-import { errorResponse, type ErrorStatus } from "./lib/errors";
+import { errorResponse, errorTrace, type ErrorStatus } from "./lib/errors";
 import { requestContext } from "./middlewares/request";
 import { authRoutes } from "./routes/auth";
 import { healthRoutes } from "./routes/health";
@@ -16,8 +16,8 @@ app.onError((err, c) => {
   if (err instanceof HTTPException) {
     return errorResponse(c, err.status as unknown as ErrorStatus, "http_error", err.message);
   }
-  // Tidak mencetak body/header/token — hanya label ringkas.
-  console.error("[hono-be] internal-error", err instanceof Error ? err.name : "unknown");
+  // Tidak mencetak body/header/token — jejak penuh (params Drizzle disensor).
+  console.error("[hono-be] internal-error", errorTrace(err));
   return errorResponse(c, 500, "internal_error", "Kesalahan internal.");
 });
 

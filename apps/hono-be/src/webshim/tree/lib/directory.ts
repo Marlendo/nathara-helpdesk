@@ -48,7 +48,13 @@ export async function listContacts(tenantId: string, q?: string) {
     })
     .from(contactOrganizations)
     .innerJoin(organizations, eq(organizations.id, contactOrganizations.organizationId))
-    .where(inArray(contactOrganizations.contactId, ids));
+    .where(
+      and(
+        eq(contactOrganizations.tenantId, tenantId),
+        eq(organizations.tenantId, tenantId),
+        inArray(contactOrganizations.contactId, ids),
+      ),
+    );
   const orgByContact = new Map<string, string>();
   for (const l of orgLinks) if (!orgByContact.has(l.contactId)) orgByContact.set(l.contactId, l.organizationName);
 
@@ -56,6 +62,9 @@ export async function listContacts(tenantId: string, q?: string) {
 }
 
 export async function getContact(tenantId: string, id: string) {
+  // `contacts.id` adalah uuid: string kosong (tenant tanpa data) tidak boleh
+  // dikirim ke Postgres — jika tidak, loader /app/contacts kembali 500.
+  if (!id?.trim()) return null;
   const [contact] = await db
     .select()
     .from(contacts)
@@ -66,7 +75,13 @@ export async function getContact(tenantId: string, id: string) {
     .select({ id: organizations.id, name: organizations.name })
     .from(contactOrganizations)
     .innerJoin(organizations, eq(organizations.id, contactOrganizations.organizationId))
-    .where(eq(contactOrganizations.contactId, id));
+    .where(
+      and(
+        eq(contactOrganizations.tenantId, tenantId),
+        eq(organizations.tenantId, tenantId),
+        eq(contactOrganizations.contactId, id),
+      ),
+    );
 
   const contactTickets = await db
     .select({
@@ -97,7 +112,13 @@ export async function listOrganizations(tenantId: string, q?: string) {
       openTickets: sql<number>`count(distinct case when ${tickets.status} in ('new','open','waiting','on_hold') then ${tickets.id} end)`.mapWith(Number),
     })
     .from(organizations)
-    .leftJoin(contactOrganizations, eq(contactOrganizations.organizationId, organizations.id))
+    .leftJoin(
+      contactOrganizations,
+      and(
+        eq(contactOrganizations.organizationId, organizations.id),
+        eq(contactOrganizations.tenantId, tenantId),
+      ),
+    )
     .leftJoin(
       tickets,
       and(eq(tickets.organizationId, organizations.id), eq(tickets.tenantId, tenantId)),
@@ -114,6 +135,8 @@ export async function listOrganizations(tenantId: string, q?: string) {
 }
 
 export async function getOrganization(tenantId: string, id: string) {
+  // `organizations.id` adalah uuid: tolak id kosong sebelum query Drizzle.
+  if (!id?.trim()) return null;
   const [org] = await db
     .select()
     .from(organizations)
@@ -133,7 +156,13 @@ export async function getOrganization(tenantId: string, id: string) {
       tickets,
       and(eq(tickets.requesterId, contacts.id), eq(tickets.tenantId, tenantId)),
     )
-    .where(eq(contactOrganizations.organizationId, id))
+    .where(
+      and(
+        eq(contactOrganizations.tenantId, tenantId),
+        eq(contacts.tenantId, tenantId),
+        eq(contactOrganizations.organizationId, id),
+      ),
+    )
     .groupBy(contacts.id)
     .orderBy(asc(contacts.email));
 
