@@ -75,6 +75,7 @@ import {
 import { getDeskConfig } from "@openhelpdesk/desk";
 import { requireSso, type AuthEnv } from "../middlewares/auth";
 import { errorResponse } from "../lib/errors";
+import { resolveResourceKey } from "./resource-key";
 import {
   ActionForbidden,
   ActionNotFound,
@@ -458,7 +459,9 @@ export const resourceRoutes = new Hono<AuthEnv>();
 
 /** Wildcard so namespaced keys (`settings/api`, `portal/help/*`) stay 1:1 paths. */
 resourceRoutes.get("/loaders/resource/*", requireSso, async (c: Ctx) => {
-  const key = (c.req.param("*") ?? "").trim().replace(/^\/+|\/+$/g, "");
+  // Hono 5 tidak mengisi `c.req.param("*")` untuk rute wildcard trailing —
+  // baca dari path agar `desk` dan key namespaced tetap dikenal (bukan 400).
+  const key = resolveResourceKey(c.req.path);
   if (!key) {
     return errorResponse(c, 400, "invalid_resource", "Nama loader tidak valid.");
   }
