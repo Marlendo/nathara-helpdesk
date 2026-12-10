@@ -340,8 +340,8 @@ export const SETTINGS_WHATSAPP_FORMS = [
  * sebagai SSOT field untuk action bridge `help/*`, bukan dipakai ResourcePage.
  */
 export const HELP_FORMS = [
-  form("help", "submitRequest", "Ajukan Permintaan", [
-    f("type", { label: "Jenis permintaan", type: "select", options: ["technical", "billing", "feature"], value: "technical" }),
+  form("help", "submitRequest", "Ajukan Tiket", [
+    f("type", { label: "Jenis tiket", type: "select", options: ["technical", "billing", "feature"], value: "technical" }),
     f("email", { label: "Email", type: "email" }),
     f("subject", { label: "Subjek", required: true }),
     f("module", { label: "Modul terkait" }),

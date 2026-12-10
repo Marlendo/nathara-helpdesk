@@ -243,7 +243,7 @@ export function PortalSearchBar({ initial = "" }: { initial?: string }) {
             <div className="pt-empty pt-empty-dropdown">
               <p className="pt-title pt-empty-title">No results for “{q.trim()}”</p>
               <p className="pt-empty-body">Try broader terms, or describe your situation to our team.</p>
-              <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Permintaan</Link>
+              <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
             </div>
           )}
         </div>
@@ -317,7 +317,7 @@ export function HelpHomePage() {
           <aside className="pt-cta-card">
             <p className="pt-title pt-cta-title">Can&apos;t find what you&apos;re looking for?</p>
             <p className="pt-cta-body">Our team replies in 34 minutes on average during business hours.</p>
-            <Link to="/help/requests/new" className="pt-cta-button">Ajukan Permintaan</Link>
+            <Link to="/help/requests/new" className="pt-cta-button">Ajukan Tiket</Link>
           </aside>
         </div>
 
@@ -352,7 +352,7 @@ export function HelpSearchPage() {
           <div className="pt-empty">
             <p className="pt-title pt-empty-title">No results for “{q}”</p>
             <p className="pt-empty-body">Try broader terms, or describe your situation to our team.</p>
-            <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Permintaan</Link>
+            <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
           </div>
         ) : null}
 
@@ -735,7 +735,7 @@ export function HelpRequestsPage() {
       <div className="pt-narrow">
         <div className="pt-request-head">
           <h1 className="pt-title pt-page-title">Permintaan Saya</h1>
-          <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Permintaan</Link>
+          <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
         </div>
 
         <nav className="pt-tabs" aria-label="Filter permintaan">
@@ -762,9 +762,9 @@ export function HelpRequestsPage() {
             </svg>
             <p className="pt-title pt-empty-title">Belum ada permintaan</p>
             <p className="pt-empty-body">
-              Permintaan yang Anda ajukan akan tampil di sini. Jika butuh bantuan, ajukan permintaan baru.
+              Tiket yang Anda ajukan akan tampil di sini. Jika butuh bantuan, ajukan tiket baru.
             </p>
-            <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Permintaan</Link>
+            <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
           </div>
         ) : null}
 
@@ -821,7 +821,7 @@ function referenceOf(result: ActionResult): string {
   return match?.[1] ?? "";
 }
 
-/** H6 /help/requests/new — PT-04: form Ajukan Permintaan (field lengkap). */
+/** H6 /help/requests/new — PT-04: form Ajukan Tiket (field lengkap). */
 export function HelpRequestNewPage() {
   const { body, notice } = usePortalResource("/resource/portal/help/requests/new");
   const modules = pickField<string[]>(body, "modules") ?? [];
@@ -857,7 +857,7 @@ export function HelpRequestNewPage() {
     <div className="pt-rise pt-page">
       <div className="pt-form-narrow">
         <header className="pt-request-intro">
-          <h1 className="pt-title pt-page-title">Ajukan Permintaan</h1>
+          <h1 className="pt-title pt-page-title">Ajukan Tiket</h1>
           <p className="pt-request-subtitle">
             Ceritakan kendala Anda — tim HelpDesk menindaklanjuti sesuai SLA.
           </p>
@@ -868,7 +868,7 @@ export function HelpRequestNewPage() {
 
         <form className="pt-request-form" onSubmit={submit}>
           <fieldset className="pt-request-fieldset">
-            <legend className="pt-label">Jenis permintaan</legend>
+            <legend className="pt-label">Jenis tiket</legend>
             <div className="pt-request-cards">
               {REQUEST_TYPES.map((type, i) => (
                 <label key={type.value} className="pt-choice pt-request-choice">
@@ -927,7 +927,7 @@ export function HelpRequestNewPage() {
           </div>
 
           <button type="submit" className="pt-solid-btn pt-request-send" disabled={busy}>
-            {busy ? "Mengirim…" : "Kirim permintaan"}
+            {busy ? "Mengirim…" : "Kirim tiket"}
           </button>
         </form>
       </div>

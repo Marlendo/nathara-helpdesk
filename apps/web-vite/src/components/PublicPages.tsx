@@ -78,6 +78,9 @@ export function SubmittedPage() {
               Lacak permintaan
             </Link>
           ) : null}
+          <Link to="/help/requests" className="pt-outline pt-submitted-back">
+            Lihat Permintaan Saya
+          </Link>
           <Link to="/help" className="pt-outline pt-submitted-back">
             Kembali ke Pusat Bantuan
           </Link>
