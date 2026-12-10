@@ -420,6 +420,10 @@ const deskLayout = createRoute({
   id: "_desk",
   component: () => <Outlet />,
 });
+/**
+ * SA-HelpDesk 0014 §3.5 — kompatibel untuk bookmark lama SAJA. TIDAK ada tautan
+ * UI/nav ke sini; satu-satunya pintu ialah /login (satu tombol SSO).
+ */
 const deskLogin = createRoute({
   getParentRoute: () => deskLayout,
   path: "/desk/login",
@@ -460,6 +464,7 @@ const helpLayout = createRoute({
   id: "_help",
   component: () => <Outlet />,
 });
+/** Kompatibel bookmark lama — lihat catatan pada `deskLogin`. */
 const helpLogin = createRoute({
   getParentRoute: () => helpLayout,
   path: "/help/login",

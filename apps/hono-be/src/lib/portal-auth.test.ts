@@ -87,7 +87,19 @@ vi.mock("@openhelpdesk/db", () => {
 });
 
 import { extractRoleScope } from "./verify";
-import { createSsoSessionCookie, isPortalNext, safeNext, type SsoSession } from "./session";
+import {
+  classifyNext,
+  createSsoFlowCookies,
+  isDetectNext,
+  isPortalNext,
+  readSsoFlowCookies,
+  safeNext,
+  SSO_ADMIN_DASHBOARD,
+  SSO_DETECT_NEXT,
+  SSO_PORTAL_DASHBOARD,
+  createSsoSessionCookie,
+  type SsoSession,
+} from "./session";
 import { requirePortalSession, requireSso } from "../middlewares/auth";
 import { provisionPortalUser, SSO_PORTAL_ROLE, type ProvisionInput } from "./provision";
 
@@ -164,6 +176,65 @@ describe("safeNext / isPortalNext — allowlist internal", () => {
     expect(isPortalNext("/app")).toBe(false);
     expect(isPortalNext("//help")).toBe(false);
     expect(isPortalNext("https://evil/help")).toBe(false);
+  });
+});
+
+/* ---------- SA-0014 — 3 kelas next + sentinel signed (R2/R3) ---------- */
+describe("classifyNext — eksplisit A/B vs generik C (sentinel, bukan /app)", () => {
+  it("A portal & B agen deep-link dipertahankan apa adanya", () => {
+    for (const next of ["/help", "/help/requests/new", "/desk/mine", "/app/tickets/42"]) {
+      expect(classifyNext(next)).toBe(next);
+      expect(isDetectNext(classifyNext(next))).toBe(false);
+    }
+  });
+
+  it("C generik (absen, /app polos, /, valor ditolak) → sentinel", () => {
+    for (const bad of [
+      undefined,
+      null,
+      "",
+      "/app",
+      "/app/",
+      "/",
+      "https://evil.example",
+      "//evil.example",
+      "/etc/passwd",
+      "/settings/api",
+      "__detect__",
+    ]) {
+      expect(classifyNext(bad)).toBe(SSO_DETECT_NEXT);
+      expect(isDetectNext(classifyNext(bad))).toBe(true);
+    }
+  });
+
+  it("sentinel ikut ditandatangani + terikat state; pemalsuan cookie ditolak", () => {
+    const state = "state-u14";
+    const cookies = createSsoFlowCookies({ state, verifier: "verifier-u14", next: classifyNext(null) });
+    const jar = cookies.map((cookie) => cookie.split(";")[0] ?? "").join("; ");
+    expect(readSsoFlowCookies(jar)).toEqual({
+      state,
+      verifier: "verifier-u14",
+      next: SSO_DETECT_NEXT,
+    });
+
+    // Ubah 1 char tanda tangan cookie next → seluruh flow gugur (fail-closed).
+    const nextPart = cookies[2]?.split(";")[0] ?? "";
+    const [name, value = ""] = nextPart.split("=");
+    const parts = value.split(".");
+    if (parts.length === 3 && parts[2]) {
+      parts[2] = parts[2].slice(0, -1) + (parts[2].endsWith("A") ? "B" : "A");
+    }
+    const tampered = cookies
+      .slice(0, 2)
+      .map((cookie) => cookie.split(";")[0] ?? "")
+      .concat(`${name ?? ""}=${parts.join(".")}`)
+      .join("; ");
+    expect(readSsoFlowCookies(tampered)).toBeNull();
+  });
+
+  it("dashboard generik adalah konstanta internal", () => {
+    expect(SSO_ADMIN_DASHBOARD).toBe("/app/tickets");
+    expect(SSO_PORTAL_DASHBOARD).toBe("/help");
   });
 });
 

@@ -32,12 +32,16 @@ import {
   readSsoFlowCookies,
   readSsoSession,
   safeNext,
+  classifyNext,
+  isDetectNext,
   isPortalNext,
+  SSO_ADMIN_DASHBOARD,
+  SSO_PORTAL_DASHBOARD,
   withSlidingSsoSession,
   type SsoSession,
 } from "../lib/session";
 import { claimState, isClaimed } from "../lib/replay";
-import { provisionPortalUser, provisionSsoUser } from "../lib/provision";
+import { isSsoAdmin, provisionPortalUser, provisionSsoUser } from "../lib/provision";
 
 export const authRoutes = new Hono();
 
@@ -64,7 +68,10 @@ authRoutes.get("/login", (c) => {
   }
   const state = createState();
   const { verifier, challenge } = createPkcePair();
-  const next = safeNext(c.req.query("next"));
+  // SA-HelpDesk 0014 §3.2: 3 kelas next. Initiate TIDAK memilih tujuan —
+  // kelas C disimpan sebagai sentinel signed (bukan `/app`, yang tabrakan
+  // dengan deep-link agen). Keputusan admin/portal baru di exchange.
+  const next = classifyNext(c.req.query("next"));
   const url = buildAuthorizeUrl({ state, codeChallenge: challenge });
 
   const res = new Response(null, {
@@ -101,15 +108,25 @@ authRoutes.post(
       return errorResponse(c, 400, "sso_state", "State tidak cocok. Mulai masuk kembali.");
     }
 
-    const next = safeNext(flow.next);
-    // SA-HelpDesk 0013 §4.4: next portal → jalur portal (tanpa guard role);
-    // next agen (/app) → jalur agen exact. state sekali pakai tetap satu pintu.
-    const portal = isPortalNext(next);
+    // Cookie flow bertanda-tangan + terikat state. Sentinel kelas C TIDAK
+    // melewati safeNext (keluaran jalan generik adalah konstanta §3.3 butir 5).
+    const detect = isDetectNext(flow.next);
+    const next = detect ? "" : safeNext(flow.next);
+    // SA-HelpDesk 0013 §4.4 + 0014 §3.2: eksplisit portal → portal;
+    // eksplisit agen → agen; generik → diputuskan dari KLAIM di bawah.
+    const portal = !detect && isPortalNext(next);
 
     // Idempotensi: state terklaim + sesi masih sah → lanjut TANPA exchange kedua.
     if (isClaimed(state)) {
-      if (safeSession(cookieHeader)) {
-        const res = c.json({ next });
+      const existing = safeSession(cookieHeader);
+      if (existing) {
+        const res = c.json({
+          next: detect
+            ? isSsoAdmin(existing.role, existing.scope)
+              ? SSO_ADMIN_DASHBOARD
+              : SSO_PORTAL_DASHBOARD
+            : next,
+        });
         for (const cookie of clearSsoFlowCookies()) res.headers.append("set-cookie", cookie);
         return res;
       }
@@ -130,34 +147,48 @@ authRoutes.post(
         codeVerifier: flow.verifier,
         redirectUri: config.callbackUrl,
       };
-      const { claims, email } = portal
+      // SA-HelpDesk 0014 §3.3 butir 3: kelas C belum tahu peran, jadi WAJIB
+      // pakai verifier portal (kripto identik, tanpa guard role) — kalau pakai
+      // verifier agen, non-admin ditolak 403 SEBELUM sempat diputuskan.
+      const { claims, email } = portal || detect
         ? await exchangeAuthCodeForPortal(exchangeInput)
         : await exchangeAuthCode(exchangeInput);
+      // Provision DIPILIH DARI KLAIM, bukan dari `next` (R4). Jalur portal NOL
+      // menulis/upgrade role; cookie membawa role/scope asli dari JWT.
+      const adminByClaim = isSsoAdmin(claims.role, claims.scope);
+      const usePortal = detect ? !adminByClaim : portal;
       const provisionInput = {
         sub: claims.sub,
         email,
         name: claims.name,
         role: claims.role,
         scope: claims.scope,
+        // Pembeda audit untuk dasbor (tetap { sub, reason }, tanpa PII).
+        ...(detect && adminByClaim ? { auditReason: "admin-login" } : {}),
       };
-      const user = portal
+      const user = usePortal
         ? await provisionPortalUser(provisionInput)
         : await provisionSsoUser(provisionInput);
 
-      const res = c.json({ next });
+      const session: SsoSession = {
+        userId: user.id,
+        supabaseSub: claims.sub,
+        email: user.email,
+        name: user.name,
+        role: claims.role,
+        scope: claims.scope,
+      };
+      // §3.3 butir 5: baca peran dari sesi yang BARU terbit. Konstanta internal,
+      // bukan gema input user → kebal open-redirect by construction.
+      const responseNext = detect
+        ? isSsoAdmin(session.role, session.scope)
+          ? SSO_ADMIN_DASHBOARD
+          : SSO_PORTAL_DASHBOARD
+        : next;
+      const res = c.json({ next: responseNext });
       // URUTAN WAJIB: clear flow DULU, baru cookie sesi.
       for (const cookie of clearSsoFlowCookies()) res.headers.append("set-cookie", cookie);
-      res.headers.append(
-        "set-cookie",
-        createSsoSessionCookie({
-          userId: user.id,
-          supabaseSub: claims.sub,
-          email: user.email,
-          name: user.name,
-          role: claims.role,
-          scope: claims.scope,
-        }),
-      );
+      res.headers.append("set-cookie", createSsoSessionCookie(session));
       res.headers.set("cache-control", "no-store");
       return res;
     } catch (err) {

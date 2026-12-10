@@ -63,11 +63,13 @@ export function CallbackPage() {
           return;
         }
         const body = (await res.json()) as { next?: string };
-        // SA-HelpDesk 0013: selaras safeNext BE — agen /app, portal /desk|/help.
+        // SA-HelpDesk 0013/0014:FE tetap validasi allowlist (defense-in-depth),
+        // TIDAK membaca role. 0014 §3.4/R9: fallback tak-valid → /login
+        // (BUKAN /app) agar non-admin tidak dilempar ke 403 agen.
         const next =
           typeof body.next === "string" && /^\/(app|desk|help)(\/|$)/.test(body.next)
             ? body.next
-            : "/app";
+            : "/login";
         window.location.assign(next);
       })
       .catch(() => {

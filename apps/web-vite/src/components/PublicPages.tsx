@@ -25,7 +25,11 @@ export function WidgetPage() {
   );
 }
 
-/** Portal login — magic-link dimatikan; satu-satunya jalan masuk = SSO. */
+/**
+ * Redirect kompatibel (SA-HelpDesk 0014 §3.5) untuk bookmark `/help/login`
+ * dan `/desk/login` — BUKAN pintu terpisah, TIDAK diiklankan di UI/nav.
+ * Satu-satunya jalan masuk = /login (satu tombol SSO).
+ */
 export function PortalLoginPage({ next }: { next: string }) {
   useEffect(() => {
     window.location.replace(`/login?next=${encodeURIComponent(next)}`);

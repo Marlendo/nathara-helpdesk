@@ -21,6 +21,17 @@ export const SSO_STATE_COOKIE = "ohd-sso-state";
 export const SSO_VERIFIER_COOKIE = "ohd-sso-verifier";
 export const SSO_NEXT_COOKIE = "ohd-sso-next";
 
+/**
+ * SA-HelpDesk 0014 §3.2 opsi-1 — sentinel untuk `next` generik/detect-role.
+ * BUKAN path: tidak tabrakan dengan deep-link agen `/app/tickets/42`, dan
+ * ikut ditandatangani + diikat `state` bersama 3 cookie flow yang sudah ada.
+ */
+export const SSO_DETECT_NEXT = "__detect__";
+
+/** Dashboard kanonik pasca-exchange (konstanta, bukan gema input user). */
+export const SSO_ADMIN_DASHBOARD = "/app/tickets";
+export const SSO_PORTAL_DASHBOARD = "/help";
+
 /** Refresh sliding hanya bila sisa umur < setengah maks (12 jam), bukan tiap request. */
 export const SSO_SLIDING_THRESHOLD_S = Math.floor(SSO_SESSION_MAX_AGE_S / 2);
 
@@ -206,6 +217,28 @@ export function clearSsoFlowCookies(): string[] {
 export function safeNext(raw: string | null | undefined): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/app";
   return isInternalNext(raw) ? raw : "/app";
+}
+
+/**
+ * SA-HelpDesk 0014 §3.2 — klasifikasi `next` di INITIATE (sebelum exchange).
+ *
+ * - A eksplisit portal (`/help/*`, `/desk/*`) → dipertahankan apa adanya.
+ * - B eksplisit agen deep-link (`/app/...`, LEBIH DALAM dari `/app`) → dipertahankan.
+ * - C generik (absen, `/app` polos, `/`, atau nilai ditolak) → sentinel signed.
+ *
+ * TIDAK memakai `safeNext` untuk menandai generik: `safeNext(null)` dan
+ * `safeNext("/app")` sama-sama `/app`, jadi `/app` polos TIDAK boleh dipakai
+ * sebagai penanda (tabrakan dengan kelas B).
+ */
+export function classifyNext(raw: string | null | undefined): string {
+  if (typeof raw !== "string" || !raw || !isInternalNext(raw)) return SSO_DETECT_NEXT;
+  if (raw === "/app" || raw === "/app/") return SSO_DETECT_NEXT;
+  return raw;
+}
+
+/** True bila nilai cookie flow adalah sentinel detect-role (kelas C). */
+export function isDetectNext(raw: string | null | undefined): boolean {
+  return raw === SSO_DETECT_NEXT;
 }
 
 /** Path portal yang diizinkan (dipakai exchange untuk memilih jalur provision). */

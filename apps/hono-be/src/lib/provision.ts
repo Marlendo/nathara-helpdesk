@@ -24,7 +24,18 @@ export type ProvisionInput = {
   name: string | null;
   role: string;
   scope: string;
+  /**
+   * SA-HelpDesk 0014 §3.3 butir 6 — pembeda reason sukses untuk dasbor.
+   * Opsional: cabang generik admin memakai `admin-login`; jalur lain memakai
+   * reason bawaan. Tetap `{ sub, reason }`, TANPA email/PII di audit.
+   */
+  auditReason?: string;
 };
+
+/** Reason audit sukses — default tidak berubah bila caller tak mengirim override. */
+function loginReason(input: ProvisionInput, fallback: string): string {
+  return input.auditReason || fallback;
+}
 
 function guardOk(role: string, scope: string): boolean {
   return role === SSO_REQUIRED_ROLE && scope === SSO_REQUIRED_SCOPE;
@@ -113,7 +124,7 @@ export async function provisionSsoUser(input: ProvisionInput) {
       email,
       sub: input.sub,
       ok: true,
-      reason: "sub sudah terpetakan",
+      reason: loginReason(input, "sub sudah terpetakan"),
     });
     return { ...existing, email, name };
   }
@@ -165,7 +176,7 @@ export async function provisionSsoUser(input: ProvisionInput) {
       email,
       sub: input.sub,
       ok: true,
-      reason: "tautkan supabase_sub sekali saja",
+      reason: loginReason(input, "tautkan supabase_sub sekali saja"),
     });
     return { ...byEmail, email, name };
   }
@@ -191,7 +202,7 @@ export async function provisionSsoUser(input: ProvisionInput) {
     email,
     sub: input.sub,
     ok: true,
-    reason: "auto-provision admin/HELPDESK pertama",
+    reason: loginReason(input, "auto-provision admin/HELPDESK pertama"),
   });
   return created;
 }
@@ -254,7 +265,7 @@ export async function provisionPortalUser(input: ProvisionInput) {
       email,
       sub: input.sub,
       ok: true,
-      reason: "portal-login",
+      reason: loginReason(input, "portal-login"),
     });
     return { ...existing, email, name };
   }
@@ -306,7 +317,7 @@ export async function provisionPortalUser(input: ProvisionInput) {
       email,
       sub: input.sub,
       ok: true,
-      reason: "portal-login",
+      reason: loginReason(input, "portal-login"),
     });
     return { ...byEmail, email, name };
   }
@@ -332,7 +343,7 @@ export async function provisionPortalUser(input: ProvisionInput) {
     email,
     sub: input.sub,
     ok: true,
-    reason: "portal-login",
+    reason: loginReason(input, "portal-login"),
   });
   return created;
 }
