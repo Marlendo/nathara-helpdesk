@@ -142,7 +142,20 @@ const appIndex = createRoute({
   component: () => null,
 });
 
-const page = resourcePage;
+/**
+ * Kontrak loader BE (`SPECIAL` di routes/resources.ts): `/app/desk` memakai
+ * key "desk" → deskNavCounts + accessQueue + tabel desk. Fail-fast bila ada
+ * rute yang lupa memberi nama loader, daripada mengirim `/resource/` kosong.
+ */
+const DESK_LOADER_KEY = "desk" as const;
+
+const page = (...args: Parameters<typeof resourcePage>) => {
+  const [title, resourceKey, section, forms, description] = args;
+  if (!resourceKey || !resourceKey.trim()) {
+    throw new Error(`Loader kosong untuk halaman "${title}"`);
+  }
+  return resourcePage(title, resourceKey, section, forms, description);
+};
 
 const appContacts = createRoute({
   getParentRoute: () => appLayout,
@@ -188,7 +201,7 @@ const appReports = createRoute({
 const appDesk = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/desk",
-  component: page("Desk", "desk", "Nathara HelpDesk", DESK_REQUEST_FORMS),
+  component: page("Desk", DESK_LOADER_KEY, "Nathara HelpDesk", DESK_REQUEST_FORMS),
 });
 const appDeskApps = createRoute({
   getParentRoute: () => appLayout,

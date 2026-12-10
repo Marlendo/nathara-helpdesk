@@ -6,6 +6,27 @@ import { DataView } from "./DataView";
 
 type Payload = { key?: string; data?: unknown; redirect?: string; error?: { message?: string } };
 
+/**
+ * Kontrak BE: `/v1/loaders/resource/<key>`. Key TIDAK boleh kosong — jika kosong,
+ * BE menjawab 404 dan halaman terjebak pada "Memuat data…". Turunkan key dari
+ * path bila prop salah, dan selalu kirim parameter rute sebagai query.
+ */
+function resolveLoaderKey(resourceKey: string | undefined, pathname: string): string {
+  const key = (resourceKey ?? "").trim().replace(/^\/+|\/+$/g, "");
+  if (key) return key;
+  if (pathname === "/desk" || pathname.startsWith("/desk/")) {
+    return `portal${pathname.replace(/\/+$/, "")}`;
+  }
+  return pathname.replace(/^\/app\/?/, "").replace(/^\/+|\/+$/g, "");
+}
+
+/** Pesan tetap generik: TIDAK menampilkan teks error mentah / identitas pengguna. */
+function loadErrorMessage(status: number): string {
+  if (status === 404) return "Data untuk halaman ini tidak tersedia.";
+  if (status === 0) return "Data gagal dimuat. Periksa koneksi lalu muat ulang.";
+  return "Data gagal dimuat. Coba muat ulang.";
+}
+
 export type ResourcePageProps = {
   title: string;
   section?: string;
@@ -30,7 +51,9 @@ export function ResourcePage({
 }: ResourcePageProps) {
   const navigate = useNavigate();
   const search = useLocation({ select: (l) => l.searchStr });
+  const pathname = useLocation({ select: (l) => l.pathname });
   const params = useParams({ strict: false }) as Record<string, string | undefined>;
+  const loaderKey = resolveLoaderKey(resourceKey, pathname);
   const [payload, setPayload] = useState<Payload | null>(null);
   const [notice, setNotice] = useState("");
 
@@ -45,15 +68,33 @@ export function ResourcePage({
   };
 
   const load = useCallback(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
     setNotice("");
-    getLoader<Payload>(`/resource/${resourceKey}${query()}`).then((res) => {
-      if (res.status === 401) navigate({ to: "/login" });
-      else if (res.status === 403) navigate({ to: "/403" });
-      else if (res.ok && res.data) setPayload(res.data);
-      else setNotice(res.data?.error?.message ?? "Data tidak dapat dimuat.");
-    });
+    getLoader<Payload>(`/resource/${loaderKey}${query()}`, { signal: controller.signal })
+      .then((res) => {
+        if (res.status === 401) {
+          navigate({ to: "/login" });
+          return;
+        }
+        if (res.status === 403) {
+          navigate({ to: "/403" });
+          return;
+        }
+        if (res.ok && res.data) {
+          setPayload(res.data);
+          return;
+        }
+        setPayload(null);
+        setNotice(loadErrorMessage(res.status));
+      })
+      .catch(() => {
+        setPayload(null);
+        setNotice(loadErrorMessage(0));
+      })
+      .finally(() => clearTimeout(timer));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resourceKey, search, JSON.stringify(params)]);
+  }, [loaderKey, search, JSON.stringify(params), navigate]);
 
   useEffect(load, [load]);
 
@@ -68,9 +109,11 @@ export function ResourcePage({
 
       {payload?.redirect ? (
         <p className="nh-note"><a href={payload.redirect}>Lanjut ke halaman berikutnya</a></p>
-      ) : null}
-
-      {payload ? <DataView value={data} /> : <p className="nh-muted">Memuat data…</p>}
+      ) : payload ? (
+        <DataView value={data} />
+      ) : notice ? null : (
+        <p className="nh-muted">Memuat data…</p>
+      )}
 
       {forms.length > 0 ? (
         <div className="nh-data-forms">

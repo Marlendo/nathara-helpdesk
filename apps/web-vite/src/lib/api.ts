@@ -65,6 +65,7 @@ export async function callAction<T = unknown>(
 /** A ported RSC loader — every fetch is same-origin /v1, no DB in the FE. */
 export async function getLoader<T>(
   path: string,
+  init: RequestInit = {},
 ): Promise<{ ok: boolean; status: number; data: T | null }> {
-  return apiFetch<T>(`/loaders${path.startsWith("/") ? path : `/${path}`}`);
+  return apiFetch<T>(`/loaders${path.startsWith("/") ? path : `/${path}`}`, init);
 }

@@ -458,7 +458,10 @@ export const resourceRoutes = new Hono<AuthEnv>();
 
 /** Wildcard so namespaced keys (`settings/api`, `portal/help/*`) stay 1:1 paths. */
 resourceRoutes.get("/loaders/resource/*", requireSso, async (c: Ctx) => {
-  const key = (c.req.param("*") ?? "").replace(/^\/+|\/+$/g, "");
+  const key = (c.req.param("*") ?? "").trim().replace(/^\/+|\/+$/g, "");
+  if (!key) {
+    return errorResponse(c, 400, "invalid_resource", "Nama loader tidak valid.");
+  }
   const params: Params = {};
   for (const [name, value] of Object.entries(c.req.query())) {
     if (typeof value === "string") params[name] = value;
@@ -483,7 +486,7 @@ resourceRoutes.get("/loaders/resource/*", requireSso, async (c: Ctx) => {
         }
         const bundle = await tableBundle(key, tenant.id);
         if (Object.keys(bundle.tables).length === 0) {
-          return errorResponse(c, 404, "unknown_resource", `Loader "${key}" tidak dikenal.`);
+          return errorResponse(c, 404, "unknown_resource", "Data untuk halaman ini tidak tersedia.");
         }
         return c.json({ key, data: clean(bundle) });
       },
