@@ -20,6 +20,8 @@ export type FormSpec = {
   submit?: string;
   /** Send the fields as a positional argument array for multi-arg actions. */
   jsonArgs?: boolean;
+  /** Parse this field's JSON text and send it as the action's object argument. */
+  jsonField?: string;
 };
 
 /** Resolve `detail.contact.id` against a loader payload. */
@@ -58,9 +60,20 @@ export function ActionForm({
       args.push(raw);
     }
 
-    const send = form.jsonArgs
-      ? callAction(form.domain, form.name, { __args: args })
-      : callAction(form.domain, form.name, fd);
+    let send: ReturnType<typeof callAction>;
+    if (form.jsonField) {
+      let body: Record<string, unknown> = {};
+      try {
+        body = JSON.parse(String(fd.get(form.jsonField) ?? "{}")) as Record<string, unknown>;
+      } catch {
+        body = {};
+      }
+      send = callAction(form.domain, form.name, body);
+    } else if (form.jsonArgs) {
+      send = callAction(form.domain, form.name, { __args: args });
+    } else {
+      send = callAction(form.domain, form.name, fd);
+    }
 
     send.then((res) => {
       setBusy(false);

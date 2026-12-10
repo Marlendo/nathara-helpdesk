@@ -45,7 +45,7 @@ Jumlah path di `route-tree.tsx`: **67** = 66 rute Next lama + 1 `/app` index red
 bun run typecheck                       → all 25 workspaces exit 0
   (web-vite, hono-be, db, web, worker, ee-*, packages/*)
 cd apps/web-vite && bun x vite build    → exit 0, 142 modul, SATU build sekali jalan
-BUILD_ID                                → 20261210T021115Z (mtime dist/index.html 02:11:03Z)
+BUILD_ID                                → 20261210T021318Z (mtime dist/index.html 02:13:18Z)
 dist/index.html                         → 1 <script type="module">, 0 inline, 0 src pihak ke-3
 find dist \( -name '.*' -o -name '*.map' \) → 0 hit
 grep PageStub|dipindah bertahap apps/web-vite/src → 0 hit

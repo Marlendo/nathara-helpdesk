@@ -101,16 +101,12 @@ export const DESK_APPS_FORMS = [
     f("name", { label: "Nama", required: true }),
     f("category", { label: "Kategori", required: true }),
   ]),
-  form("desk-apps", "updateAppAction", "Ubah aplikasi", [
-    f("appId", { label: "ID aplikasi", required: true }),
-    f("name", { label: "Nama" }),
-  ], { jsonArgs: true }),
 ];
 
 export const DESK_CONFIG_FORMS = [
   form("desk-config", "saveDeskConfig", "Simpan konfigurasi", [
     f("patch", { label: "Konfigurasi (JSON)", type: "textarea", value: "{}" }),
-  ]),
+  ], { jsonField: "patch" }),
   form("desk-config", "addDelegation", "Tambah delegasi", [
     f("fromPersonId", { label: "Dari ID orang", required: true }),
     f("toPersonId", { label: "Ke ID orang", required: true }),
