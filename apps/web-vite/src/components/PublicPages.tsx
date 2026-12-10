@@ -58,11 +58,11 @@ export function SubmittedPage() {
     <div className="pt-rise pt-page">
       <div className="pt-submitted">
         <span className="pt-submitted-check" aria-hidden="true">✓</span>
-        <h1 className="pt-title pt-submitted-title">Permintaan Terkirim</h1>
+        <h1 className="pt-title pt-submitted-title">Tiket Terkirim</h1>
         <p className="pt-submitted-body">
           {number ? (
             <>
-              Permintaan Anda sudah tercatat dengan nomor{" "}
+              Tiket Anda sudah tercatat dengan nomor{" "}
               <span className="pt-submitted-ref">#{number}</span>.
             </>
           ) : (
@@ -75,11 +75,11 @@ export function SubmittedPage() {
         <div className="pt-submitted-actions">
           {number ? (
             <Link to="/help/requests/$number" params={{ number }} className="pt-solid-btn">
-              Lacak permintaan
+              Lacak tiket
             </Link>
           ) : null}
           <Link to="/help/requests" className="pt-outline pt-submitted-back">
-            Lihat Permintaan Saya
+            Lihat Tiket Saya
           </Link>
           <Link to="/help" className="pt-outline pt-submitted-back">
             Kembali ke Pusat Bantuan

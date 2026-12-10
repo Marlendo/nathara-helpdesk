@@ -620,8 +620,12 @@ function asRecord<T>(value: unknown): Record<string, T> {
   return out;
 }
 
-/** Loader portal dengan 401 → login (next terjaga) dan 403 → /403. */
-function usePortalResource(path: string) {
+/**
+ * Loader portal dengan 401 → login (next terjaga) dan 403 → /403.
+ * `soft403`: untuk prefetch scope opsional (organisasi) — 403 ditampilkan
+ * sebagai notice lokal, TIDAK mengirim user keluar dari halaman daftar tiket.
+ */
+function usePortalResource(path: string, soft403 = false) {
   const [body, setBody] = useState<unknown>(null);
   const [notice, setNotice] = useState("");
   const [nonce, setNonce] = useState(0);
@@ -638,6 +642,10 @@ function usePortalResource(path: string) {
           return;
         }
         if (res.status === 403) {
+          if (soft403) {
+            setNotice("Tiket organisasi tidak tersedia.");
+            return;
+          }
           window.location.assign("/403");
           return;
         }
@@ -645,13 +653,13 @@ function usePortalResource(path: string) {
           setBody(res.data);
           return;
         }
-        setNotice("Daftar permintaan tidak tersedia. Coba muat ulang.");
+        setNotice("Daftar tiket tidak tersedia. Coba muat ulang.");
       })
       .catch(() => {
-        if (!controller.signal.aborted) setNotice("Daftar permintaan tidak tersedia. Coba muat ulang.");
+        if (!controller.signal.aborted) setNotice("Daftar tiket tidak tersedia. Coba muat ulang.");
       });
     return () => controller.abort();
-  }, [path, nonce]);
+  }, [path, nonce, soft403]);
   return { body, notice, reload: () => setNonce((n) => n + 1) };
 }
 
@@ -715,13 +723,26 @@ const REQUEST_TABS = [
 type RequestTab = (typeof REQUEST_TABS)[number]["key"];
 const OPEN_STATUSES = new Set(["new", "open", "waiting", "on_hold"]);
 
-/** H5 /help/requests — PT-05: daftar Permintaan Saya (bukan tabel generik/DataView). */
+/**
+ * H5 /help/requests — PT-05: daftar Tiket Saya (bukan tabel generik/DataView).
+ *
+ * Tab Terbuka/Selesai/Semua/Organisasi saya = state LOKAL, bukan route. `?tab=`
+ * dibaca sekali sebagai initial state; klik tab hanya setState → ganti panel
+ * dengan transisi CSS. Kedua scope di-prefetch sekali di mount sehingga ganti
+ * tab tidak memicu fetch/loader baru (3 tab memakai `mine`, 1 `organization`).
+ */
 export function HelpRequestsPage() {
   const search = useLocation({ select: (l) => l.searchStr });
-  const rawTab = new URLSearchParams(search).get("tab") ?? "open";
-  const tab: RequestTab = REQUEST_TABS.find((t) => t.key === rawTab)?.key ?? "open";
-  const scope = tab === "org" ? "organization" : "mine";
-  const { body, notice, reload } = usePortalResource(`/resource/portal/help/requests?scope=${scope}`);
+  const [tab, setTab] = useState<RequestTab>(() => {
+    const raw = new URLSearchParams(search).get("tab");
+    return REQUEST_TABS.find((t) => t.key === raw)?.key ?? "open";
+  });
+
+  // Prefetch sekali di mount — path konstan, tidak bergantung pada `tab`.
+  const mine = usePortalResource("/resource/portal/help/requests?scope=mine");
+  const org = usePortalResource("/resource/portal/help/requests?scope=organization", true);
+  const active = tab === "org" ? org : mine;
+  const { body, notice, reload } = active;
   const rows = pickField<PortalRequestRow[]>(body, "rows") ?? [];
   const visible =
     tab === "open"
@@ -734,78 +755,82 @@ export function HelpRequestsPage() {
     <div className="pt-rise pt-page">
       <div className="pt-narrow">
         <div className="pt-request-head">
-          <h1 className="pt-title pt-page-title">Permintaan Saya</h1>
+          <h1 className="pt-title pt-page-title">Tiket Saya</h1>
           <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
         </div>
 
-        <nav className="pt-tabs" aria-label="Filter permintaan">
+        <nav className="pt-tabs" aria-label="Filter tiket">
           {REQUEST_TABS.map((t) => (
-            <a
+            <button
+              type="button"
               key={t.key}
-              href={t.key === "open" ? "/help/requests" : `/help/requests?tab=${t.key}`}
+              onClick={() => setTab(t.key)}
               className={tab === t.key ? "pt-tab pt-tab-active" : "pt-tab"}
-              aria-current={tab === t.key ? "page" : undefined}
+              aria-pressed={tab === t.key}
             >
               {t.label}
-            </a>
+            </button>
           ))}
         </nav>
 
-        {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
-        {!body && !notice ? <p className="nh-muted">Memuat permintaan…</p> : null}
+        {/* key={tab} → panel masuk (fade/geser) via CSS, tanpa navigate/loader. */}
+        <div key={tab} className="pt-tab-panel">
+          {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
+          {!body && !notice ? <p className="nh-muted">Memuat tiket…</p> : null}
 
-        {body && visible.length === 0 && !notice ? (
-          <div className="pt-empty">
-            <svg viewBox="0 0 64 64" width="76" height="76" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <rect x="12" y="8" width="40" height="48" rx="6" />
-              <path d="M22 22h20M22 32h20M22 42h12" className="pt-empty-mark" />
-            </svg>
-            <p className="pt-title pt-empty-title">Belum ada permintaan</p>
-            <p className="pt-empty-body">
-              Tiket yang Anda ajukan akan tampil di sini. Jika butuh bantuan, ajukan tiket baru.
-            </p>
-            <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
-          </div>
-        ) : null}
+          {body && visible.length === 0 && !notice ? (
+            <div className="pt-empty">
+              <svg viewBox="0 0 64 64" width="76" height="76" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <rect x="12" y="8" width="40" height="48" rx="6" />
+                <path d="M22 22h20M22 32h20M22 42h12" className="pt-empty-mark" />
+              </svg>
+              <p className="pt-title pt-empty-title">Belum ada tiket</p>
+              <p className="pt-empty-body">
+                Tiket yang Anda ajukan akan tampil di sini. Jika butuh bantuan, ajukan tiket baru.
+              </p>
+              <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
+            </div>
+          ) : null}
 
-        {visible.length > 0 ? (
-          <div className="pt-list-card">
-            {visible.map((row) => {
-              const status = statusOf(row.status);
-              return (
-                <Link
-                  key={row.number}
-                  to="/help/requests/$number"
-                  params={{ number: String(row.number) }}
-                  className="pt-row pt-request-row"
-                >
-                  <span className="pt-request-ref">#{row.number}</span>
-                  <span className="pt-request-main">
-                    <span className="pt-request-subject">{row.subject}</span>
-                    <span className="pt-request-activity">{activityLabel(row)}</span>
-                  </span>
-                  {row.status === "waiting" ? (
-                    <span className="pt-badge pt-badge-wait">Menunggu balasan Anda</span>
-                  ) : null}
-                  <span className={`pt-badge pt-badge-${status.tone}`}>
-                    <span className="pt-badge-dot" aria-hidden="true" />{status.label}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        ) : null}
+          {visible.length > 0 ? (
+            <div className="pt-list-card">
+              {visible.map((row) => {
+                const status = statusOf(row.status);
+                return (
+                  <Link
+                    key={row.number}
+                    to="/help/requests/$number"
+                    params={{ number: String(row.number) }}
+                    className="pt-row pt-request-row"
+                  >
+                    <span className="pt-request-ref">#{row.number}</span>
+                    <span className="pt-request-main">
+                      <span className="pt-request-subject">{row.subject}</span>
+                      <span className="pt-request-activity">{activityLabel(row)}</span>
+                    </span>
+                    {row.status === "waiting" ? (
+                      <span className="pt-badge pt-badge-wait">Menunggu balasan Anda</span>
+                    ) : null}
+                    <span className={`pt-badge pt-badge-${status.tone}`}>
+                      <span className="pt-badge-dot" aria-hidden="true" />{status.label}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : null}
 
-        {notice ? <button type="button" className="pt-outline pt-reload" onClick={reload}>Muat ulang</button> : null}
+          {notice ? <button type="button" className="pt-outline pt-reload" onClick={reload}>Muat ulang</button> : null}
+        </div>
       </div>
     </div>
   );
 }
 
+/** HelpDesk IT — jenis tiket: Teknis + Fitur saja. */
 const REQUEST_TYPES = [
   { value: "technical", label: "Teknis", desc: "Masalah penggunaan, akses, atau gangguan sistem." },
-  { value: "billing", label: "Penagihan", desc: "Tagihan, pembayaran, atau data invoice." },
-  { value: "feature", label: "Fitur", desc: "Usulan peningkatan atau permintaan fitur baru." },
+  { value: "feature", label: "Fitur", desc: "Usulan peningkatan atau tiket fitur baru." },
 ] as const;
 const URGENCIES = [
   { value: "low", label: "Rendah" },
@@ -843,7 +868,7 @@ export function HelpRequestNewPage() {
         window.location.assign("/login?next=/help/requests/new");
         return;
       }
-      setSubmitNotice(res.error?.message ?? "Permintaan gagal dikirim. Coba lagi.");
+      setSubmitNotice(res.error?.message ?? "Tiket gagal dikirim. Coba lagi.");
       return;
     }
     const params = new URLSearchParams();
@@ -973,7 +998,7 @@ export function HelpRequestDetailPage() {
     const res = await callAction("help", action, fields);
     setBusy(false);
     if (!res.ok) {
-      setActionNotice(res.error?.message ?? "Permintaan gagal diproses. Coba lagi.");
+      setActionNotice(res.error?.message ?? "Tiket gagal diproses. Coba lagi.");
       return;
     }
     reload();
@@ -991,19 +1016,19 @@ export function HelpRequestDetailPage() {
   return (
     <div className="pt-rise pt-page">
       {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
-      {!body && !notice ? <p className="nh-muted">Memuat permintaan…</p> : null}
-      {body && !ticket ? <p className="pt-title pt-empty-title">Permintaan tidak ditemukan.</p> : null}
+      {!body && !notice ? <p className="nh-muted">Memuat tiket…</p> : null}
+      {body && !ticket ? <p className="pt-title pt-empty-title">Tiket tidak ditemukan.</p> : null}
       {actionNotice ? <p className="nh-error" role="alert">{actionNotice}</p> : null}
 
       {ticket ? (
         <div className="pt-request-detail-grid">
           <div className="pt-request-thread">
             <nav className="pt-breadcrumb" aria-label="Breadcrumb">
-              <Link to="/help/requests" className="pt-crumb-link">Permintaan Saya</Link>
+              <Link to="/help/requests" className="pt-crumb-link">Tiket Saya</Link>
               <span>/</span>
               <span className="pt-crumb-current">#{ticket.number}</span>
             </nav>
-            <h1 className="pt-title pt-request-title">Detail Permintaan #{ticket.number}</h1>
+            <h1 className="pt-title pt-request-title">Detail Tiket #{ticket.number}</h1>
             <p className="pt-request-h1">{ticket.subject}</p>
 
             <div className="pt-request-messages">

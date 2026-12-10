@@ -147,7 +147,7 @@ export const DESK_PEOPLE_FORMS = [
 
 export const DESK_REQUEST_FORMS = [
   form("desk-requests", "remindAction", "Ingatkan", [
-    f("requestId", { label: "ID permintaan", required: true }),
+    f("requestId", { label: "ID tiket", required: true }),
   ], { jsonArgs: true }),
   form("desk-requests", "markProvisionedAction", "Tandai tersedia", [
     f("jobId", { label: "ID pekerjaan", required: true }),
@@ -341,7 +341,7 @@ export const SETTINGS_WHATSAPP_FORMS = [
  */
 export const HELP_FORMS = [
   form("help", "submitRequest", "Ajukan Tiket", [
-    f("type", { label: "Jenis tiket", type: "select", options: ["technical", "billing", "feature"], value: "technical" }),
+    f("type", { label: "Jenis tiket", type: "select", options: ["technical", "feature"], value: "technical" }),
     f("email", { label: "Email", type: "email" }),
     f("subject", { label: "Subjek", required: true }),
     f("module", { label: "Modul terkait" }),
@@ -366,8 +366,8 @@ export const DESK_PORTAL_FORMS = [
   form("portal", "submitAccessAction", "Ajukan akses", [
     f("appId", { label: "ID aplikasi", required: true }),
   ], { jsonArgs: true }),
-  form("portal", "cancelRequestAction", "Batalkan permintaan", [
-    f("requestId", { label: "ID permintaan", required: true }),
+  form("portal", "cancelRequestAction", "Batalkan tiket", [
+    f("requestId", { label: "ID tiket", required: true }),
   ], { jsonArgs: true }),
   form("portal", "reportHardwareAction", "Lapor perangkat", [
     f("label", { label: "Perangkat", required: true }),

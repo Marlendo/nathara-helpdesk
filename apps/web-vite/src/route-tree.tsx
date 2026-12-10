@@ -268,12 +268,12 @@ const appDeskPeopleId = createRoute({
 const appDeskRequests = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/desk/requests",
-  component: page("Permintaan", "desk/requests", "Desk", DESK_REQUEST_FORMS),
+  component: page("Tiket", "desk/requests", "Desk", DESK_REQUEST_FORMS),
 });
 const appDeskRequestId = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/desk/requests/$id",
-  component: page("Detail Permintaan", "desk/requests/id", "Desk", DESK_REQUEST_FORMS),
+  component: page("Detail Tiket", "desk/requests/id", "Desk", DESK_REQUEST_FORMS),
 });
 const appDeskReviews = createRoute({
   getParentRoute: () => appLayout,

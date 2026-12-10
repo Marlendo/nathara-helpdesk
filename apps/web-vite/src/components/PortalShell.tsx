@@ -83,13 +83,13 @@ export function HelpPortalShell() {
           <span className="pt-chrome-spacer" />
           <nav className="pt-nav" aria-label="Navigasi Pusat Bantuan">
             <Link to="/help/requests/new" className="pt-navlink pt-nav-label">Ajukan Tiket</Link>
-            <Link to="/help/requests" className="pt-navlink pt-nav-label">Permintaan Saya</Link>
+            <Link to="/help/requests" className="pt-navlink pt-nav-label">Tiket Saya</Link>
           </nav>
           <UserMenu viewer={viewer} />
         </div>
         <nav className="pt-mobile-nav" aria-label="Navigasi Pusat Bantuan">
           <Link to="/help/requests/new" className="pt-mobile-link">Ajukan Tiket</Link>
-          <Link to="/help/requests" className="pt-mobile-link">Permintaan Saya</Link>
+          <Link to="/help/requests" className="pt-mobile-link">Tiket Saya</Link>
         </nav>
       </header>
       <main className="pt-main"><Outlet /></main>
