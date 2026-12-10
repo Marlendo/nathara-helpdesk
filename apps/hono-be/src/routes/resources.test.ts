@@ -9,6 +9,7 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { resolveResourceKey } from "./resource-key";
+import { clean } from "./resources";
 
 const ROUTE = "/loaders/resource/*";
 
@@ -86,5 +87,93 @@ describe("resolveResourceKey — semua key SPECIAL", () => {
     expect(resolveResourceKey("/v1/loaders/me")).toBe("");
     expect(resolveResourceKey("/v1/loaders/resource")).toBe("");
     expect(resolveResourceKey("")).toBe("");
+  });
+});
+
+/**
+ * Regresi temuan FE 90878fd: `attachmentsByMessage` / `agentsById` dikirim
+ * loader portal sebagai Map. `Object.entries(new Map()) === []`, jadi FE dulu
+ * menerima `{}` dan lampiran tidak tampil. Tes ini murni unit (tanpa DB/JWKS).
+ */
+describe("clean — serialisasi Map untuk loader portal", () => {
+  it("mengubah Map attachmentsByMessage jadi objek berisi array lampiran", () => {
+    const messageId = "msg-1";
+    const raw = new Map([
+      [
+        messageId,
+        [
+          {
+            id: "att-1",
+            messageId,
+            filename: "bukti.png",
+            sizeBytes: 2048,
+            createdAt: new Date("2026-12-10T00:00:00.000Z"),
+          },
+        ],
+      ],
+    ]);
+
+    // Bug lama: JSON.stringify(Map) = "{}" → kunci messageId hilang.
+    expect(JSON.stringify(raw)).toBe("{}");
+
+    const result = clean(raw) as Record<string, unknown>;
+    expect(result).toEqual({
+      [messageId]: [
+        {
+          id: "att-1",
+          messageId,
+          filename: "bukti.png",
+          sizeBytes: 2048,
+          createdAt: "2026-12-10T00:00:00.000Z",
+        },
+      ],
+    });
+    expect(JSON.parse(JSON.stringify(result))).toEqual(result);
+  });
+
+  it("mengubah Map agentsById (id → nama) jadi objek polos", () => {
+    const result = clean(
+      new Map([
+        ["user-1", "Marie"],
+        ["user-2", null],
+      ]),
+    );
+    expect(result).toEqual({ "user-1": "Marie", "user-2": null });
+  });
+
+  it("membersihkan Map bersarang di objek dan array secara rekursif", () => {
+    const result = clean({
+      data: {
+        attachmentsByMessage: new Map([["m1", [{ id: "a1", secretToken: "jangan-kirim" }]]]),
+        agentsById: new Map([["u1", new Map([["name", "Marie"]])]]),
+        rows: [new Map([["n", 7n]])],
+      },
+    });
+    expect(result).toEqual({
+      data: {
+        attachmentsByMessage: { m1: [{ id: "a1" }] },
+        agentsById: { u1: { name: "Marie" } },
+        rows: [{ n: 7 }],
+      },
+    });
+  });
+
+  it("Map kosong tetap menjadi objek kosong", () => {
+    expect(clean(new Map())).toEqual({});
+  });
+
+  it("kunci sensitif pada Map ikut dibuang seperti pada objek biasa", () => {
+    expect(clean(new Map([["api_key", "rahasia"], ["filename", "bukti.png"]]))).toEqual({
+      filename: "bukti.png",
+    });
+  });
+
+  it("objek biasa dan perilaku clean lama tidak berubah", () => {
+    expect(clean({ filename: "a".repeat(2001), createdAt: new Date("2026-01-01T00:00:00.000Z") })).toEqual({
+      filename: "a".repeat(2000),
+      createdAt: "2026-01-01T00:00:00.000Z",
+    });
+    expect(clean(null)).toBeNull();
+    expect(clean([1, "dua"])).toEqual([1, "dua"]);
   });
 });

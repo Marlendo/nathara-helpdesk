@@ -93,12 +93,28 @@ type Params = Record<string, string>;
 const SENSITIVE =
   /(secret|password|passwd|token|hash|verifier|credential|private_key|api_key|apikey|authorization|signature|cookie)/i;
 
-function clean(value: unknown): unknown {
+export function clean(value: unknown): unknown {
   if (value === null || value === undefined) return null;
   if (value instanceof Date) return value.toISOString();
   if (typeof value === "bigint") return Number(value);
   if (typeof value === "string") return value.length > 2000 ? value.slice(0, 2000) : value;
   if (Array.isArray(value)) return value.map(clean);
+  /**
+   * Map punya internal slot, BUKAN own enumerable property: `Object.entries(new Map())`
+   * selalu `[]`. Loader portal mengirim `attachmentsByMessage` dan `agentsById`
+   * sebagai Map, jadi tanpa cabang ini keduanya tiba di FE sebagai `{}` dan
+   * lampiran tidak pernah tampil (temuan FE 90878fd). Konversi ke objek polos
+   * dengan kunci string, lalu bersihkan nilainya secara rekursif.
+   */
+  if (value instanceof Map) {
+    const out: Row = {};
+    for (const [key, item] of value) {
+      const k = String(key);
+      if (SENSITIVE.test(k)) continue;
+      out[k] = clean(item);
+    }
+    return out;
+  }
   if (typeof value === "object") {
     const out: Row = {};
     for (const [k, v] of Object.entries(value as Row)) {
