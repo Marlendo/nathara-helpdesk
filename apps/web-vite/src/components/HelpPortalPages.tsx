@@ -569,7 +569,12 @@ type MessageRow = {
   authorId: string | null;
   bodyText: string;
   createdAt: string;
+  /** Dibaca hanya bila sudah ada di payload — TANPA fetch/loader/BE baru. */
+  authorEmail?: string | null;
+  author?: { email?: string | null } | null;
 };
+/** `agentsById` dari BE berupa nama (string); bila suatu hari membawa objek, email ikut dibaca. */
+type AgentRow = string | { name?: string | null; email?: string | null } | null | undefined;
 type AttachmentRow = { id: string; messageId: string | null; filename: string };
 type TicketRow = {
   id: string;
@@ -960,13 +965,6 @@ export function HelpRequestNewPage() {
   );
 }
 
-function initialsOf(value: string): string {
-  const parts = value.trim().split(/\s+/).filter(Boolean);
-  const a = parts[0]?.[0] ?? value[0] ?? "?";
-  const b = parts.length > 1 ? parts[parts.length - 1]?.[0] ?? "" : "";
-  return (a + b).toUpperCase();
-}
-
 /** H7 /help/requests/$number — PT-06: thread + balasan + CSAT + sidebar. */
 export function HelpRequestDetailPage() {
   const { number = "" } = useParams({ strict: false }) as { number?: string };
@@ -976,7 +974,7 @@ export function HelpRequestDetailPage() {
   const detail = findContainer(body, "ticket") as unknown as RequestDetail | null;
   const ticket = detail?.ticket ?? null;
   const messages = detail?.messages ?? [];
-  const agents = asRecord<string>(detail?.agentsById);
+  const agents = asRecord<AgentRow>(detail?.agentsById);
   const attachments = asRecord<AttachmentRow[]>(detail?.attachmentsByMessage);
   const requester = detail?.requester ?? null;
   const email = usePortalEmail();
@@ -1034,21 +1032,29 @@ export function HelpRequestDetailPage() {
             <div className="pt-request-messages">
               {messages.map((message) => {
                 const isAgent = message.authorType === "agent";
-                const agentName = isAgent && message.authorId ? agents[message.authorId] ?? "" : "";
+                const agent = isAgent && message.authorId ? agents[message.authorId] : null;
+                const agentName = typeof agent === "string" ? agent : agent?.name ?? "";
+                const agentEmail = typeof agent === "object" && agent ? agent.email ?? "" : "";
                 const isMe = message.authorType === "contact" && !!requester && message.authorId === requester.id;
                 const author = isAgent
                   ? `${agentName || "Tim HelpDesk"} · Nathara HelpDesk`
                   : isMe ? "Anda" : requester?.name || requester?.email || "Peminta";
-                const avatar = initialsOf(isAgent ? agentName || "HelpDesk" : author);
+                // Email diambil hanya dari payload yang sudah ada; kosong → tanpa kurung.
+                const authorEmail = (
+                  (isAgent ? agentEmail : "") ||
+                  message.authorEmail ||
+                  message.author?.email ||
+                  (isMe ? requester?.email ?? email : "")
+                ).trim();
                 const files = attachments[message.id] ?? [];
                 return (
                   <article key={message.id} className="pt-thread-item pt-request-message">
-                    <span className={isAgent ? "pt-msg-avatar pt-msg-avatar-agent" : "pt-msg-avatar"}>
-                      {avatar}
-                    </span>
                     <div className="pt-msg-card">
                       <div className="pt-msg-head">
-                        <span className="pt-msg-author">{author}</span>
+                        <span className="pt-msg-author">
+                          {author}
+                          {authorEmail ? <span className="pt-msg-email"> ({authorEmail})</span> : null}
+                        </span>
                         <time className="pt-msg-time" dateTime={message.createdAt}>
                           {new Date(message.createdAt).toLocaleString("id-ID")}
                         </time>
