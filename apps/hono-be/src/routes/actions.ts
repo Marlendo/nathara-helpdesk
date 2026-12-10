@@ -126,7 +126,12 @@ for (const [domain, path] of Object.entries(ACTION_MODULES)) {
             if (kind === "object") {
               // Structured actions keep their exact argument: the original JSON
               // object when sent as JSON, otherwise the FormData fields.
-              if (isJson) return fn(input);
+              if (isJson) {
+                // Positional actions keep their exact argument list: the FE
+                // sends { __args: [...] }, never a secret or a DB handle.
+                const args = (input as { __args?: unknown[] } | null)?.__args;
+                return Array.isArray(args) ? fn(...args) : fn(input);
+              }
               const obj: Record<string, unknown> = {};
               for (const [k, v] of (input as FormData).entries()) obj[k] = v;
               return fn(obj);

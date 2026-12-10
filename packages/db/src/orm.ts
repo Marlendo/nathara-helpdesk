@@ -15,6 +15,7 @@ export {
   countDistinct,
   desc,
   eq,
+  getTableName,
   gt,
   gte,
   ilike,

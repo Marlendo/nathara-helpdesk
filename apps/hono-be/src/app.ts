@@ -7,6 +7,8 @@ import { healthRoutes } from "./routes/health";
 import { legacyRoutes } from "./routes/legacy";
 import { actionRoutes } from "./routes/actions";
 import { loaderRoutes } from "./routes/loaders";
+import { resourceRoutes } from "./routes/resources";
+import { attachmentRoutes } from "./routes/attachments";
 
 export const app = new Hono();
 
@@ -24,6 +26,8 @@ app.use("*", requestContext);
 app.route("/v1/auth", authRoutes);
 app.route("/v1", healthRoutes);
 app.route("/v1", loaderRoutes);
+app.route("/v1", resourceRoutes);
+app.route("/v1", attachmentRoutes);
 app.route("/v1/actions", actionRoutes);
 app.route("/", legacyRoutes);
 
