@@ -7,6 +7,7 @@
  * ulang dari `lib/article-format.ts`), sehingga CSP tidak perlu unsafe-inline.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation, useParams } from "@tanstack/react-router";
 import { callAction, getLoader, type ActionResult } from "../lib/api";
 import { fetchPortalMe } from "../lib/auth";
@@ -1010,14 +1011,44 @@ export function HelpRequestDetailPage() {
   const [busy, setBusy] = useState(false);
   const [actionNotice, setActionNotice] = useState("");
   const [preview, setPreview] = useState<{ id: string; name: string } | null>(null);
+  const previewTriggerRef = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!preview) return;
+    // Lock scroll lewat kelas CSS (bukan inline style) — CSP style-src 'self'.
+    document.body.classList.add("pt-lightbox-open");
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPreview(null);
+      if (event.key === "Escape") {
+        setPreview(null);
+        return;
+      }
+      // Jaga fokus tetap di dialog walau halaman di balik overlay bisa di-tab.
+      if (event.key !== "Tab") return;
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusables = Array.from(
+        dialog.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), [tabindex]:not([tabindex='-1'])"),
+      );
+      if (focusables.length === 0) return;
+      const first = focusables.at(0);
+      const last = focusables.at(-1);
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.classList.remove("pt-lightbox-open");
+      previewTriggerRef.current?.focus();
+      previewTriggerRef.current = null;
+    };
   }, [preview]);
 
   // BE sudah menyaring kepemilikan (data null untuk orang lain). Email dipakai
@@ -1110,7 +1141,10 @@ export function HelpRequestDetailPage() {
                                   <button
                                     type="button"
                                     className="pt-msg-file-thumb-btn"
-                                    onClick={() => setPreview({ id: file.id, name: file.filename })}
+                                    onClick={(event) => {
+                                      previewTriggerRef.current = event.currentTarget;
+                                      setPreview({ id: file.id, name: file.filename });
+                                    }}
                                     aria-label={`Lihat gambar ${file.filename}`}
                                   >
                                     <img className="pt-msg-file-thumb" src={url} alt={file.filename} loading="lazy" />
@@ -1199,33 +1233,37 @@ export function HelpRequestDetailPage() {
         </div>
       ) : null}
 
-      {preview ? (
-        <div
-          className="pt-lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Pratinjau ${preview.name}`}
-          onClick={() => setPreview(null)}
-        >
-          <div className="pt-lightbox-panel" onClick={(event) => event.stopPropagation()}>
-            <div className="pt-lightbox-bar">
-              <span className="pt-lightbox-name">{preview.name}</span>
-              <a
-                className="pt-outline pt-lightbox-open"
-                href={attachmentUrl(preview.id)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Buka tab baru
-              </a>
-              <button type="button" className="pt-outline pt-lightbox-close" autoFocus onClick={() => setPreview(null)}>
-                Tutup
-              </button>
-            </div>
-            <img className="pt-lightbox-img" src={attachmentUrl(preview.id)} alt={preview.name} />
-          </div>
-        </div>
-      ) : null}
+      {preview
+        ? createPortal(
+            <div
+              ref={dialogRef}
+              className="pt-lightbox"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Pratinjau ${preview.name}`}
+              onClick={() => setPreview(null)}
+            >
+              <div className="pt-lightbox-panel" onClick={(event) => event.stopPropagation()}>
+                <div className="pt-lightbox-bar">
+                  <span className="pt-lightbox-name">{preview.name}</span>
+                  <a
+                    className="pt-outline pt-lightbox-open"
+                    href={attachmentUrl(preview.id)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Buka tab baru
+                  </a>
+                  <button type="button" className="pt-outline pt-lightbox-close" autoFocus onClick={() => setPreview(null)}>
+                    Tutup
+                  </button>
+                </div>
+                <img className="pt-lightbox-img" src={attachmentUrl(preview.id)} alt={preview.name} />
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

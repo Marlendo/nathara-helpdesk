@@ -1352,15 +1352,27 @@ details.pt-menu > summary::-webkit-details-marker { display: none; }
 .pt-msg-file-size { flex: none; color: var(--ink-3); }
 .pt-msg-files-empty { margin: 0; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 10px; color: var(--ink-3); font-size: 13px; }
 
-.pt-lightbox { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; background: rgb(4 10 8 / 78%); }
+/* Lightbox wajib mengambang di viewport, bukan mengikuti dokumen:
+   position:fixed + inset:0 + flex-center + z-index tinggi. Node dirender lewat
+   portal ke <body> supaya ancestor berttransform/overflow tidak mengubah
+   containing block saat halaman sudah di-scroll jauh. */
+body.pt-lightbox-open { overflow: hidden; }
+.pt-lightbox {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px; overscroll-behavior: contain; background: rgb(4 10 8 / 84%);
+}
 .pt-lightbox-panel {
-  display: flex; max-width: 92vw; max-height: 90vh; flex-direction: column; gap: 10px;
-  padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: var(--sh-2);
+  display: flex; max-width: min(92vw, 1100px); max-height: 92vh; flex-direction: column; gap: 10px;
+  overflow: auto; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: var(--sh-2);
 }
 .pt-lightbox-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .pt-lightbox-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: 13px; }
 .pt-lightbox-open, .pt-lightbox-close { min-height: 36px; padding: 0 14px; font-size: 13px; }
-.pt-lightbox-img { display: block; max-width: 100%; max-height: 74vh; margin: 0 auto; border-radius: 8px; object-fit: contain; }
+.pt-lightbox-img { display: block; max-width: min(92vw, 1100px); max-height: 88vh; margin: 0 auto; border-radius: 8px; object-fit: contain; }
+@media (max-width: 640px) {
+  .pt-lightbox { padding: 12px; }
+}
 .pt-csat { display: flex; flex-direction: column; gap: 14px; padding: 22px; border: 1px solid var(--acc-b); border-radius: 16px; background: var(--acc-t); }
 .pt-csat-title { margin: 0; font-size: 20px; }
 .pt-csat-actions { display: flex; flex-wrap: wrap; gap: 10px; }
