@@ -1336,8 +1336,31 @@ details.pt-menu > summary::-webkit-details-marker { display: none; }
 .pt-msg-email { font-weight: 400; color: var(--ink-3); }
 .pt-msg-time { margin-left: auto; font-size: 12.5px; color: var(--ink-3); }
 .pt-msg-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15.5px; line-height: 1.7; }
-.pt-msg-files { display: flex; flex-wrap: wrap; gap: 6px; }
-.pt-msg-file { padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--sunk); font-family: var(--font-mono); font-size: 12px; }
+.pt-msg-files { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.pt-msg-file {
+  display: inline-flex; min-width: 0; max-width: 100%; flex-direction: column; gap: 4px;
+  padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunk);
+}
+.pt-msg-file-thumb-btn { display: block; padding: 0; border: 0; border-radius: 5px; background: transparent; cursor: zoom-in; }
+.pt-msg-file-thumb { display: block; width: 96px; height: 72px; border-radius: 5px; background: var(--canvas); object-fit: cover; }
+.pt-msg-file-link {
+  display: inline-flex; max-width: 220px; align-items: center; gap: 5px;
+  padding: 2px 4px; font-family: var(--font-mono); font-size: 12px; color: var(--acc); text-decoration: none;
+}
+.pt-msg-file-link:hover { text-decoration: underline; }
+.pt-msg-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-msg-file-size { flex: none; color: var(--ink-3); }
+.pt-msg-files-empty { margin: 0; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 10px; color: var(--ink-3); font-size: 13px; }
+
+.pt-lightbox { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; background: rgb(4 10 8 / 78%); }
+.pt-lightbox-panel {
+  display: flex; max-width: 92vw; max-height: 90vh; flex-direction: column; gap: 10px;
+  padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: var(--sh-2);
+}
+.pt-lightbox-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pt-lightbox-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: 13px; }
+.pt-lightbox-open, .pt-lightbox-close { min-height: 36px; padding: 0 14px; font-size: 13px; }
+.pt-lightbox-img { display: block; max-width: 100%; max-height: 74vh; margin: 0 auto; border-radius: 8px; object-fit: contain; }
 .pt-csat { display: flex; flex-direction: column; gap: 14px; padding: 22px; border: 1px solid var(--acc-b); border-radius: 16px; background: var(--acc-t); }
 .pt-csat-title { margin: 0; font-size: 20px; }
 .pt-csat-actions { display: flex; flex-wrap: wrap; gap: 10px; }

@@ -575,7 +575,35 @@ type MessageRow = {
 };
 /** `agentsById` dari BE berupa nama (string); bila suatu hari membawa objek, email ikut dibaca. */
 type AgentRow = string | { name?: string | null; email?: string | null } | null | undefined;
-type AttachmentRow = { id: string; messageId: string | null; filename: string };
+type AttachmentRow = {
+  id: string;
+  messageId: string | null;
+  filename: string;
+  /** Dikirim loader portal (`portal-data.ts`); bila kosong, ukuran disembunyikan. */
+  sizeBytes?: number | null;
+};
+
+const IMAGE_EXT = /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i;
+function isImageFile(filename: string): boolean {
+  return IMAGE_EXT.test(filename);
+}
+function formatBytes(size?: number | null): string {
+  if (typeof size !== "number" || !Number.isFinite(size) || size < 0) return "";
+  if (size < 1024) return `${size} B`;
+  const units = ["KB", "MB", "GB"];
+  let value = size / 1024;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit += 1; }
+  return `${value.toLocaleString("id-ID", { maximumFractionDigits: value < 10 ? 1 : 0 })} ${units[unit]}`;
+}
+/**
+ * Rute Hono same-origin `/v1/attachments/:id`: sesi portal dibawa browser
+ * lewat cookie (credentials same-origin, sama seperti `getLoader`/`callAction`).
+ * TIDAK ada token/email di URL — jangan pakai query string untuk auth.
+ */
+function attachmentUrl(id: string): string {
+  return `/v1/attachments/${encodeURIComponent(id)}`;
+}
 type TicketRow = {
   id: string;
   number: number;
@@ -976,10 +1004,21 @@ export function HelpRequestDetailPage() {
   const messages = detail?.messages ?? [];
   const agents = asRecord<AgentRow>(detail?.agentsById);
   const attachments = asRecord<AttachmentRow[]>(detail?.attachmentsByMessage);
+  const hasAttachments = Object.values(attachments).some((list) => list.length > 0);
   const requester = detail?.requester ?? null;
   const email = usePortalEmail();
   const [busy, setBusy] = useState(false);
   const [actionNotice, setActionNotice] = useState("");
+  const [preview, setPreview] = useState<{ id: string; name: string } | null>(null);
+
+  useEffect(() => {
+    if (!preview) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPreview(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [preview]);
 
   // BE sudah menyaring kepemilikan (data null untuk orang lain). Email dipakai
   // hanya untuk membedakan tiket organisasi dari tiket milik-sendiri.
@@ -1062,11 +1101,34 @@ export function HelpRequestDetailPage() {
                       <p className="pt-msg-body">{message.bodyText}</p>
                       {files.length > 0 ? (
                         <div className="pt-msg-files">
-                          {files.map((file) => (
-                            <a key={file.id} href={`/api/attachments/${file.id}`} className="pt-msg-file">
-                              📎 {file.filename}
-                            </a>
-                          ))}
+                          {files.map((file) => {
+                            const url = attachmentUrl(file.id);
+                            const size = formatBytes(file.sizeBytes);
+                            return (
+                              <span key={file.id} className="pt-msg-file">
+                                {isImageFile(file.filename) ? (
+                                  <button
+                                    type="button"
+                                    className="pt-msg-file-thumb-btn"
+                                    onClick={() => setPreview({ id: file.id, name: file.filename })}
+                                    aria-label={`Lihat gambar ${file.filename}`}
+                                  >
+                                    <img className="pt-msg-file-thumb" src={url} alt={file.filename} loading="lazy" />
+                                  </button>
+                                ) : null}
+                                <a
+                                  className="pt-msg-file-link"
+                                  href={url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title={file.filename}
+                                >
+                                  📎 <span className="pt-msg-file-name">{file.filename}</span>
+                                  {size ? <span className="pt-msg-file-size">{size}</span> : null}
+                                </a>
+                              </span>
+                            );
+                          })}
                         </div>
                       ) : null}
                     </div>
@@ -1074,6 +1136,12 @@ export function HelpRequestDetailPage() {
                 );
               })}
             </div>
+
+            {/* Loader BE mengirim `attachmentsByMessage` sebagai Map → JSON `{}`.
+                Jangan diam: beri tahu user bila tidak ada lampiran yang bisa dibaca. */}
+            {detail && !hasAttachments ? (
+              <p className="pt-msg-files-empty" role="status">Lampiran tidak tersedia.</p>
+            ) : null}
 
             {showCsat ? (
               <section className="pt-csat">
@@ -1128,6 +1196,34 @@ export function HelpRequestDetailPage() {
               </button>
             ) : null}
           </aside>
+        </div>
+      ) : null}
+
+      {preview ? (
+        <div
+          className="pt-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Pratinjau ${preview.name}`}
+          onClick={() => setPreview(null)}
+        >
+          <div className="pt-lightbox-panel" onClick={(event) => event.stopPropagation()}>
+            <div className="pt-lightbox-bar">
+              <span className="pt-lightbox-name">{preview.name}</span>
+              <a
+                className="pt-outline pt-lightbox-open"
+                href={attachmentUrl(preview.id)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Buka tab baru
+              </a>
+              <button type="button" className="pt-outline pt-lightbox-close" autoFocus onClick={() => setPreview(null)}>
+                Tutup
+              </button>
+            </div>
+            <img className="pt-lightbox-img" src={attachmentUrl(preview.id)} alt={preview.name} />
+          </div>
         </div>
       ) : null}
     </div>
