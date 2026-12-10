@@ -325,6 +325,22 @@ async function personOf(params: Params, tenantId: string, agentId: string): Prom
   return me.person?.id ?? "";
 }
 
+/**
+ * SA-HelpDesk 0013 — user portal baru punya baris `app.users` (viewer), tetapi
+ * BELUM punya `app.contacts` / `app.people`. Mengirim `""` ke kolom uuid
+ * (`tickets.requester_id`, `people.id`, …) membuat Postgres menolak dengan
+ * `invalid input syntax for type uuid: ""` → 500 "Data gagal dimuat".
+ * Pola sama seperti `pickDetailId` di atas: kembalikan "" agar SPECIAL bisa
+ * memilih hasil KOSONG (200), bukan query invalid. NOL tulis DB di sini.
+ */
+async function portalContactId(
+  tenantId: string,
+  ctx: { email: string; agentId: string },
+): Promise<string> {
+  const me = await identity(tenantId, ctx.email, ctx.agentId);
+  return String(me.contact?.id ?? "");
+}
+
 type Special = (tenantId: string, params: Params, ctx: {
   agentId: string;
   email: string;
@@ -422,6 +438,8 @@ const SPECIAL: Record<string, Special> = {
   },
   "portal/desk": async (tenantId, params, ctx) => {
     const personId = await personOf(params, tenantId, ctx.agentId);
+    // Portal user tanpa baris `people` → hasil kosong, bukan `eq(uuid, "")`.
+    if (!personId) return { catalogue: [], access: null, settings: null, personId: "" };
     const pd = await import("@/lib/desk/portal-data");
     const [catalogue, access, settings] = await Promise.all([
       pd.portalCatalogue(tenantId, personId),
@@ -432,6 +450,7 @@ const SPECIAL: Record<string, Special> = {
   },
   "portal/desk/approvals": async (tenantId, params, ctx) => {
     const personId = await personOf(params, tenantId, ctx.agentId);
+    if (!personId) return { items: [], absence: null, settings: null };
     const pd = await import("@/lib/desk/portal-data");
     const [items, absence, settings] = await Promise.all([
       pd.pendingApprovals(tenantId, personId),
@@ -442,12 +461,14 @@ const SPECIAL: Record<string, Special> = {
   },
   "portal/desk/history": async (tenantId, params, ctx) => {
     const personId = await personOf(params, tenantId, ctx.agentId);
+    if (!personId) return { rows: [] };
     return {
       rows: await (await import("@/lib/desk/portal-data")).decisionHistory(tenantId, personId),
     };
   },
   "portal/desk/mine": async (tenantId, params, ctx) => {
     const personId = await personOf(params, tenantId, ctx.agentId);
+    if (!personId) return { access: null, catalogue: [] };
     const pd = await import("@/lib/desk/portal-data");
     const [access, catalogue] = await Promise.all([
       pd.myAccess(tenantId, personId),
@@ -484,8 +505,10 @@ const SPECIAL: Record<string, Special> = {
     modules: await (await import("@/lib/portal-data")).getModuleOptions(tenantId),
   }),
   "portal/help/requests": async (tenantId, params, ctx) => {
-    const me = await identity(tenantId, ctx.email, ctx.agentId);
-    const contactId = String(me.contact?.id ?? "");
+    const contactId = await portalContactId(tenantId, ctx);
+    // SSO portal belum terpetakan ke app.contacts → daftar kosong (200),
+    // BUKAN query `requester_id = ""` yang melempar 500 ke FE.
+    if (!contactId) return { rows: [] };
     const rows = await (await import("@/lib/portal-data")).listContactRequests(
       tenantId,
       contactId,
@@ -494,17 +517,18 @@ const SPECIAL: Record<string, Special> = {
     return { rows };
   },
   "portal/help/requests/number": async (tenantId, params, ctx) => {
-    const me = await identity(tenantId, ctx.email, ctx.agentId);
+    const contactId = await portalContactId(tenantId, ctx);
+    if (!contactId) return { data: null };
     const data = await (await import("@/lib/portal-data")).getContactRequest(
       tenantId,
-      String(me.contact?.id ?? ""),
+      contactId,
       Number(params.number) || 0,
     );
     return { data };
   },
   "portal/help/organization": async (tenantId, params, ctx) => {
-    const me = await identity(tenantId, ctx.email, ctx.agentId);
-    const contactId = String(me.contact?.id ?? "");
+    const contactId = await portalContactId(tenantId, ctx);
+    if (!contactId) return { org: null, domains: [], members: [] };
     const pd = await import("@/lib/portal-data");
     const org = await pd.getOrgAdminOrg(tenantId, contactId);
     const orgId = (org as { id?: string } | null)?.id ?? params.id ?? "";
