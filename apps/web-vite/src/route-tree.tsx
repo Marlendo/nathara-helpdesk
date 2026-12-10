@@ -19,6 +19,7 @@ import { CallbackPage } from "./components/CallbackPage";
 import { ForbiddenPage } from "./components/ForbiddenPage";
 import { TicketsPage } from "./components/TicketsPage";
 import { TicketDetailPage } from "./components/TicketDetailPage";
+import { ReportsPage } from "./components/ReportsPage";
 import { ResourcePage, resourcePage } from "./components/ResourcePage";
 import { PortalLoginPage, SubmittedPage, WidgetPage } from "./components/PublicPages";
 import { fetchMe } from "./lib/auth";
@@ -190,13 +191,9 @@ const appOrganizationId = createRoute({
 const appReports = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/reports",
-  component: page(
-    "Laporan",
-    "reports",
-    "Nathara HelpDesk",
-    [],
-    "Volume tiket, heatmap jam × hari, kanal, agen, dan CSAT.",
-  ),
+  // Loader BE yang sama (`reports`), tapi renderer khusus: angka/durasi/persen,
+  // tabel harian, bar CSAT dan heatmap berskala — bukan JSON mentah DataView.
+  component: ReportsPage,
 });
 const appDesk = createRoute({
   getParentRoute: () => appLayout,
