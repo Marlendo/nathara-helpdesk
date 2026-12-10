@@ -28,6 +28,9 @@ import {
   HelpArticlePage,
   HelpCategoryPage,
   HelpHomePage,
+  HelpRequestDetailPage,
+  HelpRequestNewPage,
+  HelpRequestsPage,
   HelpSearchPage,
 } from "./components/HelpPortalPages";
 import { DeskCataloguePage } from "./components/DeskPortalPages";
@@ -41,7 +44,6 @@ import {
   DESK_PEOPLE_FORMS,
   DESK_PORTAL_FORMS,
   DESK_REQUEST_FORMS,
-  HELP_FORMS,
   KB_ARTICLE_FORMS,
   KB_FORMS,
   ORGANIZATION_FORMS,
@@ -498,20 +500,22 @@ const helpOrganization = createRoute({
   path: "/help/organization",
   component: helpPage("Organisasi", "portal/help/organization"),
 });
+/* Addendum 0015 — H5-H7 bespoke (PT-05/04/06), BUKAN ResourcePage/DataView.
+   Guard P1 tetap di `helpPortalLayout` — jangan dipindah ke A1. */
 const helpRequests = createRoute({
   getParentRoute: () => helpPortalLayout,
   path: "/help/requests",
-  component: helpPage("Permintaan", "portal/help/requests", HELP_FORMS),
+  component: HelpRequestsPage,
 });
 const helpRequestsNew = createRoute({
   getParentRoute: () => helpPortalLayout,
   path: "/help/requests/new",
-  component: helpPage("Permintaan Baru", "portal/help/requests/new", HELP_FORMS),
+  component: HelpRequestNewPage,
 });
 const helpRequestNumber = createRoute({
   getParentRoute: () => helpPortalLayout,
   path: "/help/requests/$number",
-  component: helpPage("Detail Permintaan", "portal/help/requests/number", HELP_FORMS),
+  component: HelpRequestDetailPage,
 });
 const helpRequestsSubmitted = createRoute({
   getParentRoute: () => helpPortalLayout,

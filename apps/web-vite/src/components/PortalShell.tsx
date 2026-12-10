@@ -15,14 +15,14 @@ import { fetchPortalMe } from "../lib/auth";
 type Viewer = { name: string; email: string };
 
 function usePortalViewer(): Viewer {
-  const [viewer, setViewer] = useState<Viewer>({ name: "Help centre", email: "" });
+  const [viewer, setViewer] = useState<Viewer>({ name: "Pusat Bantuan", email: "" });
   useEffect(() => {
     let alive = true;
     fetchPortalMe().then((result) => {
       if (!alive || result.status !== 200 || !result.portalMe) return;
       const user = result.portalMe.user;
       setViewer({
-        name: user?.name || user?.email || "Help centre",
+        name: user?.name || user?.email || "Pusat Bantuan",
         email: user?.email ?? "",
       });
     });
@@ -60,7 +60,7 @@ function UserMenu({ viewer, label }: { viewer: Viewer; label?: string }) {
       </summary>
       <div className="pt-menu-card">
         {viewer.email ? <p className="pt-menu-email">{viewer.email}</p> : null}
-        <a className="pt-menu-item" href="/v1/auth/logout">Sign out</a>
+        <a className="pt-menu-item" href="/v1/auth/logout">Keluar</a>
       </div>
     </details>
   );
@@ -81,15 +81,15 @@ export function HelpPortalShell() {
             <span className="pt-brand-name pt-title">Nathara HelpDesk</span>
           </Link>
           <span className="pt-chrome-spacer" />
-          <nav className="pt-nav" aria-label="Help centre navigation">
-            <Link to="/help/requests/new" className="pt-navlink pt-nav-label">Submit a request</Link>
-            <Link to="/help/requests" className="pt-navlink pt-nav-label">My requests</Link>
+          <nav className="pt-nav" aria-label="Navigasi Pusat Bantuan">
+            <Link to="/help/requests/new" className="pt-navlink pt-nav-label">Ajukan Permintaan</Link>
+            <Link to="/help/requests" className="pt-navlink pt-nav-label">Permintaan Saya</Link>
           </nav>
           <UserMenu viewer={viewer} />
         </div>
-        <nav className="pt-mobile-nav" aria-label="Help centre navigation">
-          <Link to="/help/requests/new" className="pt-mobile-link">Submit</Link>
-          <Link to="/help/requests" className="pt-mobile-link">My requests</Link>
+        <nav className="pt-mobile-nav" aria-label="Navigasi Pusat Bantuan">
+          <Link to="/help/requests/new" className="pt-mobile-link">Ajukan</Link>
+          <Link to="/help/requests" className="pt-mobile-link">Permintaan Saya</Link>
         </nav>
       </header>
       <main className="pt-main"><Outlet /></main>

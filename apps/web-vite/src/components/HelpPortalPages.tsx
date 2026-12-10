@@ -8,7 +8,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "@tanstack/react-router";
-import { getLoader } from "../lib/api";
+import { callAction, getLoader, type ActionResult } from "../lib/api";
+import { fetchPortalMe } from "../lib/auth";
 import { excerpt, parseArticle, parseInline, readingMinutes } from "../lib/article-format";
 
 type Category = {
@@ -242,7 +243,7 @@ export function PortalSearchBar({ initial = "" }: { initial?: string }) {
             <div className="pt-empty pt-empty-dropdown">
               <p className="pt-title pt-empty-title">No results for “{q.trim()}”</p>
               <p className="pt-empty-body">Try broader terms, or describe your situation to our team.</p>
-              <Link to="/help/requests/new" className="pt-solid-btn">Submit a request</Link>
+              <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Permintaan</Link>
             </div>
           )}
         </div>
@@ -316,7 +317,7 @@ export function HelpHomePage() {
           <aside className="pt-cta-card">
             <p className="pt-title pt-cta-title">Can&apos;t find what you&apos;re looking for?</p>
             <p className="pt-cta-body">Our team replies in 34 minutes on average during business hours.</p>
-            <Link to="/help/requests/new" className="pt-cta-button">Submit a request</Link>
+            <Link to="/help/requests/new" className="pt-cta-button">Ajukan Permintaan</Link>
           </aside>
         </div>
 
@@ -351,7 +352,7 @@ export function HelpSearchPage() {
           <div className="pt-empty">
             <p className="pt-title pt-empty-title">No results for “{q}”</p>
             <p className="pt-empty-body">Try broader terms, or describe your situation to our team.</p>
-            <Link to="/help/requests/new" className="pt-solid-btn">Submit a request</Link>
+            <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Permintaan</Link>
           </div>
         ) : null}
 
@@ -537,6 +538,564 @@ export function HelpCategoryPage() {
                 {c.name}
               </Link>
             ))}
+          </aside>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/* ========================================================================
+ * Addendum 0015 — PT-04/05/06 (H5/H6/H7). Port bespoke dari Next lama;
+ * TIDAK memakai ResourcePage/DataView/HELP_FORMS. Data tetap dari loader
+ * same-origin, akses tetap via action bridge (guard askli ada di Hono).
+ * ====================================================================== */
+
+type PortalRequestRow = {
+  number: number;
+  subject: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  resolvedAt?: string | null;
+  closedAt?: string | null;
+  lastMessage?: { authorType: string; authorName: string | null; createdAt: string } | null;
+  messageCount?: number;
+};
+type MessageRow = {
+  id: string;
+  ticketId: string;
+  authorType: string;
+  authorId: string | null;
+  bodyText: string;
+  createdAt: string;
+};
+type AttachmentRow = { id: string; messageId: string | null; filename: string };
+type TicketRow = {
+  id: string;
+  number: number;
+  subject: string;
+  status: string;
+  requesterId: string;
+  createdAt: string;
+};
+type RequestDetail = {
+  ticket: TicketRow;
+  messages: MessageRow[];
+  attachmentsByMessage?: unknown;
+  agentsById?: unknown;
+  requester?: { id: string; name: string | null; email: string } | null;
+  csatSig?: { good?: string; bad?: string } | null;
+};
+type ActionBody = Record<string, unknown>;
+
+/** Loader BE membungkus jawaban sebagai `{ key, data: … }` (`clean()`);
+ *  beberapa SPECIAL membungkus satu level lagi (`{ data: detail }`). Ambil
+ *  kontainer pertama yang memuat field yang diminta agar FE kebal terhadap
+ *  kedua bentuk tanpa mengubah BE. */
+function findContainer(body: unknown, field: string): ActionBody | null {
+  let current: unknown = body;
+  for (let depth = 0; depth < 4 && current && typeof current === "object" && !Array.isArray(current); depth += 1) {
+    const object = current as ActionBody;
+    if (field in object) return object;
+    current = object.data;
+  }
+  return null;
+}
+function pickField<T>(body: unknown, field: string): T | undefined {
+  const container = findContainer(body, field);
+  return container ? (container[field] as T) : undefined;
+}
+/** Map dari BE tiba sebagai object polos (atau pasangan `[k, v]`). */
+function asRecord<T>(value: unknown): Record<string, T> {
+  const out: Record<string, T> = {};
+  if (!value) return out;
+  if (Array.isArray(value)) {
+    for (const entry of value) {
+      if (Array.isArray(entry) && typeof entry[0] === "string") out[entry[0]] = entry[1] as T;
+    }
+    return out;
+  }
+  if (typeof value === "object") return value as Record<string, T>;
+  return out;
+}
+
+/** Loader portal dengan 401 → login (next terjaga) dan 403 → /403. */
+function usePortalResource(path: string) {
+  const [body, setBody] = useState<unknown>(null);
+  const [notice, setNotice] = useState("");
+  const [nonce, setNonce] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setNotice("");
+    setBody(null);
+    getLoader<unknown>(path, { signal: controller.signal })
+      .then((res) => {
+        if (controller.signal.aborted) return;
+        if (res.status === 401) {
+          const next = window.location.pathname + window.location.search;
+          window.location.assign(`/login?next=${encodeURIComponent(next)}`);
+          return;
+        }
+        if (res.status === 403) {
+          window.location.assign("/403");
+          return;
+        }
+        if (res.ok && res.data) {
+          setBody(res.data);
+          return;
+        }
+        setNotice("Daftar permintaan tidak tersedia. Coba muat ulang.");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setNotice("Daftar permintaan tidak tersedia. Coba muat ulang.");
+      });
+    return () => controller.abort();
+  }, [path, nonce]);
+  return { body, notice, reload: () => setNonce((n) => n + 1) };
+}
+
+/** Email P1 untuk field read-only + `?e=` konfirmasi (bukan keputusan auth). */
+function usePortalEmail(): string {
+  const [email, setEmail] = useState("");
+  useEffect(() => {
+    let alive = true;
+    fetchPortalMe().then((result) => {
+      if (!alive || result.status !== 200) return;
+      setEmail(result.portalMe?.user?.email ?? "");
+    });
+    return () => { alive = false; };
+  }, []);
+  return email;
+}
+
+function firstName(name: string): string {
+  return name.trim().split(/\s+/)[0] ?? name;
+}
+function relativeId(value?: string | null): string {
+  if (!value) return "";
+  const time = Date.parse(value);
+  if (!Number.isFinite(time)) return "";
+  const minutes = Math.max(0, Math.round((Date.now() - time) / 60000));
+  if (minutes < 1) return "baru saja";
+  if (minutes < 60) return `${minutes} menit lalu`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)} jam lalu`;
+  return `${Math.floor(minutes / 1440)} hari lalu`;
+}
+
+const REQUEST_STATUS: Record<string, { label: string; tone: string }> = {
+  new: { label: "Baru", tone: "new" },
+  open: { label: "Terbuka", tone: "open" },
+  waiting: { label: "Menunggu balasan Anda", tone: "wait" },
+  on_hold: { label: "Ditunda", tone: "hold" },
+  resolved: { label: "Selesai", tone: "ok" },
+  closed: { label: "Ditutup", tone: "closed" },
+};
+function statusOf(status: string): { label: string; tone: string } {
+  return REQUEST_STATUS[status] ?? { label: status, tone: "open" };
+}
+function activityLabel(row: PortalRequestRow): string {
+  if (row.status === "resolved") return `Selesai ${relativeId(row.resolvedAt ?? row.updatedAt)}`;
+  if (row.status === "closed") return `Ditutup ${relativeId(row.closedAt ?? row.updatedAt)}`;
+  if (row.status === "waiting") return `Menunggu balasan Anda sejak ${relativeId(row.lastMessage?.createdAt ?? row.updatedAt)}`;
+  const last = row.lastMessage;
+  if (last?.authorType === "agent" && last.authorName) {
+    return `${firstName(last.authorName)} membalas ${relativeId(last.createdAt)}`;
+  }
+  if (last && (row.messageCount ?? 0) > 1) return `Anda membalas ${relativeId(last.createdAt)}`;
+  return `Dibuat ${relativeId(row.createdAt)}`;
+}
+
+const REQUEST_TABS = [
+  { key: "open", label: "Terbuka" },
+  { key: "solved", label: "Selesai" },
+  { key: "all", label: "Semua" },
+  { key: "org", label: "Organisasi saya" },
+] as const;
+type RequestTab = (typeof REQUEST_TABS)[number]["key"];
+const OPEN_STATUSES = new Set(["new", "open", "waiting", "on_hold"]);
+
+/** H5 /help/requests — PT-05: daftar Permintaan Saya (bukan tabel generik/DataView). */
+export function HelpRequestsPage() {
+  const search = useLocation({ select: (l) => l.searchStr });
+  const rawTab = new URLSearchParams(search).get("tab") ?? "open";
+  const tab: RequestTab = REQUEST_TABS.find((t) => t.key === rawTab)?.key ?? "open";
+  const scope = tab === "org" ? "organization" : "mine";
+  const { body, notice, reload } = usePortalResource(`/resource/portal/help/requests?scope=${scope}`);
+  const rows = pickField<PortalRequestRow[]>(body, "rows") ?? [];
+  const visible =
+    tab === "open"
+      ? rows.filter((r) => OPEN_STATUSES.has(r.status))
+      : tab === "solved"
+        ? rows.filter((r) => r.status === "resolved" || r.status === "closed")
+        : rows;
+
+  return (
+    <div className="pt-rise pt-page">
+      <div className="pt-narrow">
+        <div className="pt-request-head">
+          <h1 className="pt-title pt-page-title">Permintaan Saya</h1>
+          <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Permintaan</Link>
+        </div>
+
+        <nav className="pt-tabs" aria-label="Filter permintaan">
+          {REQUEST_TABS.map((t) => (
+            <a
+              key={t.key}
+              href={t.key === "open" ? "/help/requests" : `/help/requests?tab=${t.key}`}
+              className={tab === t.key ? "pt-tab pt-tab-active" : "pt-tab"}
+              aria-current={tab === t.key ? "page" : undefined}
+            >
+              {t.label}
+            </a>
+          ))}
+        </nav>
+
+        {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
+        {!body && !notice ? <p className="nh-muted">Memuat permintaan…</p> : null}
+
+        {body && visible.length === 0 && !notice ? (
+          <div className="pt-empty">
+            <svg viewBox="0 0 64 64" width="76" height="76" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <rect x="12" y="8" width="40" height="48" rx="6" />
+              <path d="M22 22h20M22 32h20M22 42h12" className="pt-empty-mark" />
+            </svg>
+            <p className="pt-title pt-empty-title">Belum ada permintaan</p>
+            <p className="pt-empty-body">
+              Permintaan yang Anda ajukan akan tampil di sini. Jika butuh bantuan, ajukan permintaan baru.
+            </p>
+            <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Permintaan</Link>
+          </div>
+        ) : null}
+
+        {visible.length > 0 ? (
+          <div className="pt-list-card">
+            {visible.map((row) => {
+              const status = statusOf(row.status);
+              return (
+                <Link
+                  key={row.number}
+                  to="/help/requests/$number"
+                  params={{ number: String(row.number) }}
+                  className="pt-row pt-request-row"
+                >
+                  <span className="pt-request-ref">#{row.number}</span>
+                  <span className="pt-request-main">
+                    <span className="pt-request-subject">{row.subject}</span>
+                    <span className="pt-request-activity">{activityLabel(row)}</span>
+                  </span>
+                  {row.status === "waiting" ? (
+                    <span className="pt-badge pt-badge-wait">Menunggu balasan Anda</span>
+                  ) : null}
+                  <span className={`pt-badge pt-badge-${status.tone}`}>
+                    <span className="pt-badge-dot" aria-hidden="true" />{status.label}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        ) : null}
+
+        {notice ? <button type="button" className="pt-outline pt-reload" onClick={reload}>Muat ulang</button> : null}
+      </div>
+    </div>
+  );
+}
+
+const REQUEST_TYPES = [
+  { value: "technical", label: "Teknis", desc: "Masalah penggunaan, akses, atau gangguan sistem." },
+  { value: "billing", label: "Penagihan", desc: "Tagihan, pembayaran, atau data invoice." },
+  { value: "feature", label: "Fitur", desc: "Usulan peningkatan atau permintaan fitur baru." },
+] as const;
+const URGENCIES = [
+  { value: "low", label: "Rendah" },
+  { value: "normal", label: "Normal" },
+  { value: "high", label: "Tinggi" },
+] as const;
+
+/** Nomor tiket hanya dibacakan oleh BE (redirect action); FE jangan menebak. */
+function referenceOf(result: ActionResult): string {
+  const value = result.result as { number?: unknown } | undefined;
+  if (value && typeof value.number === "number" && Number.isFinite(value.number)) return String(value.number);
+  const match = result.redirect?.match(/\/help\/requests\/(\d+)/);
+  return match?.[1] ?? "";
+}
+
+/** H6 /help/requests/new — PT-04: form Ajukan Permintaan (field lengkap). */
+export function HelpRequestNewPage() {
+  const { body, notice } = usePortalResource("/resource/portal/help/requests/new");
+  const modules = pickField<string[]>(body, "modules") ?? [];
+  const email = usePortalEmail();
+  const [busy, setBusy] = useState(false);
+  const [submitNotice, setSubmitNotice] = useState("");
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setSubmitNotice("");
+    const form = new FormData(event.currentTarget);
+    if (email) form.set("email", email);
+    const res = await callAction("help", "submitRequest", form);
+    setBusy(false);
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) {
+        window.location.assign("/login?next=/help/requests/new");
+        return;
+      }
+      setSubmitNotice(res.error?.message ?? "Permintaan gagal dikirim. Coba lagi.");
+      return;
+    }
+    const params = new URLSearchParams();
+    const number = referenceOf(res);
+    if (number) params.set("n", number);
+    params.set("e", email || String(form.get("email") ?? ""));
+    window.location.assign(`/help/requests/submitted?${params.toString()}`);
+  };
+
+  return (
+    <div className="pt-rise pt-page">
+      <div className="pt-form-narrow">
+        <header className="pt-request-intro">
+          <h1 className="pt-title pt-page-title">Ajukan Permintaan</h1>
+          <p className="pt-request-subtitle">
+            Ceritakan kendala Anda — tim HelpDesk menindaklanjuti sesuai SLA.
+          </p>
+        </header>
+
+        {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
+        {submitNotice ? <p className="nh-error" role="alert">{submitNotice}</p> : null}
+
+        <form className="pt-request-form" onSubmit={submit}>
+          <fieldset className="pt-request-fieldset">
+            <legend className="pt-label">Jenis permintaan</legend>
+            <div className="pt-request-cards">
+              {REQUEST_TYPES.map((type, i) => (
+                <label key={type.value} className="pt-choice pt-request-choice">
+                  <input type="radio" name="type" value={type.value} defaultChecked={i === 0} />
+                  <span className="pt-choice-name">{type.label}</span>
+                  <span className="pt-request-choice-desc">{type.desc}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="pt-request-field">
+            <label htmlFor="pt-email" className="pt-label">Email</label>
+            {email ? (
+              <>
+                <div id="pt-email" className="pt-input pt-request-readonly">{email}</div>
+                <input type="hidden" name="email" value={email} />
+              </>
+            ) : (
+              <input id="pt-email" name="email" type="email" required className="pt-input pt-request-input" />
+            )}
+          </div>
+
+          <div className="pt-request-field">
+            <label htmlFor="pt-subject" className="pt-label">Subjek</label>
+            <input id="pt-subject" name="subject" type="text" required className="pt-input pt-request-input" />
+          </div>
+
+          <div className={modules.length > 1 ? "pt-request-pair" : "pt-request-field"}>
+            {modules.length > 0 ? (
+              <div className="pt-request-field">
+                <label htmlFor="pt-module" className="pt-label">Modul terkait</label>
+                <select id="pt-module" name="module" className="pt-input pt-request-input">
+                  {modules.map((module) => <option key={module} value={module}>{module}</option>)}
+                </select>
+              </div>
+            ) : null}
+            <div className="pt-request-field">
+              <label htmlFor="pt-urgency" className="pt-label">Urgensi</label>
+              <select id="pt-urgency" name="urgency" defaultValue="normal" className="pt-input pt-request-input">
+                {URGENCIES.map((urgency) => (
+                  <option key={urgency.value} value={urgency.value}>{urgency.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="pt-request-field">
+            <label htmlFor="pt-body" className="pt-label">Deskripsi</label>
+            <textarea id="pt-body" name="body" required className="pt-input pt-request-textarea" />
+          </div>
+
+          <div className="pt-request-field">
+            <label htmlFor="pt-files" className="pt-label">Lampiran</label>
+            <input id="pt-files" name="files" type="file" multiple className="pt-input pt-request-file" />
+          </div>
+
+          <button type="submit" className="pt-solid-btn pt-request-send" disabled={busy}>
+            {busy ? "Mengirim…" : "Kirim permintaan"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function initialsOf(value: string): string {
+  const parts = value.trim().split(/\s+/).filter(Boolean);
+  const a = parts[0]?.[0] ?? value[0] ?? "?";
+  const b = parts.length > 1 ? parts[parts.length - 1]?.[0] ?? "" : "";
+  return (a + b).toUpperCase();
+}
+
+/** H7 /help/requests/$number — PT-06: thread + balasan + CSAT + sidebar. */
+export function HelpRequestDetailPage() {
+  const { number = "" } = useParams({ strict: false }) as { number?: string };
+  const { body, notice, reload } = usePortalResource(
+    `/resource/portal/help/requests/number?number=${encodeURIComponent(number)}`,
+  );
+  const detail = findContainer(body, "ticket") as unknown as RequestDetail | null;
+  const ticket = detail?.ticket ?? null;
+  const messages = detail?.messages ?? [];
+  const agents = asRecord<string>(detail?.agentsById);
+  const attachments = asRecord<AttachmentRow[]>(detail?.attachmentsByMessage);
+  const requester = detail?.requester ?? null;
+  const email = usePortalEmail();
+  const [busy, setBusy] = useState(false);
+  const [actionNotice, setActionNotice] = useState("");
+
+  // BE sudah menyaring kepemilikan (data null untuk orang lain). Email dipakai
+  // hanya untuk membedakan tiket organisasi dari tiket milik-sendiri.
+  const isMine = email && requester?.email
+    ? email.toLowerCase() === requester.email.toLowerCase()
+    : true;
+  const canReply = ticket ? isMine && ticket.status !== "closed" : false;
+  const showCsat = ticket ? isMine && ticket.status === "resolved" : false;
+  const status = ticket ? statusOf(ticket.status) : null;
+
+  const run = async (action: string, fields: FormData | Record<string, unknown>) => {
+    setBusy(true);
+    setActionNotice("");
+    const res = await callAction("help", action, fields);
+    setBusy(false);
+    if (!res.ok) {
+      setActionNotice(res.error?.message ?? "Permintaan gagal diproses. Coba lagi.");
+      return;
+    }
+    reload();
+  };
+  const reply = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!ticket) return;
+    void run("replyToRequest", new FormData(event.currentTarget));
+  };
+  const toggle = () => {
+    if (!ticket) return;
+    void run("toggleRequestResolved", { number: ticket.number });
+  };
+
+  return (
+    <div className="pt-rise pt-page">
+      {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
+      {!body && !notice ? <p className="nh-muted">Memuat permintaan…</p> : null}
+      {body && !ticket ? <p className="pt-title pt-empty-title">Permintaan tidak ditemukan.</p> : null}
+      {actionNotice ? <p className="nh-error" role="alert">{actionNotice}</p> : null}
+
+      {ticket ? (
+        <div className="pt-request-detail-grid">
+          <div className="pt-request-thread">
+            <nav className="pt-breadcrumb" aria-label="Breadcrumb">
+              <Link to="/help/requests" className="pt-crumb-link">Permintaan Saya</Link>
+              <span>/</span>
+              <span className="pt-crumb-current">#{ticket.number}</span>
+            </nav>
+            <h1 className="pt-title pt-request-title">Detail Permintaan #{ticket.number}</h1>
+            <p className="pt-request-h1">{ticket.subject}</p>
+
+            <div className="pt-request-messages">
+              {messages.map((message) => {
+                const isAgent = message.authorType === "agent";
+                const agentName = isAgent && message.authorId ? agents[message.authorId] ?? "" : "";
+                const isMe = message.authorType === "contact" && !!requester && message.authorId === requester.id;
+                const author = isAgent
+                  ? `${agentName || "Tim HelpDesk"} · Nathara HelpDesk`
+                  : isMe ? "Anda" : requester?.name || requester?.email || "Peminta";
+                const avatar = initialsOf(isAgent ? agentName || "HelpDesk" : author);
+                const files = attachments[message.id] ?? [];
+                return (
+                  <article key={message.id} className="pt-thread-item pt-request-message">
+                    <span className={isAgent ? "pt-msg-avatar pt-msg-avatar-agent" : "pt-msg-avatar"}>
+                      {avatar}
+                    </span>
+                    <div className="pt-msg-card">
+                      <div className="pt-msg-head">
+                        <span className="pt-msg-author">{author}</span>
+                        <time className="pt-msg-time" dateTime={message.createdAt}>
+                          {new Date(message.createdAt).toLocaleString("id-ID")}
+                        </time>
+                      </div>
+                      <p className="pt-msg-body">{message.bodyText}</p>
+                      {files.length > 0 ? (
+                        <div className="pt-msg-files">
+                          {files.map((file) => (
+                            <a key={file.id} href={`/api/attachments/${file.id}`} className="pt-msg-file">
+                              📎 {file.filename}
+                            </a>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {showCsat ? (
+              <section className="pt-csat">
+                <p className="pt-title pt-csat-title">Apakah artikel/penanganan ini membantu?</p>
+                <div className="pt-csat-actions">
+                  <a
+                    className="pt-outline pt-csat-btn"
+                    href={`/api/csat?t=${encodeURIComponent(ticket.id)}&s=good&sig=${encodeURIComponent(detail?.csatSig?.good ?? "")}`}
+                  >
+                    😊 Puas
+                  </a>
+                  <a
+                    className="pt-outline pt-csat-btn"
+                    href={`/api/csat?t=${encodeURIComponent(ticket.id)}&s=bad&sig=${encodeURIComponent(detail?.csatSig?.bad ?? "")}`}
+                  >
+                    😕 Tidak puas
+                  </a>
+                </div>
+              </section>
+            ) : null}
+
+            {canReply ? (
+              <form className="pt-reply" onSubmit={reply}>
+                <input type="hidden" name="number" value={ticket.number} />
+                <textarea name="body" required placeholder="Tulis balasan…" className="pt-input pt-reply-input" />
+                <div className="pt-reply-foot">
+                  <input name="files" type="file" multiple className="pt-reply-file" />
+                  <button type="submit" className="pt-solid-btn pt-reply-send" disabled={busy}>Kirim</button>
+                </div>
+              </form>
+            ) : null}
+          </div>
+
+          <aside className="pt-request-side">
+            <div className="pt-list-card">
+              <div className="pt-row pt-meta-row">
+                <span className="pt-meta-label">Status</span>
+                <span className={`pt-badge pt-badge-${status?.tone ?? "open"}`}>{status?.label ?? ticket.status}</span>
+              </div>
+              <div className="pt-row pt-meta-row">
+                <span className="pt-meta-label">Dibuat</span>
+                <span>{new Date(ticket.createdAt).toLocaleDateString("id-ID")}</span>
+              </div>
+              <div className="pt-row pt-meta-row">
+                <span className="pt-meta-label">Referensi</span>
+                <span className="pt-meta-ref">#{ticket.number}</span>
+              </div>
+            </div>
+            {isMine && ticket.status !== "closed" ? (
+              <button type="button" className="pt-outline pt-request-toggle" disabled={busy} onClick={toggle}>
+                {ticket.status === "resolved" ? "Buka kembali" : "Tandai selesai"}
+              </button>
+            ) : null}
           </aside>
         </div>
       ) : null}

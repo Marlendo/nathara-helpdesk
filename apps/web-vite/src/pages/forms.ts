@@ -334,14 +334,28 @@ export const SETTINGS_WHATSAPP_FORMS = [
   ]),
 ];
 
+/**
+ * Kontrak field addendum 0015 — sam persis `formData.get()` Next lama.
+ * H5-H7 kini bespoke (`HelpRequestsPage/New/Detail`), `HELP_FORMS` dipertahankan
+ * sebagai SSOT field untuk action bridge `help/*`, bukan dipakai ResourcePage.
+ */
 export const HELP_FORMS = [
-  form("help", "submitRequest", "Permintaan baru", [
+  form("help", "submitRequest", "Ajukan Permintaan", [
+    f("type", { label: "Jenis permintaan", type: "select", options: ["technical", "billing", "feature"], value: "technical" }),
+    f("email", { label: "Email", type: "email" }),
     f("subject", { label: "Subjek", required: true }),
-    f("body", { label: "Penjelasan", type: "textarea" }),
+    f("module", { label: "Modul terkait" }),
+    f("urgency", { label: "Urgensi", type: "select", options: ["low", "normal", "high"], value: "normal" }),
+    f("body", { label: "Deskripsi", type: "textarea", required: true }),
+    f("files", { label: "Lampiran", type: "file" }),
   ]),
   form("help", "replyToRequest", "Balasan", [
     f("number", { label: "Nomor", type: "number", required: true }),
     f("body", { label: "Pesan", type: "textarea", required: true }),
+    f("files", { label: "Lampiran", type: "file" }),
+  ]),
+  form("help", "toggleRequestResolved", "Tandai selesai / buka kembali", [
+    f("number", { label: "Nomor", type: "number", required: true }),
   ]),
 ];
 

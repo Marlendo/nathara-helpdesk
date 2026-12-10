@@ -97,7 +97,8 @@ function slaOf(row: InboxRow): { text: string; tone: string } | null {
  * Daftar tiket — loader RSC → GET /v1/loaders/tickets/inbox (query diteruskan
  * apa adanya, sama seperti Next lama), + fallback @modal. Tombol "Tiket baru"
  * menuju URL kanonis /app/tickets/new dan juga membuka modal client di atas
- * daftar — UI identik dengan intercepting route Next.
+ * daftar — UI identik dengan intercepting route Next. Tombolnya adalah
+ * manual intake / on-behalf: agen mencatat laporan peminta, bukan self-service.
  */
 export function TicketsPage() {
   const navigate = useNavigate();
@@ -194,7 +195,7 @@ export function TicketsPage() {
           <h1 className="nh-inbox-title">{activeName}</h1>
           <span className="nh-count-pill">{data?.total ?? 0}</span>
           <span className="nh-head-spacer" />
-          <button type="button" className="nh-filter-btn" onClick={() => setModal("new")}>Tiket baru</button>
+          <button type="button" className="nh-filter-btn" onClick={() => setModal("new")}>Buat tiket (intake manual)</button>
           <Link to="/app/tickets/new" className="nh-filter-btn">Buka halaman penuh</Link>
         </div>
 
@@ -219,7 +220,8 @@ export function TicketsPage() {
                   </svg>
                 </span>
                 <p className="nh-empty-title">Belum ada tiket di workspace ini.</p>
-                <button type="button" className="nh-btn nh-btn-primary" onClick={() => setModal("new")}>Buat tiket pertama</button>
+                <p className="nh-muted">Buat tiket pertama untuk peminta (mis. laporan via telepon/WA/email).</p>
+                <button type="button" className="nh-btn nh-btn-primary" onClick={() => setModal("new")}>Buat tiket untuk peminta</button>
               </div>
             </div>
           ) : rows.length === 0 && data ? (
@@ -276,7 +278,10 @@ export function TicketsPage() {
       </section>
 
       {modal === "new" ? (
-        <Modal title="Tiket baru" onClose={() => setModal(null)}>
+        <Modal title="Tiket baru — untuk peminta" onClose={() => setModal(null)}>
+          <p className="nh-muted nh-modal-hint">
+            Tiket dibuat atas nama peminta (email di bawah), bukan atas nama Anda.
+          </p>
           <form className="nh-form" onSubmit={submitTicket}>
             <label>Email peminta<input name="email" type="email" required /></label>
             <label>Nama<input name="name" type="text" /></label>

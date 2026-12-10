@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link, useLocation } from "@tanstack/react-router";
 
 /** Public widget preview — search hands off to the (SSO-guarded) help portal. */
 export function WidgetPage() {
@@ -43,16 +44,45 @@ export function PortalLoginPage({ next }: { next: string }) {
   );
 }
 
-/** Konfirmasi permintaan — halaman akhir alur portal, bukan placeholder. */
+/**
+ * H8 — konfirmasi pasca-submit (port PT-04). Murni query-string `?n=&e=`,
+ * NOL loader. P1 dipertahankan lewat `_help_portal` di route-tree.
+ */
 export function SubmittedPage() {
+  const search = useLocation({ select: (l) => l.searchStr });
+  const params = new URLSearchParams(search);
+  const number = params.get("n")?.trim() ?? "";
+  const email = params.get("e")?.trim() ?? "";
+
   return (
-    <section className="nh-page">
-      <p className="nh-eyebrow">Portal</p>
-      <h1>Permintaan terkirim</h1>
-      <p className="nh-muted">
-        Permintaan Anda sudah tercatat. Tim HelpDesk akan menindaklanjuti sesuai SLA.
-      </p>
-      <p><a className="ohd-link" href="/help/requests">Lihat permintaan saya</a></p>
-    </section>
+    <div className="pt-rise pt-page">
+      <div className="pt-submitted">
+        <span className="pt-submitted-check" aria-hidden="true">✓</span>
+        <h1 className="pt-title pt-submitted-title">Permintaan Terkirim</h1>
+        <p className="pt-submitted-body">
+          {number ? (
+            <>
+              Permintaan Anda sudah tercatat dengan nomor{" "}
+              <span className="pt-submitted-ref">#{number}</span>.
+            </>
+          ) : (
+            "Nomor referensi tidak tersedia."
+          )}
+        </p>
+        {email ? (
+          <p className="pt-submitted-banner">Tautan verifikasi dikirim ke {email}.</p>
+        ) : null}
+        <div className="pt-submitted-actions">
+          {number ? (
+            <Link to="/help/requests/$number" params={{ number }} className="pt-solid-btn">
+              Lacak permintaan
+            </Link>
+          ) : null}
+          <Link to="/help" className="pt-outline pt-submitted-back">
+            Kembali ke Pusat Bantuan
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }
