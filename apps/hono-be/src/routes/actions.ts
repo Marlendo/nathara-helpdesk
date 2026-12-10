@@ -14,7 +14,7 @@
  *   requireManager / requireAgent  → 403 with audit (default deny)
  */
 import { Hono } from "hono";
-import { requireSso, type AuthEnv } from "../middlewares/auth";
+import { requirePortalSession, requireSso, type AuthEnv } from "../middlewares/auth";
 import { csrfGuard } from "../middlewares/csrf";
 import { errorResponse } from "../lib/errors";
 import { auditReject } from "../lib/audit";
@@ -57,6 +57,24 @@ const ACTION_MODULES = {
   "help-organization": "app/help/(portal)/organization/actions.ts",
   invite: "app/invite/actions.ts",
 } as const;
+
+/**
+ * SA-HelpDesk 0013 §6.2 — allowlist action portal EKSPLISIT (R3).
+ * Sengaja TIDAK termasuk `portal/decideAction` (memutus permintaan orang lain),
+ * `help-organization/*`, `portal-login/*`, `invite/*`, dan semua action agen.
+ */
+export const PORTAL_ACTIONS = new Set([
+  "help/submitRequest",
+  "help/replyToRequest",
+  "help/toggleRequestResolved",
+  "help/voteArticle",
+  "help/portalSignOut",
+  "portal/previewAccessAction",
+  "portal/submitAccessAction",
+  "portal/cancelRequestAction",
+  "portal/reportHardwareAction",
+  "portal/requestToolAction",
+]);
 
 type ActionFn = (...args: unknown[]) => unknown;
 
@@ -101,11 +119,25 @@ for (const [domain, path] of Object.entries(ACTION_MODULES)) {
   for (const [name, value] of Object.entries(mod)) {
     if (typeof value !== "function") continue;
     const fn = value as ActionFn;
-    const kind = ACTION_SIGNATURES[`${domain}/${name}`] ?? "formdata";
-    actionRoutes.post(`/${domain}/${name}`, requireSso, csrfGuard, async (c) => {
+    const actionKey = `${domain}/${name}`;
+    const isPortalAction = PORTAL_ACTIONS.has(actionKey);
+    const kind = ACTION_SIGNATURES[actionKey] ?? "formdata";
+    actionRoutes.post(
+      `/${domain}/${name}`,
+      isPortalAction ? requirePortalSession : requireSso,
+      csrfGuard,
+      async (c) => {
       const slug = c.get("tenantSlug");
       const headers = new Headers(c.req.raw.headers);
       headers.set("x-tenant-slug", slug);
+      // Identitas portal DIPAKSA dari sesi (di-set server, menimpa header client).
+      // Action lama tetap melakukan own-check sendiri; body tidak pernah dipercaya.
+      if (isPortalAction) {
+        const session = c.get("session");
+        headers.set("x-sso-user-id", session.userId);
+        headers.set("x-sso-sub", session.supabaseSub);
+        headers.set("x-sso-email", session.email);
+      }
       const revalidated: string[] = [];
 
       let input: unknown;
@@ -160,6 +192,7 @@ for (const [domain, path] of Object.entries(ACTION_MODULES)) {
         );
         return errorResponse(c, 500, "action_failed", "Aksi gagal. Coba lagi.");
       }
-    });
+      },
+    );
   }
 }

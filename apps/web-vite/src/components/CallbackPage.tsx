@@ -63,9 +63,11 @@ export function CallbackPage() {
           return;
         }
         const body = (await res.json()) as { next?: string };
-        const next = typeof body.next === "string" && /^\/app(\/|$)/.test(body.next)
-          ? body.next
-          : "/app";
+        // SA-HelpDesk 0013: selaras safeNext BE — agen /app, portal /desk|/help.
+        const next =
+          typeof body.next === "string" && /^\/(app|desk|help)(\/|$)/.test(body.next)
+            ? body.next
+            : "/app";
         window.location.assign(next);
       })
       .catch(() => {

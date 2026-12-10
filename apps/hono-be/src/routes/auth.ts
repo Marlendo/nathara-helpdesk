@@ -6,7 +6,7 @@
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { exchangeSchema } from "../schemas/auth";
-import { requireSso } from "../middlewares/auth";
+import { requirePortalSession, requireSso } from "../middlewares/auth";
 import { csrfGuard } from "../middlewares/csrf";
 import { errorResponse } from "../lib/errors";
 import { auditReject } from "../lib/audit";
@@ -17,6 +17,7 @@ import {
   createPkcePair,
   createState,
   exchangeAuthCode,
+  exchangeAuthCodeForPortal,
 } from "../lib/flow";
 import {
   SsoAccessDeniedError,
@@ -31,11 +32,12 @@ import {
   readSsoFlowCookies,
   readSsoSession,
   safeNext,
+  isPortalNext,
   withSlidingSsoSession,
   type SsoSession,
 } from "../lib/session";
 import { claimState, isClaimed } from "../lib/replay";
-import { provisionSsoUser } from "../lib/provision";
+import { provisionPortalUser, provisionSsoUser } from "../lib/provision";
 
 export const authRoutes = new Hono();
 
@@ -100,6 +102,9 @@ authRoutes.post(
     }
 
     const next = safeNext(flow.next);
+    // SA-HelpDesk 0013 §4.4: next portal → jalur portal (tanpa guard role);
+    // next agen (/app) → jalur agen exact. state sekali pakai tetap satu pintu.
+    const portal = isPortalNext(next);
 
     // Idempotensi: state terklaim + sesi masih sah → lanjut TANPA exchange kedua.
     if (isClaimed(state)) {
@@ -118,18 +123,26 @@ authRoutes.post(
 
     try {
       // Satu code = SATU POST edge. TANPA service_role, TANPA retry.
-      const { claims, email } = await exchangeAuthCode({
+      // Jalur portal memakai verifier JWT yang SAMA secara kriptografi, tanpa
+      // guard role/scope — role/scope asli tetap dibawa ke cookie (anti-eskalasi).
+      const exchangeInput = {
         code,
         codeVerifier: flow.verifier,
         redirectUri: config.callbackUrl,
-      });
-      const agent = await provisionSsoUser({
+      };
+      const { claims, email } = portal
+        ? await exchangeAuthCodeForPortal(exchangeInput)
+        : await exchangeAuthCode(exchangeInput);
+      const provisionInput = {
         sub: claims.sub,
         email,
         name: claims.name,
         role: claims.role,
         scope: claims.scope,
-      });
+      };
+      const user = portal
+        ? await provisionPortalUser(provisionInput)
+        : await provisionSsoUser(provisionInput);
 
       const res = c.json({ next });
       // URUTAN WAJIB: clear flow DULU, baru cookie sesi.
@@ -137,10 +150,10 @@ authRoutes.post(
       res.headers.append(
         "set-cookie",
         createSsoSessionCookie({
-          userId: agent.id,
+          userId: user.id,
           supabaseSub: claims.sub,
-          email: agent.email,
-          name: agent.name,
+          email: user.email,
+          name: user.name,
           role: claims.role,
           scope: claims.scope,
         }),
@@ -180,6 +193,20 @@ authRoutes.get("/me", requireSso, (c) => {
       role: session.role,
     },
     workspace: { slug: c.get("tenantSlug") || "helpdesk", name: "Nathara HelpDesk" },
+    session: { id: "sso" },
+  });
+  return withSlidingSsoSession(res, c.req.header("cookie") ?? null);
+});
+
+/**
+ * GET /v1/auth/portal-me — guard tipis FE untuk `/help/*` + `/desk/*` (SA-0013).
+ * Lapis P1 saja: TIDAK memakai `/me` (admin-only). Respons sengaja minimal —
+ * TANPA role agen / workspace agen. Sliding cookie tetap berlaku.
+ */
+authRoutes.get("/portal-me", requirePortalSession, (c) => {
+  const session = c.get("session");
+  const res = c.json({
+    user: { id: session.userId, email: session.email, name: session.name },
     session: { id: "sso" },
   });
   return withSlidingSsoSession(res, c.req.header("cookie") ?? null);

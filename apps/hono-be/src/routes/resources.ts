@@ -3,12 +3,14 @@
  *
  * Contract (SA-0010 §5/§14):
  * - FE only calls same-origin `GET /v1/loaders/resource/:key` (never DB/edge).
- * - Guard = `requireSso` (default-deny role=admin AND scope=HELPDESK).
+ * - Guard = `requireSso` untuk key agen, `requirePortalSession` untuk 12 key
+ *   `portal/*` (SA-HelpDesk 0013). Key tidak dikenal → 404.
  * - Every read is tenant-scoped through `requireAgent()` / `tenant_id`.
  * - Sensitive columns are stripped before JSON crosses to the browser.
  * - Where an original `@/lib/*` helper exists, it is CALLED, not reimplemented.
  */
 import { Hono, type Context } from "hono";
+import { createMiddleware } from "hono/factory";
 import {
   db,
   getTableName,
@@ -73,7 +75,7 @@ import {
   whatsappSettings,
 } from "@openhelpdesk/db";
 import { getDeskConfig } from "@openhelpdesk/desk";
-import { requireSso, type AuthEnv } from "../middlewares/auth";
+import { requirePortalSession, requireSso, type AuthEnv } from "../middlewares/auth";
 import { errorResponse, errorTrace } from "../lib/errors";
 import { resolveResourceKey } from "./resource-key";
 import {
@@ -516,10 +518,44 @@ const SPECIAL: Record<string, Special> = {
   },
 };
 
+/**
+ * SA-HelpDesk 0013 §6.3 — allowlist portal EKSPLISIT. Key di luar daftar ini
+ * (termasuk `desk/*` non-portal, `settings/*`, `tickets/*`) tetap agen.
+ */
+export const PORTAL_RESOURCE_KEYS = new Set([
+  "portal/desk",
+  "portal/desk/approvals",
+  "portal/desk/history",
+  "portal/desk/mine",
+  "portal/help",
+  "portal/help/article",
+  "portal/help/category",
+  "portal/help/organization",
+  "portal/help/requests",
+  "portal/help/requests/new",
+  "portal/help/requests/number",
+  "portal/help/search",
+]);
+
+/** Hanya key yang memang punya loader — mencegah fallback portal (R2). */
+const KNOWN_RESOURCE_KEYS = new Set([
+  ...Object.keys(SPECIAL),
+  ...Object.keys(TABLE_SETS),
+]);
+
+/** Satu rute wildcard, dua lapis guard dipilih per-key. */
+const resourceGuard = createMiddleware<AuthEnv>(async (c, next) => {
+  const key = resolveResourceKey(c.req.path);
+  if (!key || !KNOWN_RESOURCE_KEYS.has(key)) {
+    return errorResponse(c, 404, "unknown_resource", "Data untuk halaman ini tidak tersedia.");
+  }
+  return PORTAL_RESOURCE_KEYS.has(key) ? requirePortalSession(c, next) : requireSso(c, next);
+});
+
 export const resourceRoutes = new Hono<AuthEnv>();
 
 /** Wildcard so namespaced keys (`settings/api`, `portal/help/*`) stay 1:1 paths. */
-resourceRoutes.get("/loaders/resource/*", requireSso, async (c: Ctx) => {
+resourceRoutes.get("/loaders/resource/*", resourceGuard, async (c: Ctx) => {
   // Hono 5 tidak mengisi `c.req.param("*")` untuk rute wildcard trailing —
   // baca dari path agar `desk` dan key namespaced tetap dikenal (bukan 400).
   const key = resolveResourceKey(c.req.path);
@@ -538,7 +574,12 @@ resourceRoutes.get("/loaders/resource/*", requireSso, async (c: Ctx) => {
     return await runWithWebContext(
       { headers, tenantSlug: c.get("tenantSlug"), revalidated: [] },
       async () => {
-        const { tenant } = await import("@/lib/session").then((m) => m.requireAgent());
+        // Portal tidak memakai requireAgent() (itu guard A1). Tenant tetap
+        // diambil dari domain bare + header yang sudah di-set bridge.
+        const tenant = PORTAL_RESOURCE_KEYS.has(key)
+          ? await (await import("@/lib/tenant")).getTenantFromHeaders()
+          : (await import("@/lib/session").then((m) => m.requireAgent())).tenant;
+        if (!tenant) throw new ActionNotFound();
         const session = c.get("session");
         const special = SPECIAL[key];
         if (special) {

@@ -296,10 +296,39 @@ export function extractEmail(payload: Record<string, unknown>, data?: unknown): 
 }
 
 /**
- * Scope: kandidat berurutan, PERTAMA yang "ada" menang. Terima string | string[];
- * token hasil split dibandingkan per-token `=== "HELPDESK"` (BUKAN substring).
- * Null / angka / object → `claim-shape`; token ada tapi tanpa HELPDESK →
- * `scope-missing`.
+ * SA-HelpDesk 0013 (P1): baca role/scope APA ADANYA untuk portal — tanpa guard
+ * `admin/HELPDESK`. Masih memakai urutan kandidat + path bertitik yang sama
+ * dengan jalur agen, tetapi TIDAK pernah menormalkan menjadi `admin/HELPDESK`.
+ * Bentuk tak dikenal → string kosong (fail-closed di guard A1, bukan di sini).
+ * NILAI klaim tidak pernah dicatat (PII/sensitif).
+ */
+function readClaimString(payload: Record<string, unknown>, paths: string[]): string {
+  for (const path of paths) {
+    const raw = readClaim(payload, path);
+    if (raw === undefined) continue;
+    if (typeof raw === "string") return raw.trim();
+    if (Array.isArray(raw)) return extractStringList(raw).join(",");
+    return "";
+  }
+  return "";
+}
+
+export function extractRoleScope(
+  payload: Record<string, unknown>,
+  roleClaim: string,
+  scopeClaim: string,
+): { role: string; scope: string } {
+  return {
+    role: readClaimString(payload, claimCandidates(roleClaim, ROLE_CLAIM_FALLBACKS)),
+    scope: readClaimString(payload, claimCandidates(scopeClaim, SCOPE_CLAIM_FALLBACKS)),
+  };
+}
+
+/**
+ * Scope (jalur AGEN): kandidat berurutan, PERTAMA yang "ada" menang. Terima
+ * string | string[]; token hasil split dibandingkan per-token `=== "HELPDESK"`
+ * (BUKAN substring). Null / angka / object → `claim-shape`; token ada tapi tanpa
+ * HELPDESK → `scope-missing`.
  */
 function checkScope(payload: Record<string, unknown>, scopeClaim: string): RejectReason | null {
   for (const path of claimCandidates(scopeClaim, SCOPE_CLAIM_FALLBACKS)) {
@@ -361,7 +390,10 @@ function checkIssuer(payload: Record<string, unknown>, config: SsoConfig): void 
   }
 }
 
-async function verifyInner(token: string): Promise<VerifiedClaims> {
+async function verifyInner(
+  token: string,
+  enforceRoleScope: boolean,
+): Promise<VerifiedClaims> {
   const config = getSsoConfig();
   requireSsoConfig(config);
 
@@ -408,10 +440,22 @@ async function verifyInner(token: string): Promise<VerifiedClaims> {
   }
   checkIssuer(payload, config);
   const { iat, exp } = checkTimeClaims(payload);
-  const mapped = checkRoleScope(payload, config.roleClaim, config.scopeClaim);
-  if (!mapped.ok) {
-    // reason berkode saja — JANGAN log nilai klaim/email/sub/token (SA-0011 §4.2.5).
-    denySsoAccess(mapped.reason, payload.sub, "role-scope");
+  // Agen = guard exact TIDAK berubah. Portal = baca klaim asli, TANPA guard role.
+  let role: string;
+  let scope: string;
+  if (enforceRoleScope) {
+    const mapped = checkRoleScope(payload, config.roleClaim, config.scopeClaim);
+    if (!mapped.ok) {
+      // reason berkode saja — JANGAN log nilai klaim/email/sub/token (SA-0011 §4.2.5).
+      denySsoAccess(mapped.reason, payload.sub, "role-scope");
+    }
+    // mapped.ok memastikan nilai ternormalisasi (tunggal) — guard hilir exact aman.
+    role = mapped.role;
+    scope = mapped.scope;
+  } else {
+    const raw = extractRoleScope(payload, config.roleClaim, config.scopeClaim);
+    role = raw.role;
+    scope = raw.scope;
   }
   // Lapis A: ekstraksi luas dari klaim terverifikasi (§4.2). NOL network di sini.
   const email = extractEmail(payload);
@@ -419,22 +463,34 @@ async function verifyInner(token: string): Promise<VerifiedClaims> {
     (typeof payload.name === "string" && payload.name.trim()) ||
     (typeof payload.preferred_username === "string" && payload.preferred_username.trim()) ||
     null;
-  // mapped.ok memastikan nilai ternormalisasi (tunggal) — guard hilir exact aman.
-  return { sub: payload.sub, email, name, role: mapped.role, scope: mapped.scope, iat, exp };
+  return { sub: payload.sub, email, name, role, scope, iat, exp };
 }
 
-/**
- * Verifikasi penuh JWT: RS256 via JWKS prod (cache + 1x retry kid) → iss + expiry
- * (skew 60 dtk) → guard exact. TANPA validasi AUD. Satu baris reject log per
- * kegagalan, tanpa nilai sensitif.
- */
-export async function verifySupabaseJwt(token: string): Promise<VerifiedClaims> {
+async function runVerify(token: string, enforceRoleScope: boolean): Promise<VerifiedClaims> {
   try {
-    return await verifyInner(token);
+    return await verifyInner(token, enforceRoleScope);
   } catch (err) {
     if (err instanceof SsoJwtError) {
       ssoAuthReject("jwt-invalid", { reason: err.code });
     }
     throw err;
   }
+}
+
+/**
+ * Verifikasi penuh JWT: RS256 via JWKS prod (cache + 1x retry kid) → iss + expiry
+ * (skew 60 dtk) → guard exact. TANPA validasi AUD. Satu baris reject log per
+ * kegagalan, tanpa nilai sensitif. Dipakai agen (`/app/*`).
+ */
+export async function verifySupabaseJwt(token: string): Promise<VerifiedClaims> {
+  return runVerify(token, true);
+}
+
+/**
+ * SA-HelpDesk 0013 — verifikasi kriptografi IDENTIK (RS256/JWKS/iss/exp/skew),
+ * TANPA guard role/scope. Dipakai portal (`/help/*`, `/desk/*`): role/scope asli
+ * ikut ke sesi supaya guard A1 tetap bisa menolak di `/app/*`.
+ */
+export async function verifySupabaseJwtForPortal(token: string): Promise<VerifiedClaims> {
+  return runVerify(token, false);
 }

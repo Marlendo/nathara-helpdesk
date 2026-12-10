@@ -20,6 +20,7 @@ import {
   normalizeEmail,
   SsoJwtError,
   verifySupabaseJwt,
+  verifySupabaseJwtForPortal,
   type VerifiedClaims,
 } from "./verify";
 
@@ -198,8 +199,12 @@ async function postJson(
 async function verifyExchange(
   accessToken: string,
   data: unknown,
+  portal = false,
 ): Promise<CodeExchangeResult> {
-  const claims = await verifySupabaseJwt(accessToken);
+  // PKCE/state/edge TIDAK berubah; yang dibedakan hanya guard role/scope.
+  const claims = portal
+    ? await verifySupabaseJwtForPortal(accessToken)
+    : await verifySupabaseJwt(accessToken);
   const exchangeSub = exchangeSubFrom(data);
   if (exchangeSub && exchangeSub !== claims.sub) {
     ssoAuthReject("sub-mismatch");
@@ -218,11 +223,14 @@ async function verifyExchange(
  * Tukar authorization `code` sekali pakai. TANDA-TANDA retry: tidak ada retry
  * otomatis apa pun hasilnya — retry = initiate baru dengan state/code baru.
  */
-export async function exchangeAuthCode(input: {
-  code: string;
-  codeVerifier: string;
-  redirectUri?: string;
-}): Promise<CodeExchangeResult> {
+export async function exchangeAuthCode(
+  input: {
+    code: string;
+    codeVerifier: string;
+    redirectUri?: string;
+  },
+  portal = false,
+): Promise<CodeExchangeResult> {
   const config = getSsoConfig();
   const redirectUri = input.redirectUri ?? ssoCallbackUrl();
 
@@ -262,7 +270,7 @@ export async function exchangeAuthCode(input: {
       ssoAuthReject("idp-reject", { reason: "token-missing" });
       throw new SsoJwtError("pertukaran code tanpa access_token", "token-missing");
     }
-    return verifyExchange(accessToken, res.data);
+    return verifyExchange(accessToken, res.data, portal);
   }
 
   // ---- Interim (rollback path) ----
@@ -291,7 +299,16 @@ export async function exchangeAuthCode(input: {
     ssoAuthReject("idp-reject", { reason: "token-missing" });
     throw new SsoJwtError("pertukaran code tanpa access_token", "token-missing");
   }
-  return verifyExchange(accessToken, res.data);
+  return verifyExchange(accessToken, res.data, portal);
+}
+
+/** SA-HelpDesk 0013 — jalur portal: verifikasi JWT tanpa guard role/scope. */
+export async function exchangeAuthCodeForPortal(input: {
+  code: string;
+  codeVerifier: string;
+  redirectUri?: string;
+}): Promise<CodeExchangeResult> {
+  return exchangeAuthCode(input, true);
 }
 
 export class SsoNotConfiguredTokenError extends Error {

@@ -198,10 +198,23 @@ export function clearSsoFlowCookies(): string[] {
   return [SSO_STATE_COOKIE, SSO_VERIFIER_COOKIE, SSO_NEXT_COOKIE].map(clear);
 }
 
-/** Tujuan lanjutan — HANYA path internal `/app/*` (anti open-redirect). */
+/**
+ * Tujuan lanjutan — HANYA path internal (`/app/*` agen, `/desk/*` + `/help/*`
+ * portal). Anti open-redirect: `//`, skema, dan path luar tetap ditolak.
+ * SA-HelpDesk 0013 §6.2 — addendum tidak melebarkan ke host luar.
+ */
 export function safeNext(raw: string | null | undefined): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/app";
-  return /^\/app(\/|$)/.test(raw) ? raw : "/app";
+  return isInternalNext(raw) ? raw : "/app";
+}
+
+/** Path portal yang diizinkan (dipakai exchange untuk memilih jalur provision). */
+export function isPortalNext(raw: string | null | undefined): boolean {
+  return typeof raw === "string" && /^\/(desk|help)(\/|$)/.test(raw) && !raw.startsWith("//");
+}
+
+function isInternalNext(raw: string): boolean {
+  return /^\/(app|desk|help)(\/|$)/.test(raw);
 }
 
 export function parseCookies(header: string | null): Map<string, string> {

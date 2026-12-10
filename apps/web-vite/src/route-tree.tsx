@@ -3,8 +3,9 @@
  *
  * Setiap halaman kini memanggil loader BE same-origin
  * `/v1/loaders/resource/:key` dan menulis lewat action bridge `/v1/actions/*`.
- * Guard tipis via GET /v1/auth/me: 401 → /login?next=, 403 → /403.
- * Guard sejati (default-deny admin+HELPDESK) ADA di BE Hono.
+ * Guard tipis: `_app` via GET /v1/auth/me (A1), portal via GET
+ * /v1/auth/portal-me (P1): 401 → /login?next=, 403 → /403?reason=.
+ * Guard sejati ADA di BE Hono (SA-HelpDesk 0013).
  */
 import {
   createRootRoute,
@@ -22,7 +23,7 @@ import { TicketDetailPage } from "./components/TicketDetailPage";
 import { ReportsPage } from "./components/ReportsPage";
 import { ResourcePage, resourcePage } from "./components/ResourcePage";
 import { PortalLoginPage, SubmittedPage, WidgetPage } from "./components/PublicPages";
-import { fetchMe } from "./lib/auth";
+import { fetchMe, fetchPortalMe } from "./lib/auth";
 import type { FormSpec } from "./components/ActionForm";
 import {
   CONTACT_FORMS,
@@ -60,6 +61,25 @@ async function requireSsoSession(): Promise<void> {
     throw redirect({ href: `/login?next=${encodeURIComponent(next)}` });
   }
   if (result.status === 403) throw redirect({ href: "/403" });
+  if (result.status !== 200) throw redirect({ href: "/login?error=sso-failed" });
+}
+
+/**
+ * Guard tipis portal (SA-HelpDesk 0013): `portal-me` memakai Lapis P1 —
+ * sesi valid + sub + email asli, TANPA cek role/scope. 403 karena identitas
+ * hilang dibedakan lewat `?reason=` agar copy /403 menyarankan lengkapi email
+ * SSO, bukan copy "tidak punya akses HelpDesk".
+ */
+async function requirePortalSession(): Promise<void> {
+  const result = await fetchPortalMe();
+  if (result.status === 401) {
+    const next = window.location.pathname + window.location.search;
+    throw redirect({ href: `/login?next=${encodeURIComponent(next)}` });
+  }
+  if (result.status === 403) {
+    const reason = result.reason ? `?reason=${encodeURIComponent(result.reason)}` : "";
+    throw redirect({ href: `/403${reason}` });
+  }
   if (result.status !== 200) throw redirect({ href: "/login?error=sso-failed" });
 }
 
@@ -400,7 +420,7 @@ const deskLogin = createRoute({
 const deskPortalLayout = createRoute({
   getParentRoute: () => deskLayout,
   id: "_desk_portal",
-  beforeLoad: requireSsoSession,
+  beforeLoad: requirePortalSession,
   component: () => (
     <div className="app-shell">
       <header className="app-header"><span className="brand">Nathara HelpDesk — Desk</span></header>
@@ -445,7 +465,7 @@ const helpLogin = createRoute({
 const helpPortalLayout = createRoute({
   getParentRoute: () => helpLayout,
   id: "_help_portal",
-  beforeLoad: requireSsoSession,
+  beforeLoad: requirePortalSession,
   component: () => (
     <div className="app-shell">
       <header className="app-header"><span className="brand">Nathara HelpDesk — Help</span></header>

@@ -21,8 +21,10 @@ export async function getTenantSlug(): Promise<string> {
  * times.
  */
 export const getTenantFromHeaders = cache(async () => {
-  const { db, tenants } = await import("@openhelpdesk/db");
-  const { eq } = await import("drizzle-orm");
+  // `eq` diambil dari barrel DB yang SAMA dengan `tenants` — impor bare
+  // `drizzle-orm` resolve ke versi lain di node_modules dan membuat tipe
+  // SQL tidak kompatibel (pre-existing typecheck error, NOL dep baru).
+  const { db, tenants, eq } = await import("@openhelpdesk/db");
   const slug = await getTenantSlug();
   const [tenant] = await db.select().from(tenants).where(eq(tenants.slug, slug));
   return tenant ?? null;
