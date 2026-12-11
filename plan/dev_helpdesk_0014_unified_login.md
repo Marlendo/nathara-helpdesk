@@ -107,3 +107,50 @@ E2E SSO prod dengan 3 subjek (anon, user SSO, admin), `curl https://help-desk.na
 ## 6. Commit
 
 Satu commit pada branch `main` repo `nathara-helpdesk`: BE (session/auth/provision + test), FE (Callback + komentar kompat), plan ini. Push `main`.
+
+## 7. Addendum — fix regresi admin multi-akses (2026-12-11, commit `2f4af09`)
+
+> Bug human: akun `ardhana332` (admin + akses `CMS,SIMRS,HELPDESK`) login via
+> `/login` generik malah mendarat di `/help` (screenshot pill admin di portal).
+> Bukan salah pintu: tombol `LoginPage.tsx:66` mengirim `/v1/auth/login` TANPA
+> `next` bila query kosong, dan 0 tautan nav ke `/help/login`/`/desk/login`.
+
+**Root cause = (b) klaim multi-scope tak ternormalisasi di cabang detect.**
+`routes/auth.ts:153-155` memakai `exchangeAuthCodeForPortal` → `flow.ts:206`
+→ `verifySupabaseJwtForPortal` (`verify.ts:494`) → `extractRoleScope`
+(`verify.ts:316-325`) yang mengembalikan **string scope mentah**
+`"CMS,SIMRS,HELPDESK"` (array/`;`/`|`/`scopes` plural pun digabung jadi satu
+string). `isSsoAdmin(claims.role, claims.scope)` (`provision.ts:352`) adalah
+exact `=== "HELPDESK"` → **false** → `usePortal=true` → `provisionPortalUser`
++ `responseNext="/help"`. Kontras dengan jalur agen yang memakai
+`checkRoleScope` (`verify.ts:353`) yang menormalkan ke `{admin,HELPDESK}` —
+itulah sebabnya 0011 lolos tapi 0014 regresi. Sentinel `__detect__` (c) dan
+`CallbackPage` tidak bersalah; tidak ada penimpaan sesi (d).
+
+**Bukti:** test reproducer `auth-unified.test.ts:139` (sebelum fix) gagal
+`expected { next: '/help' } to deeply equal { next: '/app/tickets' }`.
+Log BE live: `docker logs helpdesk-backend` hanya
+`[hono-be] ready` + `[hono-be audit code=state-mismatch]` — **NOL**
+`sso-auth-reject reason=role-scope/email-missing` → login sukses (audit
+`portal-login`, bukan penolakan), konsisten dengan salah klasifikasi peran.
+Identitas user (sub/email) TIDAK dicatat/dicetak; log hanya berkode.
+
+**Fix minimal (BE saja, FE + guard A1/P1 TIDAK diubah):**
+- `lib/verify.ts:339` — `normalizeAdminClaims(role, scope)` baru: role exact
+  `admin` + `extractStringList(scope).some(t => t === "HELPDESK")` (split-then-
+  `===`, anti `HELPDESKX`/lowercase), mengembalikan konstanta kanonik.
+- `routes/auth.ts:162-198` — cabang generik menormalkan klaim SEKALI lalu
+  memakai nilai kanonik untuk **provision, cookie sesi, dan `responseNext`**;
+  idempotensi (`:126`) memakai helper sama. `provisionSsoUser` (guardOk) dan
+  guard A1 (`isSsoAdmin`) tetap exact → admin multi-akses lolos `/app/tickets`.
+  Jalur portal eksplisit tetap membawa klaim asli → admin tetap bisa `/help`
+  manual (U14, `auth-unified.test.ts:244`).
+
+**Verifikasi:** `bun run typecheck` 25 workspace exit 0 · 73/73 unit (5 file
+auth) · `vite build` 1× exit 0, 148 modul, `BUILD_ID=20261211T033451Z`, hash
+asset sama dengan live (`index-Bx-UVt5E.js`) · kill-list grep 0 hit ·
+`bun.lock`/`package.json` 0 baris · commit `2f4af09` sudah di-`push` `main`.
+
+**Gate human (tidak dijalankan DEV):** deploy image BE + login SSO prod dengan
+`ardhana332` (harus mendarat `/app/tickets`, `/me` 200) + regresi U5/U12/U14
+via browser; log audit harus berubah `portal-login` → `admin-login`.
