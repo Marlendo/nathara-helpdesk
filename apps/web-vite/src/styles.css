@@ -1176,10 +1176,22 @@ details.pt-menu > summary::-webkit-details-marker { display: none; }
 .sd-tab {
   display: inline-flex; align-items: center; gap: 7px; padding: 0 12px;
   font-size: 13.5px; font-weight: 600; color: var(--ink-3);
+  /* Slot garis bawah selalu ada tetapi transparan: hanya tab aktif yang mengisi. */
   box-shadow: inset 0 -2px 0 transparent; text-decoration: none;
+  transition: color 0.15s ease, box-shadow 0.15s ease;
 }
-.sd-tab:hover { color: var(--ink-2); text-decoration: none; }
-.sd-tab[aria-current="page"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--brand); }
+/* Hover/focus = perubahan warna halus SAJA. Tidak menyentuh box-shadow dan
+   text-decoration, jadi tidak pernah muncul garis bawah kedua saat di-hover. */
+.sd-tab:hover, .sd-tab:focus-visible {
+  color: var(--ink-2); box-shadow: inset 0 -2px 0 transparent; text-decoration: none;
+}
+/* SATU-SATUNYA garis bawah: tab aktif (aria-current tunggal dari deskActiveTab). */
+.sd-tab[aria-current="page"], .sd-tab[aria-current="page"]:hover {
+  color: var(--ink); box-shadow: inset 0 -2px 0 var(--brand); text-decoration: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd-tab { transition: none; }
+}
 .sd-mobile-nav { display: none; }
 .sd-main { flex: 1; }
 /* Rute portal generik (/help/requests*, /help/organization, /desk/* selain
@@ -1244,9 +1256,62 @@ details.pt-menu > summary::-webkit-details-marker { display: none; }
 .sd-badge-sunk { background: var(--sunk); color: var(--ink-2); }
 .sd-app-cta { font-size: 13px; font-weight: 600; color: var(--brand-2); }
 .sd-empty { padding: 28px; text-align: center; font-size: 14px; color: var(--ink-3); }
-.sd-link { padding: 4px 0; color: var(--brand-2); font-size: 13.5px; font-weight: 600; background: none; border: 0; }
+.sd-link { padding: 4px 0; color: var(--brand-2); font-size: 13.5px; font-weight: 600; background: none; border: 0; cursor: pointer; }
 .sd-link:hover { text-decoration: underline; }
 .sd-new-tool { align-self: flex-start; }
+
+/* SD-E2 / SD-M1 / SD-M2 — tiga halaman desk yang berbeda bentuknya. */
+.sd-page-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.sd-primary-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 40px; padding: 0 18px; border-radius: 10px;
+  background: var(--brand-2); color: var(--on-brand);
+  font-size: 13.5px; font-weight: 600; text-decoration: none;
+}
+.sd-primary-btn:hover { text-decoration: none; filter: brightness(0.96); }
+.sd-section { display: flex; flex-direction: column; gap: 12px; }
+.sd-section-title {
+  margin: 0; font-family: var(--font-title); font-size: 17px; font-weight: 600;
+  color: var(--ink); letter-spacing: -0.01em;
+}
+.sd-list { display: flex; flex-direction: column; gap: 12px; }
+.sd-item-card {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 18px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--panel); box-shadow: 0 1px 2px rgb(13 28 23 / 3%);
+}
+.sd-item-head { display: flex; align-items: flex-start; gap: 12px; }
+.sd-item-id { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
+.sd-item-title { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.sd-item-meta { font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+.sd-item-note { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.sd-item-details { display: grid; gap: 6px 18px; margin: 0; }
+.sd-item-details > div { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 13px; }
+.sd-item-details dt { min-width: 108px; font-weight: 600; color: var(--ink-3); }
+.sd-item-details dd { margin: 0; color: var(--ink-2); }
+.sd-item-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+}
+.sd-decision-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.sd-btn {
+  height: 36px; padding: 0 16px; border-radius: 9px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.sd-btn:disabled { opacity: 0.55; cursor: default; }
+.sd-btn-approve { background: var(--brand-2); border: 1px solid var(--brand-2); color: var(--on-brand); }
+.sd-btn-approve:hover:not(:disabled) { background: var(--brand); border-color: var(--brand); }
+.sd-btn-refuse { background: var(--panel); border: 1px solid var(--line); color: var(--ink-2); }
+.sd-btn-refuse:hover:not(:disabled) { border-color: var(--viol); color: var(--viol); }
+.sd-result {
+  margin: 0; padding: 10px 14px; border-radius: 10px;
+  background: var(--brand-t); color: var(--brand); font-size: 13.5px; font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd-btn { transition: none; }
+  .sd-primary-btn:hover { filter: none; }
+}
 .sd-tabs { scrollbar-width: none; }
 .sd-tabs::-webkit-scrollbar { display: none; }
 @media (max-width: 768px) {

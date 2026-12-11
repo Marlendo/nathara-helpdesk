@@ -15,6 +15,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { fetchPortalMe } from "../lib/auth";
+import { DESK_TABS, deskActiveTab } from "../lib/desk-tabs";
 
 export type PortalViewer = { name: string; email: string };
 
@@ -166,30 +167,26 @@ export function HelpPortalShell() {
   );
 }
 
-const DESK_TABS = [
-  { to: "/user/desk", label: "Katalog", exact: true },
-  { to: "/user/desk/mine", label: "Akses Saya", exact: false },
-  { to: "/user/desk/approvals", label: "Persetujuan", exact: false },
-  { to: "/user/desk/history", label: "Riwayat", exact: false },
-] as const;
-
-/** Employee desk: header 60 px dengan tab (aktif = aria-current), sticky. */
+/**
+ * Employee desk: header 60 px dengan tab, sticky. `deskActiveTab()` adalah
+ * SATU-SATUNYA penentu aktif — mengembalikan paling banyak satu `to`, sehingga
+ *persis satu tab yang memakai `aria-current="page"` (garis bawah). Hover
+ *hanya mengubah warna via CSS; tidak ada garis bawah kedua.
+ */
 export function DeskPortalShell() {
   const viewer = usePortalViewer();
   const pathname = useLocation({ select: (l) => l.pathname });
-  const tabs = DESK_TABS.map((tab) => {
-    const active = tab.exact ? pathname === tab.to : pathname.startsWith(tab.to);
-    return (
-      <Link
-        key={tab.to}
-        to={tab.to}
-        className="sd-tab"
-        aria-current={active ? "page" : undefined}
-      >
-        {tab.label}
-      </Link>
-    );
-  });
+  const activeTo = deskActiveTab(pathname);
+  const tabs = DESK_TABS.map((tab) => (
+    <Link
+      key={tab.to}
+      to={tab.to}
+      className="sd-tab"
+      aria-current={activeTo === tab.to ? "page" : undefined}
+    >
+      {tab.label}
+    </Link>
+  ));
 
   return (
     <div className="sd-portal">

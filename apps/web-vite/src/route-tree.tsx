@@ -35,7 +35,12 @@ import {
   HelpRequestsPage,
   HelpSearchPage,
 } from "./components/HelpPortalPages";
-import { DeskCataloguePage } from "./components/DeskPortalPages";
+import {
+  DeskApprovalsPage,
+  DeskCataloguePage,
+  DeskHistoryPage,
+  DeskMyAccessPage,
+} from "./components/DeskPortalPages";
 import { fetchMe, fetchPortalMe } from "./lib/auth";
 import { legacyPortalTarget } from "./lib/portal-paths";
 import type { FormSpec } from "./components/ActionForm";
@@ -45,7 +50,6 @@ import {
   DESK_CONFIG_FORMS,
   DESK_HARDWARE_FORMS,
   DESK_PEOPLE_FORMS,
-  DESK_PORTAL_FORMS,
   DESK_REQUEST_FORMS,
   KB_ARTICLE_FORMS,
   KB_FORMS,
@@ -511,8 +515,11 @@ const deskPortalLayout = createRoute({
   id: "_desk_portal",
   component: DeskPortalShell,
 });
-const deskPage = (title: string, key: string) =>
-  page(title, key, "Portal Desk", DESK_PORTAL_FORMS);
+/*
+ * SA-HelpDesk: tiga halaman ini BESPOST — bukan `ResourcePage`/`DataView`.
+ * Loader BE `portal/desk/*` tetap dipakai apa adanya; tiap halaman punya
+ * bentuk, status, dan tombol sendiri. Form generik tidak lagi dipakai di sini.
+ */
 const deskRoot = createRoute({
   getParentRoute: () => deskPortalLayout,
   path: "/user/desk",
@@ -521,17 +528,17 @@ const deskRoot = createRoute({
 const deskApprovals = createRoute({
   getParentRoute: () => deskPortalLayout,
   path: "/user/desk/approvals",
-  component: deskPage("Persetujuan", "portal/desk/approvals"),
+  component: DeskApprovalsPage,
 });
 const deskHistory = createRoute({
   getParentRoute: () => deskPortalLayout,
   path: "/user/desk/history",
-  component: deskPage("Riwayat", "portal/desk/history"),
+  component: DeskHistoryPage,
 });
 const deskMine = createRoute({
   getParentRoute: () => deskPortalLayout,
   path: "/user/desk/mine",
-  component: deskPage("Akses Saya", "portal/desk/mine"),
+  component: DeskMyAccessPage,
 });
 
 /* ---------------- Redirect kompatibel (13) + 2 login lama ---------------- */
