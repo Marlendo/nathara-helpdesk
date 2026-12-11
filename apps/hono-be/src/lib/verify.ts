@@ -325,6 +325,27 @@ export function extractRoleScope(
 }
 
 /**
+ * SA-HelpDesk 0014 (fix regresi admin multi-akses) — cabang detect-role memakai
+ * verifier portal yang mengembalikan role/scope MENTAH. Untuk user dengan
+ * `scope: "CMS,SIMRS,HELPDESK"` (atau array/`;`/`|`/`scopes` plural), nilai itu
+ * TIDAK sama dengan `"HELPDESK"` sehingga `isSsoAdmin` exact mengira non-admin.
+ *
+ * Helper ini menormalkan klaim menjadi `{role:"admin", scope:"HELPDESK"}` dengan
+ * token-boundary exact (split-then-`===`, BUKAN `includes` substring — kontrak
+ * SA 0011 §4.1/§4.2). Dipakai HANYA di cabang generik untuk memutus provision,
+ * menulis sesi, dan memilih dashboard. Guard A1/P1 (`isSsoAdmin`) TETAP exact
+ * dan TIDAK diubah; helper ini tidak pernah dipakai sebagai pengganti guard.
+ */
+export function normalizeAdminClaims(
+  role: unknown,
+  scope: unknown,
+): { role: string; scope: string } | null {
+  if (typeof role !== "string" || role.trim() !== SSO_REQUIRED_ROLE) return null;
+  if (!extractStringList(scope).some((token) => token === SSO_REQUIRED_SCOPE)) return null;
+  return { role: SSO_REQUIRED_ROLE, scope: SSO_REQUIRED_SCOPE };
+}
+
+/**
  * Scope (jalur AGEN): kandidat berurutan, PERTAMA yang "ada" menang. Terima
  * string | string[]; token hasil split dibandingkan per-token `=== "HELPDESK"`
  * (BUKAN substring). Null / angka / object → `claim-shape`; token ada tapi tanpa

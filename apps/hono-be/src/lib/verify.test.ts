@@ -5,7 +5,13 @@
  * hilir tetap exact (token-boundary, bukan substring).
  */
 import { describe, expect, it } from "vitest";
-import { checkRoleScope, extractEmail, extractStringList, normalizeEmail } from "./verify";
+import {
+  checkRoleScope,
+  extractEmail,
+  extractStringList,
+  normalizeAdminClaims,
+  normalizeEmail,
+} from "./verify";
 
 const check = (payload: Record<string, unknown>) =>
   checkRoleScope(payload, "role", "scope");
@@ -207,5 +213,33 @@ describe("extractEmail — prioritas kandidat berurutan (§4.2)", () => {
 
   it("semua kandidat gagal → '' (provision yang putuskan Fallback E)", () => {
     expect(extractEmail({ email: "x", upn: "y" }, { user: { email: "z" } })).toBe("");
+  });
+});
+
+/**
+ * SA-HelpDesk 0014 fix — cabang detect-role memakai verifier portal yang TIDAK
+ * menormalkan klaim. Helper ini yang menutup regresi admin multi-akses.
+ */
+describe("normalizeAdminClaims — detect-role, token-boundary exact", () => {
+  const canon = { role: "admin", scope: "HELPDESK" };
+
+  it("single + multi akses (CSV/spasi/;/|/array) → kanonik", () => {
+    expect(normalizeAdminClaims("admin", "HELPDESK")).toEqual(canon);
+    expect(normalizeAdminClaims("admin", "CMS,SIMRS,HELPDESK")).toEqual(canon);
+    expect(normalizeAdminClaims("admin", "CMS SIMRS HELPDESK")).toEqual(canon);
+    expect(normalizeAdminClaims("admin", "CMS;SIMRS;HELPDESK")).toEqual(canon);
+    expect(normalizeAdminClaims("admin", "CMS|SIMRS|HELPDESK")).toEqual(canon);
+    expect(normalizeAdminClaims("admin", ["CMS,SIMRS", "HELPDESK"])).toEqual(canon);
+    expect(normalizeAdminClaims(" admin ", "HELPDESK")).toEqual(canon);
+  });
+
+  it("substring/lower-case/role salah → null (default deny, bukan includes mentah)", () => {
+    expect(normalizeAdminClaims("admin", "CMS,HELPDESKX,XHELPDESK,HELPDESK2")).toBeNull();
+    expect(normalizeAdminClaims("admin", "cms,simrs,helpdesk")).toBeNull();
+    expect(normalizeAdminClaims("Admin", "HELPDESK")).toBeNull();
+    expect(normalizeAdminClaims("agent", "HELPDESK")).toBeNull();
+    expect(normalizeAdminClaims(["admin"], "HELPDESK")).toBeNull();
+    expect(normalizeAdminClaims("admin", null)).toBeNull();
+    expect(normalizeAdminClaims("admin", 42)).toBeNull();
   });
 });

@@ -20,6 +20,7 @@ import {
   exchangeAuthCodeForPortal,
 } from "../lib/flow";
 import {
+  normalizeAdminClaims,
   SsoAccessDeniedError,
   SSO_EMAIL_MISSING_MESSAGE,
   SSO_FORBIDDEN_MESSAGE,
@@ -41,7 +42,7 @@ import {
   type SsoSession,
 } from "../lib/session";
 import { claimState, isClaimed } from "../lib/replay";
-import { isSsoAdmin, provisionPortalUser, provisionSsoUser } from "../lib/provision";
+import { provisionPortalUser, provisionSsoUser } from "../lib/provision";
 
 export const authRoutes = new Hono();
 
@@ -122,7 +123,7 @@ authRoutes.post(
       if (existing) {
         const res = c.json({
           next: detect
-            ? isSsoAdmin(existing.role, existing.scope)
+            ? normalizeAdminClaims(existing.role, existing.scope)
               ? SSO_ADMIN_DASHBOARD
               : SSO_PORTAL_DASHBOARD
             : next,
@@ -153,16 +154,25 @@ authRoutes.post(
       const { claims, email } = portal || detect
         ? await exchangeAuthCodeForPortal(exchangeInput)
         : await exchangeAuthCode(exchangeInput);
-      // Provision DIPILIH DARI KLAIM, bukan dari `next` (R4). Jalur portal NOL
-      // menulis/upgrade role; cookie membawa role/scope asli dari JWT.
-      const adminByClaim = isSsoAdmin(claims.role, claims.scope);
+      // Provision DIPILIH DARI KLAIM, bukan dari `next` (R4). Verifier portal
+      // mengembalikan role/scope MENTAH: admin multi-akses membawa scope
+      // "CMS,SIMRS,HELPDESK" (array/`;`/`|`/`scopes` plural pun sama), sehingga
+      // isSsoAdmin exact salah mengira non-admin → provision portal + /help.
+      // Normalkan DULU dengan token-boundary exact (SA 0011 §4.1/§4.2).
+      const adminClaims = detect ? normalizeAdminClaims(claims.role, claims.scope) : null;
+      const adminByClaim = adminClaims !== null;
       const usePortal = detect ? !adminByClaim : portal;
+      // Sesi HANYA menyimpan nilai ternormalisasi: provisionSsoUser (guardOk)
+      // DAN guard A1 (isSsoAdmin) keduanya exact `admin`/`HELPDESK`. Jalur portal
+      // tetap membawa klaim asli — P1 tidak memeriksa role/scope.
+      const effectiveRole = adminClaims ? adminClaims.role : claims.role;
+      const effectiveScope = adminClaims ? adminClaims.scope : claims.scope;
       const provisionInput = {
         sub: claims.sub,
         email,
         name: claims.name,
-        role: claims.role,
-        scope: claims.scope,
+        role: effectiveRole,
+        scope: effectiveScope,
         // Pembeda audit untuk dasbor (tetap { sub, reason }, tanpa PII).
         ...(detect && adminByClaim ? { auditReason: "admin-login" } : {}),
       };
@@ -175,13 +185,13 @@ authRoutes.post(
         supabaseSub: claims.sub,
         email: user.email,
         name: user.name,
-        role: claims.role,
-        scope: claims.scope,
+        role: effectiveRole,
+        scope: effectiveScope,
       };
       // §3.3 butir 5: baca peran dari sesi yang BARU terbit. Konstanta internal,
       // bukan gema input user → kebal open-redirect by construction.
       const responseNext = detect
-        ? isSsoAdmin(session.role, session.scope)
+        ? adminClaims
           ? SSO_ADMIN_DASHBOARD
           : SSO_PORTAL_DASHBOARD
         : next;

@@ -136,6 +136,70 @@ describe("U4/U5 — generik: exchange dulu, baru putuskan dari sesi", () => {
     });
   });
 
+  it("U4b generik admin multi-akses (CMS,SIMRS,HELPDESK) → /app/tickets (regresi 0014)", async () => {
+    // Bug human: ardhana332 (admin + CMS,SIMRS,HELPDESK) mendarat di /help.
+    // Verifier portal mengembalikan scope MULTI MENTAH; isSsoAdmin exact
+    // mengira non-admin → portal provision + next /help.
+    mocks.portalExchange.mockResolvedValue({
+      claims: claims({ role: "admin", scope: "CMS,SIMRS,HELPDESK" }),
+      email: "asli@example.com",
+    });
+    const flow = flowFor(undefined);
+    const res = await post(flow.state, flow.cookie);
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ next: "/app/tickets" });
+    expect(mocks.portalExchange).toHaveBeenCalledTimes(1);
+    expect(mocks.agentProvision).toHaveBeenCalledWith(
+      expect.objectContaining({
+        role: "admin",
+        scope: "HELPDESK",
+        auditReason: "admin-login",
+      }),
+    );
+    expect(mocks.portalProvision).not.toHaveBeenCalled();
+    // Sesi HANYA menyimpan nilai ternormalisasi (SA 0011 §4.1) — A1 exact lolos.
+    expect(readSsoSession(sessionCookie(res.headers))).toMatchObject({
+      role: "admin",
+      scope: "HELPDESK",
+    });
+  });
+
+  it("U4c multi-akses dengan ';' / '|' / array juga terdeteksi admin", async () => {
+    for (const scope of ["CMS;SIMRS;HELPDESK", "CMS|SIMRS|HELPDESK", "CMS SIMRS HELPDESK"]) {
+      mocks.portalExchange.mockResolvedValue({
+        claims: claims({ role: "admin", scope }),
+        email: "asli@example.com",
+      });
+      const flow = flowFor(undefined);
+      const res = await post(flow.state, flow.cookie);
+      expect(await res.json()).toEqual({ next: "/app/tickets" });
+      expect(readSsoSession(sessionCookie(res.headers))).toMatchObject({
+        role: "admin",
+        scope: "HELPDESK",
+      });
+    }
+  });
+
+  it("U4d anti-bypass: HELPDESKX / lowercase / role bukan admin → /help", async () => {
+    for (const over of [
+      { role: "admin", scope: "CMS,HELPDESKX,XHELPDESK,HELPDESK2" },
+      { role: "admin", scope: "cms,simrs,helpdesk" },
+      { role: "Admin", scope: "HELPDESK" },
+      { role: "agent", scope: "HELPDESK" },
+    ]) {
+      mocks.portalExchange.mockResolvedValue({
+        claims: claims(over),
+        email: "asli@example.com",
+      });
+      const flow = flowFor(undefined);
+      const res = await post(flow.state, flow.cookie);
+      expect(await res.json()).toEqual({ next: "/help" });
+      expect(mocks.agentProvision).not.toHaveBeenCalled();
+      expect(mocks.portalProvision).toHaveBeenCalled();
+    }
+  });
+
   it("U5 non-admin → /help (BUKAN /app), provision portal, role asli di cookie", async () => {
     const flow = flowFor(undefined);
     const res = await post(flow.state, flow.cookie);
@@ -175,6 +239,29 @@ describe("U6–U9 — eksplisit dihormati; agen deep fail-closed", () => {
       role: "admin",
       scope: "HELPDESK",
     });
+  });
+
+  it("U14 admin multi-akses buka /help manual → 200 portal (default tetap /app/tickets)", async () => {
+    mocks.portalExchange.mockResolvedValue({
+      claims: claims({ role: "admin", scope: "CMS,SIMRS,HELPDESK" }),
+      email: "asli@example.com",
+    });
+    const flow = flowFor("/help");
+    const res = await post(flow.state, flow.cookie);
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ next: "/help" });
+    expect(mocks.portalProvision).toHaveBeenCalledTimes(1);
+    // Sesi admin masih penuh sesuai klaim aslinya (P1 lolos, A1 tidak melemah).
+    expect(readSsoSession(sessionCookie(res.headers))).toMatchObject({
+      role: "admin",
+      scope: "CMS,SIMRS,HELPDESK",
+    });
+
+    // Kontras: /login generik untuk klaim SAMA → dashboard admin.
+    const generic = flowFor(undefined);
+    const resGeneric = await post(generic.state, generic.cookie);
+    expect(await resGeneric.json()).toEqual({ next: "/app/tickets" });
   });
 
   it("U7 non-admin via portal deep-link → tujuan eksplisit, jalur portal", async () => {
