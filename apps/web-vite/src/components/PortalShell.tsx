@@ -170,8 +170,19 @@ export function HelpPortalShell() {
 /**
  * Employee desk: header 60 px dengan tab, sticky. `deskActiveTab()` adalah
  * SATU-SATUNYA penentu aktif — mengembalikan paling banyak satu `to`, sehingga
- *persis satu tab yang memakai `aria-current="page"` (garis bawah). Hover
- *hanya mengubah warna via CSS; tidak ada garis bawah kedua.
+ * persis satu tab yang memakai `aria-current="page"` (garis bawah). Hover
+ * hanya mengubah warna via CSS; tidak ada garis bawah kedua.
+ *
+ * Penting: `Link` TanStack Router menyetel `aria-current="page"` dan
+ * `data-status="active"` SENDIRI untuk link aktif (lihat `applyLinkState` di
+ * `@tanstack/react-router/dist/esm/link.js`), dan `isActive` default-nya
+ * memakai pencocokan awalan. Tanpa `activeOptions={{ exact: true }}`, Katalog
+ * (`/user/desk`) ikut ber-`aria-current` di `/user/desk/approvals` sehingga
+ * DUA tab bergaris bawah. Dengan `exact`, status otomatis router hanya menyentuh
+ * tab yang benar-benar persis (yang juga dipilih `deskActiveTab`); untuk rute
+ * turunan (mis. `/user/desk/approvals/x`) garis bawah tetap berasal dari
+ * `aria-current` manual `deskActiveTab`. Satu-satunya sumber garis bawah di CSS
+ * tetap `[aria-current="page"]` — bukan `.active`/`data-status` bawaan router.
  */
 export function DeskPortalShell() {
   const viewer = usePortalViewer();
@@ -181,6 +192,7 @@ export function DeskPortalShell() {
     <Link
       key={tab.to}
       to={tab.to}
+      activeOptions={{ exact: true }}
       className="sd-tab"
       aria-current={activeTo === tab.to ? "page" : undefined}
     >
