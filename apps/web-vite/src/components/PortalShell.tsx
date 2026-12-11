@@ -3,16 +3,32 @@
  * `apps/web/src/app/help/(portal)/layout.tsx` + `.../desk/(portal)/layout.tsx`
  * dan `components/desk/portal/shell.tsx`.
  *
+ * SA-HelpDesk 0016: seluruh portal non-admin kini di bawah `/user` — shell
+ * dashboard `UserPortalShell` (`/user`), `HelpPortalShell` (`/user/help*`),
+ * `DeskPortalShell` (`/user/desk*`). Guard P1 tetap sekali di `_user_portal`.
+ *
  * Seluruh warna lewat token `.surface-portal` / `:root`; SEMUA gaya ada di
  * `styles.css` (NOL inline style, CSP script-src/style-src 'self'). Identitas
  * pembaca diambil dari endpoint P1 `/v1/auth/portal-me` — FE tidak menyimpan
  * token dan tidak mengambil keputusan auth (guard sejati ada di Hono).
  */
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { fetchPortalMe } from "../lib/auth";
 
-type Viewer = { name: string; email: string };
+export type PortalViewer = { name: string; email: string };
+
+/**
+ * SA-0016 §8-R7 — satu `portal-me` per navigasi. `UserPortalShell` mengambil
+ * identitas sekali lalu membagikannya ke `UserDashboardPage` lewat context;
+ * dashboard TIDAK memanggil `fetchPortalMe()` sendiri.
+ */
+export const PortalViewerContext = createContext<PortalViewer>({ name: "Pusat Bantuan", email: "" });
+export function usePortalViewerContext(): PortalViewer {
+  return useContext(PortalViewerContext);
+}
+
+type Viewer = PortalViewer;
 
 function usePortalViewer(): Viewer {
   const [viewer, setViewer] = useState<Viewer>({ name: "Pusat Bantuan", email: "" });
@@ -67,6 +83,50 @@ function UserMenu({ viewer, label }: { viewer: Viewer; label?: string }) {
 }
 
 /**
+ * SA-0016 §5 — payung dashboard `/user`. Chrome `pt-portal surface-portal`
+ * 66 px (mark + name + 2 kartu via halaman + UserMenu), `pt-main`, footer
+ * Nathara. `UserMenu` dipakai ulang; identitas dibagikan ke dashboard via
+ * `PortalViewerContext` (satu fetch `portal-me`).
+ */
+export function UserPortalShell() {
+  const viewer = usePortalViewer();
+  return (
+    <PortalViewerContext.Provider value={viewer}>
+      <div className="pt-portal surface-portal">
+        <header className="pt-chrome">
+          <div className="pt-chrome-inner">
+            <Link to="/user" className="pt-brand">
+              <span className="pt-brand-mark pt-title">N</span>
+              <span className="pt-brand-name pt-title">Nathara HelpDesk</span>
+            </Link>
+            <span className="pt-chrome-spacer" />
+            <nav className="pt-nav" aria-label="Navigasi Nathara HelpDesk">
+              <Link to="/user/help" className="pt-navlink pt-nav-label">Bantuan</Link>
+              <Link to="/user/desk" className="pt-navlink pt-nav-label">Permintaan akses layanan</Link>
+            </nav>
+            <UserMenu viewer={viewer} />
+          </div>
+          <nav className="pt-mobile-nav" aria-label="Navigasi Nathara HelpDesk">
+            <Link to="/user/help" className="pt-mobile-link">Bantuan</Link>
+            <Link to="/user/desk" className="pt-mobile-link">Permintaan akses layanan</Link>
+          </nav>
+        </header>
+        <main className="pt-main"><Outlet /></main>
+        <footer className="pt-footer">
+          <div className="pt-footer-inner">
+            <span>© {new Date().getFullYear()} Nathara</span>
+            <span className="pt-chrome-spacer" />
+            <span>
+              Powered by <a className="pt-link" href="https://help-desk.nathara.ac.id">Nathara HelpDesk</a>
+            </span>
+          </div>
+        </footer>
+      </div>
+    </PortalViewerContext.Provider>
+  );
+}
+
+/**
  * Help centre: header 66 px (mark + name + dua tautan + pill), baris navigasi
  * mobile, main, dan footer "© {year} Nathara / Powered by Nathara HelpDesk".
  */
@@ -76,20 +136,20 @@ export function HelpPortalShell() {
     <div className="pt-portal surface-portal">
       <header className="pt-chrome">
         <div className="pt-chrome-inner">
-          <Link to="/help" className="pt-brand">
+          <Link to="/user/help" className="pt-brand">
             <span className="pt-brand-mark pt-title">N</span>
             <span className="pt-brand-name pt-title">Nathara HelpDesk</span>
           </Link>
           <span className="pt-chrome-spacer" />
           <nav className="pt-nav" aria-label="Navigasi Pusat Bantuan">
-            <Link to="/help/requests/new" className="pt-navlink pt-nav-label">Ajukan Tiket</Link>
-            <Link to="/help/requests" className="pt-navlink pt-nav-label">Tiket Saya</Link>
+            <Link to="/user/help/requests/new" className="pt-navlink pt-nav-label">Ajukan Tiket</Link>
+            <Link to="/user/help/requests" className="pt-navlink pt-nav-label">Tiket Saya</Link>
           </nav>
           <UserMenu viewer={viewer} />
         </div>
         <nav className="pt-mobile-nav" aria-label="Navigasi Pusat Bantuan">
-          <Link to="/help/requests/new" className="pt-mobile-link">Ajukan Tiket</Link>
-          <Link to="/help/requests" className="pt-mobile-link">Tiket Saya</Link>
+          <Link to="/user/help/requests/new" className="pt-mobile-link">Ajukan Tiket</Link>
+          <Link to="/user/help/requests" className="pt-mobile-link">Tiket Saya</Link>
         </nav>
       </header>
       <main className="pt-main"><Outlet /></main>
@@ -107,10 +167,10 @@ export function HelpPortalShell() {
 }
 
 const DESK_TABS = [
-  { to: "/desk", label: "Catalogue", exact: true },
-  { to: "/desk/mine", label: "My access", exact: false },
-  { to: "/desk/approvals", label: "Approvals", exact: false },
-  { to: "/desk/history", label: "History", exact: false },
+  { to: "/user/desk", label: "Katalog", exact: true },
+  { to: "/user/desk/mine", label: "Akses Saya", exact: false },
+  { to: "/user/desk/approvals", label: "Persetujuan", exact: false },
+  { to: "/user/desk/history", label: "Riwayat", exact: false },
 ] as const;
 
 /** Employee desk: header 60 px dengan tab (aktif = aria-current), sticky. */
@@ -135,7 +195,7 @@ export function DeskPortalShell() {
     <div className="sd-portal">
       <header className="sd-chrome">
         <div className="sd-chrome-inner">
-          <Link to="/desk" className="sd-brand">
+          <Link to="/user/desk" className="sd-brand">
             <span className="sd-brand-mark" aria-hidden="true">✳</span>
             <span className="sd-title sd-brand-name">Nathara HelpDesk</span>
             <span className="sd-brand-rule" />

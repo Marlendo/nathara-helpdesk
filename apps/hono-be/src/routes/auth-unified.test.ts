@@ -137,9 +137,9 @@ describe("U4/U5 — generik: exchange dulu, baru putuskan dari sesi", () => {
   });
 
   it("U4b generik admin multi-akses (CMS,SIMRS,HELPDESK) → /app/tickets (regresi 0014)", async () => {
-    // Bug human: ardhana332 (admin + CMS,SIMRS,HELPDESK) mendarat di /help.
-    // Verifier portal mengembalikan scope MULTI MENTAH; isSsoAdmin exact
-    // mengira non-admin → portal provision + next /help.
+    // Bug human: ardhana332 (admin + CMS,SIMRS,HELPDESK) mendarat di dashboard
+    // non-admin. Verifier portal mengembalikan scope MULTI MENTAH; isSsoAdmin
+    // exact mengira non-admin → portal provision + next /user.
     mocks.portalExchange.mockResolvedValue({
       claims: claims({ role: "admin", scope: "CMS,SIMRS,HELPDESK" }),
       email: "asli@example.com",
@@ -181,7 +181,7 @@ describe("U4/U5 — generik: exchange dulu, baru putuskan dari sesi", () => {
     }
   });
 
-  it("U4d anti-bypass: HELPDESKX / lowercase / role bukan admin → /help", async () => {
+  it("U4d anti-bypass: HELPDESKX / lowercase / role bukan admin → /user", async () => {
     for (const over of [
       { role: "admin", scope: "CMS,HELPDESKX,XHELPDESK,HELPDESK2" },
       { role: "admin", scope: "cms,simrs,helpdesk" },
@@ -194,18 +194,18 @@ describe("U4/U5 — generik: exchange dulu, baru putuskan dari sesi", () => {
       });
       const flow = flowFor(undefined);
       const res = await post(flow.state, flow.cookie);
-      expect(await res.json()).toEqual({ next: "/help" });
+      expect(await res.json()).toEqual({ next: "/user" });
       expect(mocks.agentProvision).not.toHaveBeenCalled();
       expect(mocks.portalProvision).toHaveBeenCalled();
     }
   });
 
-  it("U5 non-admin → /help (BUKAN /app), provision portal, role asli di cookie", async () => {
+  it("U5 non-admin → /user (BUKAN /app), provision portal, role asli di cookie", async () => {
     const flow = flowFor(undefined);
     const res = await post(flow.state, flow.cookie);
 
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ next: "/help" });
+    expect(await res.json()).toEqual({ next: "/user" });
     expect(mocks.portalExchange).toHaveBeenCalledTimes(1);
     expect(mocks.agentProvision).not.toHaveBeenCalled();
     expect(mocks.portalProvision).toHaveBeenCalledTimes(1);
@@ -219,7 +219,7 @@ describe("U4/U5 — generik: exchange dulu, baru putuskan dari sesi", () => {
     const flow = flowFor("/app");
     expect(flow.next).toBe(SSO_DETECT_NEXT);
     const res = await post(flow.state, flow.cookie);
-    expect(await res.json()).toEqual({ next: "/help" });
+    expect(await res.json()).toEqual({ next: "/user" });
   });
 });
 
@@ -288,7 +288,7 @@ describe("U6–U9 — eksplisit dihormati; agen deep fail-closed", () => {
     expect(mocks.agentProvision).toHaveBeenCalledTimes(1);
   });
 
-  it("U9 non-admin via agen deep-link → 403 forbidden (TANPA fallback /help)", async () => {
+  it("U9 non-admin via agen deep-link → 403 forbidden (TANPA fallback /user)", async () => {
     const err = new SsoAccessDeniedError("role-mismatch", "sub-u14");
     err.logged = true;
     mocks.agentExchange.mockRejectedValue(err);
@@ -324,7 +324,7 @@ describe("U10/U11/loop — redirect aman, fail-closed, idempotensi", () => {
       const res = await post(state, jar);
       expect(res.status).toBe(200);
       const body = (await res.json()) as { next: string };
-      expect(body).toEqual({ next: "/help" });
+      expect(body).toEqual({ next: "/user" });
       expect(new URL(`https://help-desk.nathara.ac.id${body.next}`).host).toBe(
         "help-desk.nathara.ac.id",
       );
@@ -365,7 +365,7 @@ describe("U10/U11/loop — redirect aman, fail-closed, idempotensi", () => {
   it("R7 state dipakai ulang → next generik tetap dari sesi, bukan /app", async () => {
     const flow = flowFor(undefined);
     const first = await post(flow.state, flow.cookie);
-    expect(await first.json()).toEqual({ next: "/help" });
+    expect(await first.json()).toEqual({ next: "/user" });
     const session = sessionCookie(first.headers);
 
     const second = await app.request("/v1/auth/exchange", {
@@ -374,7 +374,7 @@ describe("U10/U11/loop — redirect aman, fail-closed, idempotensi", () => {
       body: JSON.stringify({ code: `code-u14-${seq}`, state: flow.state }),
     });
     expect(second.status).toBe(200);
-    expect(await second.json()).toEqual({ next: "/help" });
+    expect(await second.json()).toEqual({ next: "/user" });
     expect(mocks.portalExchange).toHaveBeenCalledTimes(1);
   });
 });

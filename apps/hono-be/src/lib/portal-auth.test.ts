@@ -143,6 +143,9 @@ describe("safeNext / isPortalNext — allowlist internal", () => {
     for (const next of [
       "/app",
       "/app/tickets/42",
+      "/user",
+      "/user/help/requests",
+      "/user/desk/mine",
       "/desk",
       "/desk/mine",
       "/help",
@@ -169,20 +172,38 @@ describe("safeNext / isPortalNext — allowlist internal", () => {
     }
   });
 
-  it("isPortalNext hanya untuk /desk dan /help", () => {
+  it("isPortalNext mencakup /user (+ /desk dan /help lama), BUKAN /app", () => {
+    expect(isPortalNext("/user")).toBe(true);
+    expect(isPortalNext("/user/help/requests")).toBe(true);
+    expect(isPortalNext("/user/desk/mine")).toBe(true);
     expect(isPortalNext("/help")).toBe(true);
     expect(isPortalNext("/help/requests/new")).toBe(true);
     expect(isPortalNext("/desk/mine")).toBe(true);
     expect(isPortalNext("/app")).toBe(false);
+    expect(isPortalNext("//user")).toBe(false);
     expect(isPortalNext("//help")).toBe(false);
     expect(isPortalNext("https://evil/help")).toBe(false);
+  });
+
+  it("SA-0016: /user dipertahankan safeNext; //user + https://evil ditolak", () => {
+    expect(safeNext("/user")).toBe("/user");
+    expect(safeNext("/user/help/requests?tab=open")).toBe("/user/help/requests?tab=open");
+    expect(safeNext("//user")).toBe("/app");
+    expect(safeNext("https://evil.example/user")).toBe("/app");
   });
 });
 
 /* ---------- SA-0014 — 3 kelas next + sentinel signed (R2/R3) ---------- */
 describe("classifyNext — eksplisit A/B vs generik C (sentinel, bukan /app)", () => {
   it("A portal & B agen deep-link dipertahankan apa adanya", () => {
-    for (const next of ["/help", "/help/requests/new", "/desk/mine", "/app/tickets/42"]) {
+    for (const next of [
+      "/user",
+      "/user/help/requests",
+      "/help",
+      "/help/requests/new",
+      "/desk/mine",
+      "/app/tickets/42",
+    ]) {
       expect(classifyNext(next)).toBe(next);
       expect(isDetectNext(classifyNext(next))).toBe(false);
     }
@@ -234,7 +255,7 @@ describe("classifyNext — eksplisit A/B vs generik C (sentinel, bukan /app)", (
 
   it("dashboard generik adalah konstanta internal", () => {
     expect(SSO_ADMIN_DASHBOARD).toBe("/app/tickets");
-    expect(SSO_PORTAL_DASHBOARD).toBe("/help");
+    expect(SSO_PORTAL_DASHBOARD).toBe("/user");
   });
 });
 

@@ -23,7 +23,7 @@ export async function addOrgDomain(formData: FormData) {
   const { session, org } = await requireOrgAdmin();
   const domain = String(formData.get("domain") ?? "").trim().toLowerCase();
   const fail = (error: string): never =>
-    redirect(`/help/organization?tab=domains&error=${error}&domain=${encodeURIComponent(domain)}`);
+    redirect(`/user/help/organization?tab=domains&error=${error}&domain=${encodeURIComponent(domain)}`);
 
   if (!DOMAIN_RE.test(domain)) fail("invalid");
   if ((PUBLIC_EMAIL_DOMAINS as readonly string[]).includes(domain)) fail("public");
@@ -40,7 +40,7 @@ export async function addOrgDomain(formData: FormData) {
     verificationToken: randomBytes(16).toString("hex"),
   });
   revalidatePath("/help/organization");
-  redirect("/help/organization?tab=domains");
+  redirect("/user/help/organization?tab=domains");
 }
 
 /** "Verify now": looks for ohd-verify={token} in the domain's TXT records. */
@@ -57,7 +57,7 @@ export async function verifyOrgDomain(formData: FormData) {
         eq(verifiedDomains.organizationId, org.id),
       ),
     );
-  if (!row) redirect("/help/organization?tab=domains");
+  if (!row) redirect("/user/help/organization?tab=domains");
 
   let found = false;
   try {
@@ -77,7 +77,7 @@ export async function verifyOrgDomain(formData: FormData) {
     )
     .where(eq(verifiedDomains.id, row.id));
   revalidatePath("/help/organization");
-  redirect("/help/organization?tab=domains");
+  redirect("/user/help/organization?tab=domains");
 }
 
 /** "Requests visible to the whole organization" toggle (organizations.sharedTickets). */
@@ -88,5 +88,5 @@ export async function toggleOrgSharing() {
     .set({ sharedTickets: !org.sharedTickets })
     .where(and(eq(organizations.id, org.id), eq(organizations.tenantId, session.tenant.id)));
   revalidatePath("/help/organization");
-  redirect("/help/organization?tab=members");
+  redirect("/user/help/organization?tab=members");
 }

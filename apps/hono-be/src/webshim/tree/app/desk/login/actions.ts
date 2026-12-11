@@ -14,5 +14,5 @@ export async function requestDeskMagicLink(_formData: FormData): Promise<never> 
 export async function deskSignOut() {
   const jar = await cookies();
   jar.delete(PORTAL_COOKIE);
-  redirect("/desk");
+  redirect("/user/desk");
 }

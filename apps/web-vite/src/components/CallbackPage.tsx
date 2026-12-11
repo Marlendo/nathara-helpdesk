@@ -66,8 +66,10 @@ export function CallbackPage() {
         // SA-HelpDesk 0013/0014:FE tetap validasi allowlist (defense-in-depth),
         // TIDAK membaca role. 0014 §3.4/R9: fallback tak-valid → /login
         // (BUKAN /app) agar non-admin tidak dilempar ke 403 agen.
+        // 0016: prefix `/user` ikut diizinkan (dashboard + anak help/desk);
+        // `/help`/`/desk` lama tetap diterima lalu di-redirect FE ke `/user`.
         const next =
-          typeof body.next === "string" && /^\/(app|desk|help)(\/|$)/.test(body.next)
+          typeof body.next === "string" && /^\/(app|user|desk|help)(\/|$)/.test(body.next)
             ? body.next
             : "/login";
         window.location.assign(next);

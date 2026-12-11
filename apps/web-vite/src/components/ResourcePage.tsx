@@ -14,8 +14,8 @@ type Payload = { key?: string; data?: unknown; redirect?: string; error?: { mess
 function resolveLoaderKey(resourceKey: string | undefined, pathname: string): string {
   const key = (resourceKey ?? "").trim().replace(/^\/+|\/+$/g, "");
   if (key) return key;
-  if (pathname === "/desk" || pathname.startsWith("/desk/")) {
-    return `portal${pathname.replace(/\/+$/, "")}`;
+  if (/^\/user\/desk(\/|$)/.test(pathname)) {
+    return `portal${pathname.replace(/^\/user(?=\/|$)/, "").replace(/\/+$/, "")}`;
   }
   return pathname.replace(/^\/app\/?/, "").replace(/^\/+|\/+$/g, "");
 }

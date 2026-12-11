@@ -49,6 +49,6 @@ export const getDeskViewer = cache(async (): Promise<DeskViewer> => {
 /** For pages and actions: the employee, or a redirect to the sign-in. */
 export async function requireEmployee() {
   const viewer = await getDeskViewer();
-  if (viewer.kind !== "employee") redirect("/desk/login");
+  if (viewer.kind !== "employee") redirect("/login?next=/user/desk");
   return viewer;
 }

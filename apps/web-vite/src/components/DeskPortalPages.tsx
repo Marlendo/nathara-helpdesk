@@ -3,7 +3,7 @@
  * `apps/web/src/components/desk/portal/catalogue.tsx`.
  *
  * Data dari loader `portal/desk` (Hono). Tidak ada business logic baru: kartu
- * mengarah ke /desk/mine (sudah dimiliki/diproses) atau /help/requests/new.
+ * mengarah ke /user/desk/mine (sudah dimiliki/diproses) atau /user/help/requests/new.
  * Seluruh presentasi di styles.css via kelas `.sd-*`, tanpa inline style.
  */
 import { useEffect, useMemo, useState } from "react";
@@ -29,9 +29,9 @@ type DeskPayload = {
 };
 
 const BADGES = [
-  { label: "Immediate", tone: "ok" },
-  { label: "1 approval", tone: "open" },
-  { label: "2 approvals", tone: "viol" },
+  { label: "Langsung", tone: "ok" },
+  { label: "1 persetujuan", tone: "open" },
+  { label: "2 persetujuan", tone: "viol" },
 ] as const;
 
 export function DeskCataloguePage() {
@@ -46,7 +46,7 @@ export function DeskCataloguePage() {
       .then((res) => {
         if (controller.signal.aborted) return;
         if (res.status === 401) {
-          window.location.assign(`/login?next=${encodeURIComponent("/desk")}`);
+          window.location.assign(`/login?next=${encodeURIComponent("/user/desk")}`);
           return;
         }
         if (res.status === 403) {
@@ -77,9 +77,9 @@ export function DeskCataloguePage() {
   return (
     <div className="sd-rise sd-page">
       <div className="sd-page-head">
-        <h1 className="sd-title sd-page-title">Welcome to the service desk</h1>
+        <h1 className="sd-title sd-page-title">Permintaan Akses Layanan</h1>
         <p className="sd-page-intro">
-          Find the tools and access you need. Request in a few clicks, then follow progress in My access.
+          Temukan alat dan akses yang Anda butuhkan. Ajukan dalam beberapa klik, lalu pantau progres di Akses Saya.
         </p>
       </div>
 
@@ -88,12 +88,12 @@ export function DeskCataloguePage() {
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-3.5-3.5" />
         </svg>
-        <span className="sr-only">Search the catalogue</span>
+        <span className="sr-only">Cari katalog</span>
         <input
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search apps, tools, access…"
+          placeholder="Cari aplikasi, alat, akses…"
           className="sd-search-input"
         />
       </label>
@@ -108,7 +108,7 @@ export function DeskCataloguePage() {
               onClick={() => setCat(c)}
               className="sd-chip"
             >
-              {c ?? "All"}
+              {c ?? "Semua"}
             </button>
           ))}
         </div>
@@ -121,12 +121,12 @@ export function DeskCataloguePage() {
         <div className="sd-card-grid">
           {shown.map((a) => {
             const badge = a.held
-              ? { label: "Held", tone: "sunk" }
+              ? { label: "Ditunda", tone: "sunk" }
               : a.pending
-                ? { label: "Pending", tone: "wait" }
+                ? { label: "Menunggu", tone: "wait" }
                 : (BADGES[Math.min(a.levels, 2)] ?? BADGES[0]);
-            const cta = a.held ? "View my access" : a.pending ? "View request" : "Request access";
-            const to = a.held || a.pending ? "/desk/mine" : "/help/requests/new";
+            const cta = a.held ? "Lihat akses saya" : a.pending ? "Lihat permintaan" : "Minta akses";
+            const to = a.held || a.pending ? "/user/desk/mine" : "/user/help/requests/new";
             return (
               <Link key={a.id} to={to} className="sd-card sd-app-card">
                 <span className="sd-app-head">
@@ -148,10 +148,12 @@ export function DeskCataloguePage() {
       ) : null}
 
       {payload && shown.length === 0 ? (
-        <p className="sd-empty">{apps.length === 0 ? "No apps are available yet." : "No apps match your search."}</p>
+        <p className="sd-empty">
+          {apps.length === 0 ? "Belum ada aplikasi yang tersedia." : "Tidak ada aplikasi yang cocok dengan pencarian Anda."}
+        </p>
       ) : null}
 
-      <Link to="/help/requests/new" className="sd-link sd-new-tool">Request a new tool</Link>
+      <Link to="/user/help/requests/new" className="sd-link sd-new-tool">Minta alat baru</Link>
     </div>
   );
 }

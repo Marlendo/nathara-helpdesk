@@ -30,7 +30,8 @@ export const SSO_DETECT_NEXT = "__detect__";
 
 /** Dashboard kanonik pasca-exchange (konstanta, bukan gema input user). */
 export const SSO_ADMIN_DASHBOARD = "/app/tickets";
-export const SSO_PORTAL_DASHBOARD = "/help";
+/** SA-0016: dashboard non-admin generik kini `/user` (menggantikan `/help`). */
+export const SSO_PORTAL_DASHBOARD = "/user";
 
 /** Refresh sliding hanya bila sisa umur < setengah maks (12 jam), bukan tiap request. */
 export const SSO_SLIDING_THRESHOLD_S = Math.floor(SSO_SESSION_MAX_AGE_S / 2);
@@ -210,9 +211,10 @@ export function clearSsoFlowCookies(): string[] {
 }
 
 /**
- * Tujuan lanjutan — HANYA path internal (`/app/*` agen, `/desk/*` + `/help/*`
- * portal). Anti open-redirect: `//`, skema, dan path luar tetap ditolak.
- * SA-HelpDesk 0013 §6.2 — addendum tidak melebarkan ke host luar.
+ * Tujuan lanjutan — HANYA path internal (`/app/*` agen, `/user/*` dashboard +
+ * `/desk/*` + `/help/*` portal lama yang masih diterima). Anti open-redirect:
+ * `//`, skema, dan path luar tetap ditolak.
+ * SA-HelpDesk 0013 §6.2 + 0016 §7.2 — tidak melebarkan ke host luar.
  */
 export function safeNext(raw: string | null | undefined): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/app";
@@ -222,7 +224,7 @@ export function safeNext(raw: string | null | undefined): string {
 /**
  * SA-HelpDesk 0014 §3.2 — klasifikasi `next` di INITIATE (sebelum exchange).
  *
- * - A eksplisit portal (`/help/*`, `/desk/*`) → dipertahankan apa adanya.
+ * - A eksplisit portal (`/user/*`, `/help/*`, `/desk/*`) → dipertahankan apa adanya.
  * - B eksplisit agen deep-link (`/app/...`, LEBIH DALAM dari `/app`) → dipertahankan.
  * - C generik (absen, `/app` polos, `/`, atau nilai ditolak) → sentinel signed.
  *
@@ -241,13 +243,17 @@ export function isDetectNext(raw: string | null | undefined): boolean {
   return raw === SSO_DETECT_NEXT;
 }
 
-/** Path portal yang diizinkan (dipakai exchange untuk memilih jalur provision). */
+/**
+ * Path portal yang diizinkan (dipakai exchange untuk memilih jalur provision).
+ * SA-0016: `/user/*` ikut portal — bookmark `/help*`/`/desk*` lama tetap diterima
+ * (FE redirect ke `/user`), tapi `/app` TIDAK pernah dianggap portal.
+ */
 export function isPortalNext(raw: string | null | undefined): boolean {
-  return typeof raw === "string" && /^\/(desk|help)(\/|$)/.test(raw) && !raw.startsWith("//");
+  return typeof raw === "string" && /^\/(user|desk|help)(\/|$)/.test(raw) && !raw.startsWith("//");
 }
 
 function isInternalNext(raw: string): boolean {
-  return /^\/(app|desk|help)(\/|$)/.test(raw);
+  return /^\/(app|user|desk|help)(\/|$)/.test(raw);
 }
 
 export function parseCookies(header: string | null): Map<string, string> {

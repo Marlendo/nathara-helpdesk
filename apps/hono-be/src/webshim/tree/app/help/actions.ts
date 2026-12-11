@@ -27,7 +27,7 @@ export async function requestMagicLink(_formData: FormData): Promise<never> {
 export async function portalSignOut() {
   const jar = await cookies();
   jar.delete(PORTAL_COOKIE);
-  redirect("/help");
+  redirect("/user/help");
 }
 
 /**
@@ -70,7 +70,7 @@ export async function submitRequest(formData: FormData) {
   const priority = URGENCY_TO_PRIORITY[String(formData.get("urgency") ?? "")] ?? "normal";
 
   const contact = session?.contact ?? (await findOrCreateContact(tenant.id, email));
-  if (contact.blocked) redirect("/help/requests/submitted");
+  if (contact.blocked) redirect("/user/help/requests/submitted");
 
   const { ticket } = await createPortalRequest({
     tenantId: tenant.id,
@@ -87,10 +87,12 @@ export async function submitRequest(formData: FormData) {
   if (!session) {
     // Portal fase-1 nonaktif: tanpa sesi, tetap ke halaman terkirim tanpa link.
   }
+  // SA-0016 §3.2-H6: sukses mendarat di prefix /user — FE `referenceOf`
+  // membaca nomor dari redirect ini untuk tombol "Lacak tiket" di H8.
   redirect(
     session
-      ? `/help/requests/${number}`
-      : `/help/requests/submitted?n=${number}&e=${encodeURIComponent(email)}`,
+      ? `/user/help/requests/${number}`
+      : `/user/help/requests/submitted?n=${number}&e=${encodeURIComponent(email)}`,
   );
 }
 
@@ -101,7 +103,7 @@ export async function replyToRequest(formData: FormData) {
     if (tenant && (tenant.status === "suspended" || tenant.status === "deleting")) return;
   }
   const session = await getPortalContact();
-  if (!session) redirect("/help/login");
+  if (!session) redirect("/login?next=/user/help/requests");
   const number = Number(formData.get("number"));
   const body = String(formData.get("body") ?? "").trim();
   if (!body || !Number.isInteger(number)) return;
@@ -119,13 +121,13 @@ export async function replyToRequest(formData: FormData) {
     body,
     files: formData.getAll("files").filter((f): f is File => f instanceof File),
   });
-  revalidatePath(`/help/requests/${number}`);
+  revalidatePath(`/user/help/requests/${number}`);
 }
 
 /** PT-06 — "Mark as resolved" / "Reopen". */
 export async function toggleRequestResolved(formData: FormData) {
   const session = await getPortalContact();
-  if (!session) redirect("/help/login");
+  if (!session) redirect("/login?next=/user/help/requests");
   const number = Number(formData.get("number"));
   const [ticket] = await db
     .select()
@@ -144,7 +146,7 @@ export async function toggleRequestResolved(formData: FormData) {
       .set({ status: "resolved", resolvedAt: new Date(), updatedAt: new Date() })
       .where(eq(tickets.id, ticket.id));
   }
-  revalidatePath(`/help/requests/${number}`);
+  revalidatePath(`/user/help/requests/${number}`);
 }
 
 /**
@@ -164,5 +166,5 @@ export async function voteArticle(formData: FormData) {
         : { votesDown: sql`${kbArticles.votesDown} + 1` },
     )
     .where(and(eq(kbArticles.tenantId, tenant.id), eq(kbArticles.slug, slug)));
-  revalidatePath(`/help/articles/${slug}`);
+  revalidatePath(`/user/help/articles/${slug}`);
 }

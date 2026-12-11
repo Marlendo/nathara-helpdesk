@@ -13,7 +13,7 @@ export function WidgetPage() {
         className="nh-form nh-widget-form"
         onSubmit={(event) => {
           event.preventDefault();
-          window.location.assign(`/help/search?q=${encodeURIComponent(q)}`);
+          window.location.assign(`/user/help/search?q=${encodeURIComponent(q)}`);
         }}
       >
         <label>
@@ -46,7 +46,7 @@ export function PortalLoginPage({ next }: { next: string }) {
 
 /**
  * H8 — konfirmasi pasca-submit (port PT-04). Murni query-string `?n=&e=`,
- * NOL loader. P1 dipertahankan lewat `_help_portal` di route-tree.
+ * NOL loader. P1 dipertahankan sekali di `_user_portal` di route-tree.
  */
 export function SubmittedPage() {
   const search = useLocation({ select: (l) => l.searchStr });
@@ -74,15 +74,15 @@ export function SubmittedPage() {
         ) : null}
         <div className="pt-submitted-actions">
           {number ? (
-            <Link to="/help/requests/$number" params={{ number }} className="pt-solid-btn">
+            <Link to="/user/help/requests/$number" params={{ number }} className="pt-solid-btn">
               Lacak tiket
             </Link>
           ) : null}
-          <Link to="/help/requests" className="pt-outline pt-submitted-back">
+          <Link to="/user/help/requests" className="pt-outline pt-submitted-back">
             Lihat Tiket Saya
           </Link>
-          <Link to="/help" className="pt-outline pt-submitted-back">
-            Kembali ke Pusat Bantuan
+          <Link to="/user/help" className="pt-outline pt-submitted-back">
+            Kembali ke Bantuan
           </Link>
         </div>
       </div>

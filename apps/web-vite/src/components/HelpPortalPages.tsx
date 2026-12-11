@@ -209,7 +209,7 @@ export function PortalSearchBar({ initial = "" }: { initial?: string }) {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
       }}
     >
-      <form className="pt-search-form" action="/help/search" role="search">
+      <form className="pt-search-form" action="/user/help/search" role="search">
         <svg className="pt-search-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-3.5-3.5" />
@@ -231,7 +231,7 @@ export function PortalSearchBar({ initial = "" }: { initial?: string }) {
         <div className="pt-search-dropdown">
           {suggestions.length > 0 ? (
             suggestions.map((s) => (
-              <Link key={s.slug} to="/help/articles/$slug" params={{ slug: s.slug }} className="pt-row pt-suggestion">
+              <Link key={s.slug} to="/user/help/articles/$slug" params={{ slug: s.slug }} className="pt-row pt-suggestion">
                 <svg className="pt-suggestion-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                   <path d="M14 3v5h5" />
                   <path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z" />
@@ -244,7 +244,7 @@ export function PortalSearchBar({ initial = "" }: { initial?: string }) {
             <div className="pt-empty pt-empty-dropdown">
               <p className="pt-title pt-empty-title">No results for “{q.trim()}”</p>
               <p className="pt-empty-body">Try broader terms, or describe your situation to our team.</p>
-              <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
+              <Link to="/user/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
             </div>
           )}
         </div>
@@ -283,7 +283,7 @@ export function HelpHomePage() {
             <h2 className="pt-eyebrow">Categories</h2>
             <div className="pt-category-grid">
               {categories.map((c) => (
-                <Link key={c.id ?? c.slug} to="/help/categories/$slug" params={{ slug: c.slug }} className="pt-card-cat">
+                <Link key={c.id ?? c.slug} to="/user/help/categories/$slug" params={{ slug: c.slug }} className="pt-card-cat">
                   <span className="pt-card-icon">{c.icon ?? "◆"}</span>
                   <span className="pt-card-name">{c.name}</span>
                   {c.description ? <span className="pt-card-desc">{c.description}</span> : null}
@@ -303,7 +303,7 @@ export function HelpHomePage() {
               <h2 className="pt-eyebrow">Most viewed</h2>
               <div className="pt-list-card">
                 {popular.map((a, i) => (
-                  <Link key={a.slug} to="/help/articles/$slug" params={{ slug: a.slug }} className="pt-row pt-popular-row">
+                  <Link key={a.slug} to="/user/help/articles/$slug" params={{ slug: a.slug }} className="pt-row pt-popular-row">
                     <span className="pt-title pt-popular-rank">{i + 1}</span>
                     <span className="pt-popular-title">{a.title}</span>
                     <span className="pt-popular-views">
@@ -318,7 +318,7 @@ export function HelpHomePage() {
           <aside className="pt-cta-card">
             <p className="pt-title pt-cta-title">Can&apos;t find what you&apos;re looking for?</p>
             <p className="pt-cta-body">Our team replies in 34 minutes on average during business hours.</p>
-            <Link to="/help/requests/new" className="pt-cta-button">Ajukan Tiket</Link>
+            <Link to="/user/help/requests/new" className="pt-cta-button">Ajukan Tiket</Link>
           </aside>
         </div>
 
@@ -341,7 +341,7 @@ export function HelpSearchPage() {
     <div className="pt-rise pt-page">
       <div className="pt-narrow">
         <nav className="pt-breadcrumb" aria-label="Breadcrumb">
-          <Link to="/help" className="pt-crumb-link">Help</Link>
+          <Link to="/user/help" className="pt-crumb-link">Help</Link>
           <span>/</span>
           <span>Search</span>
         </nav>
@@ -353,7 +353,7 @@ export function HelpSearchPage() {
           <div className="pt-empty">
             <p className="pt-title pt-empty-title">No results for “{q}”</p>
             <p className="pt-empty-body">Try broader terms, or describe your situation to our team.</p>
-            <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
+            <Link to="/user/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
           </div>
         ) : null}
 
@@ -362,7 +362,7 @@ export function HelpSearchPage() {
             <h1 className="pt-title pt-page-title">Results for “{q}”</h1>
             <div className="pt-list-card">
               {rows.map((a) => (
-                <Link key={a.slug} to="/help/articles/$slug" params={{ slug: a.slug }} className="pt-row pt-search-row">
+                <Link key={a.slug} to="/user/help/articles/$slug" params={{ slug: a.slug }} className="pt-row pt-search-row">
                   <svg className="pt-suggestion-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                     <path d="M14 3v5h5" />
                     <path d="M19 8v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7z" />
@@ -400,11 +400,11 @@ export function HelpArticlePage() {
         <div className="pt-article-grid">
           <div className="pt-article-main">
             <nav className="pt-breadcrumb" aria-label="Breadcrumb">
-              <Link to="/help" className="pt-crumb-link">Help</Link>
+              <Link to="/user/help" className="pt-crumb-link">Help</Link>
               {payload?.root ? (
                 <>
                   <span>/</span>
-                  <Link to="/help/categories/$slug" params={{ slug: payload.root.slug }} className="pt-crumb-link">
+                  <Link to="/user/help/categories/$slug" params={{ slug: payload.root.slug }} className="pt-crumb-link">
                     {payload.root.name}
                   </Link>
                 </>
@@ -422,15 +422,15 @@ export function HelpArticlePage() {
             <section className="pt-related-section">
               <h2 className="pt-eyebrow">Was this article helpful?</h2>
               <div className="pt-vote-row">
-                <Link to="/help/requests/new" className="pt-outline pt-vote-btn">Yes</Link>
-                <Link to="/help/requests/new" className="pt-outline pt-vote-btn">No</Link>
+                <Link to="/user/help/requests/new" className="pt-outline pt-vote-btn">Yes</Link>
+                <Link to="/user/help/requests/new" className="pt-outline pt-vote-btn">No</Link>
               </div>
             </section>
             {(payload?.related ?? []).length > 0 ? (
               <section className="pt-related-section">
                 <h2 className="pt-eyebrow">Related articles</h2>
                 {(payload?.related ?? []).map((r) => (
-                  <Link key={r.slug} to="/help/articles/$slug" params={{ slug: r.slug }} className="pt-related">
+                  <Link key={r.slug} to="/user/help/articles/$slug" params={{ slug: r.slug }} className="pt-related">
                     <span className="pt-related-title">{r.title}</span>
                     <span aria-hidden="true" className="pt-related-arrow">→</span>
                   </Link>
@@ -458,7 +458,7 @@ export function HelpArticlePage() {
 function ArticleRow({ article }: { article: ArticleItem }) {
   const summary = excerpt(article.bodyHtml ?? null);
   return (
-    <Link to="/help/articles/$slug" params={{ slug: article.slug }} className="pt-row pt-category-row">
+    <Link to="/user/help/articles/$slug" params={{ slug: article.slug }} className="pt-row pt-category-row">
       <span className="pt-category-article-title">{article.title}</span>
       {summary ? <span className="pt-category-excerpt">{summary}</span> : null}
     </Link>
@@ -484,7 +484,7 @@ export function HelpCategoryPage() {
         <div className="pt-article-grid">
           <div className="pt-article-main">
             <nav className="pt-breadcrumb" aria-label="Breadcrumb">
-              <Link to="/help" className="pt-crumb-link">Help</Link>
+              <Link to="/user/help" className="pt-crumb-link">Help</Link>
               <span>/</span>
               <span className="pt-crumb-current">{category.name}</span>
             </nav>
@@ -532,7 +532,7 @@ export function HelpCategoryPage() {
             {(payload?.allCategories ?? []).map((c) => (
               <Link
                 key={c.id}
-                to="/help/categories/$slug"
+                to="/user/help/categories/$slug"
                 params={{ slug: c.slug }}
                 className={c.id === category.id ? "pt-row pt-side-link pt-side-active" : "pt-row pt-side-link"}
               >
@@ -552,7 +552,8 @@ export function HelpCategoryPage() {
  * same-origin, akses tetap via action bridge (guard askli ada di Hono).
  * ====================================================================== */
 
-type PortalRequestRow = {
+/** Dibagikan ke `UserDashboardPage` — satu definisi baris tiket (SA-0016 §4). */
+export type PortalRequestRow = {
   number: number;
   subject: string;
   status: string;
@@ -636,7 +637,7 @@ function findContainer(body: unknown, field: string): ActionBody | null {
   }
   return null;
 }
-function pickField<T>(body: unknown, field: string): T | undefined {
+export function pickField<T>(body: unknown, field: string): T | undefined {
   const container = findContainer(body, field);
   return container ? (container[field] as T) : undefined;
 }
@@ -659,7 +660,7 @@ function asRecord<T>(value: unknown): Record<string, T> {
  * `soft403`: untuk prefetch scope opsional (organisasi) — 403 ditampilkan
  * sebagai notice lokal, TIDAK mengirim user keluar dari halaman daftar tiket.
  */
-function usePortalResource(path: string, soft403 = false) {
+export function usePortalResource(path: string, soft403 = false) {
   const [body, setBody] = useState<unknown>(null);
   const [notice, setNotice] = useState("");
   const [nonce, setNonce] = useState(0);
@@ -755,10 +756,11 @@ const REQUEST_TABS = [
   { key: "org", label: "Organisasi saya" },
 ] as const;
 type RequestTab = (typeof REQUEST_TABS)[number]["key"];
-const OPEN_STATUSES = new Set(["new", "open", "waiting", "on_hold"]);
+/** Satu-satunya definisi terbuka-vs-selesai, dipakai H5 + dashboard /user (R5). */
+export const OPEN_STATUSES = new Set(["new", "open", "waiting", "on_hold"]);
 
 /**
- * H5 /help/requests — PT-05: daftar Tiket Saya (bukan tabel generik/DataView).
+ * H5 /user/help/requests — PT-05: daftar Tiket Saya (bukan tabel generik/DataView).
  *
  * Tab Terbuka/Selesai/Semua/Organisasi saya = state LOKAL, bukan route. `?tab=`
  * dibaca sekali sebagai initial state; klik tab hanya setState → ganti panel
@@ -790,7 +792,7 @@ export function HelpRequestsPage() {
       <div className="pt-narrow">
         <div className="pt-request-head">
           <h1 className="pt-title pt-page-title">Tiket Saya</h1>
-          <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
+          <Link to="/user/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
         </div>
 
         <nav className="pt-tabs" aria-label="Filter tiket">
@@ -822,7 +824,7 @@ export function HelpRequestsPage() {
               <p className="pt-empty-body">
                 Tiket yang Anda ajukan akan tampil di sini. Jika butuh bantuan, ajukan tiket baru.
               </p>
-              <Link to="/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
+              <Link to="/user/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
             </div>
           ) : null}
 
@@ -833,7 +835,7 @@ export function HelpRequestsPage() {
                 return (
                   <Link
                     key={row.number}
-                    to="/help/requests/$number"
+                    to="/user/help/requests/$number"
                     params={{ number: String(row.number) }}
                     className="pt-row pt-request-row"
                   >
@@ -876,11 +878,11 @@ const URGENCIES = [
 function referenceOf(result: ActionResult): string {
   const value = result.result as { number?: unknown } | undefined;
   if (value && typeof value.number === "number" && Number.isFinite(value.number)) return String(value.number);
-  const match = result.redirect?.match(/\/help\/requests\/(\d+)/);
+  const match = result.redirect?.match(/\/user\/help\/requests\/(\d+)/);
   return match?.[1] ?? "";
 }
 
-/** H6 /help/requests/new — PT-04: form Ajukan Tiket (field lengkap). */
+/** H6 /user/help/requests/new — PT-04: form Ajukan Tiket (field lengkap). */
 export function HelpRequestNewPage() {
   const { body, notice } = usePortalResource("/resource/portal/help/requests/new");
   const modules = pickField<string[]>(body, "modules") ?? [];
@@ -899,7 +901,7 @@ export function HelpRequestNewPage() {
     setBusy(false);
     if (!res.ok) {
       if (res.status === 401 || res.status === 403) {
-        window.location.assign("/login?next=/help/requests/new");
+        window.location.assign("/login?next=/user/help/requests/new");
         return;
       }
       setSubmitNotice(res.error?.message ?? "Tiket gagal dikirim. Coba lagi.");
@@ -909,7 +911,7 @@ export function HelpRequestNewPage() {
     const number = referenceOf(res);
     if (number) params.set("n", number);
     params.set("e", email || String(form.get("email") ?? ""));
-    window.location.assign(`/help/requests/submitted?${params.toString()}`);
+    window.location.assign(`/user/help/requests/submitted?${params.toString()}`);
   };
 
   return (
@@ -994,7 +996,7 @@ export function HelpRequestNewPage() {
   );
 }
 
-/** H7 /help/requests/$number — PT-06: thread + balasan + CSAT + sidebar. */
+/** H7 /user/help/requests/$number — PT-06: thread + balasan + CSAT + sidebar. */
 export function HelpRequestDetailPage() {
   const { number = "" } = useParams({ strict: false }) as { number?: string };
   const { body, notice, reload } = usePortalResource(
@@ -1092,7 +1094,7 @@ export function HelpRequestDetailPage() {
         <div className="pt-request-detail-grid">
           <div className="pt-request-thread">
             <nav className="pt-breadcrumb" aria-label="Breadcrumb">
-              <Link to="/help/requests" className="pt-crumb-link">Tiket Saya</Link>
+              <Link to="/user/help/requests" className="pt-crumb-link">Tiket Saya</Link>
               <span>/</span>
               <span className="pt-crumb-current">#{ticket.number}</span>
             </nav>

@@ -113,8 +113,9 @@ authRoutes.post(
     // melewati safeNext (keluaran jalan generik adalah konstanta §3.3 butir 5).
     const detect = isDetectNext(flow.next);
     const next = detect ? "" : safeNext(flow.next);
-    // SA-HelpDesk 0013 §4.4 + 0014 §3.2: eksplisit portal → portal;
-    // eksplisit agen → agen; generik → diputuskan dari KLAIM di bawah.
+    // SA-HelpDesk 0013 §4.4 + 0014 §3.2 + 0016 §7.2: eksplisit portal
+    // (`/user*`, `/help*`, `/desk*`) → portal; eksplisit agen → agen;
+    // generik → diputuskan dari KLAIM di bawah (non-admin → SSO_PORTAL_DASHBOARD).
     const portal = !detect && isPortalNext(next);
 
     // Idempotensi: state terklaim + sesi masih sah → lanjut TANPA exchange kedua.
@@ -157,7 +158,7 @@ authRoutes.post(
       // Provision DIPILIH DARI KLAIM, bukan dari `next` (R4). Verifier portal
       // mengembalikan role/scope MENTAH: admin multi-akses membawa scope
       // "CMS,SIMRS,HELPDESK" (array/`;`/`|`/`scopes` plural pun sama), sehingga
-      // isSsoAdmin exact salah mengira non-admin → provision portal + /help.
+      // isSsoAdmin exact salah mengira non-admin → provision portal + /user.
       // Normalkan DULU dengan token-boundary exact (SA 0011 §4.1/§4.2).
       const adminClaims = detect ? normalizeAdminClaims(claims.role, claims.scope) : null;
       const adminByClaim = adminClaims !== null;

@@ -1,5 +1,6 @@
 /**
- * Nathara HelpDesk — 66 rute code-based, 1:1 dengan 66 page.tsx Next lama.
+ * Nathara HelpDesk — rute code-based (SA-0016: portal non-admin pindah ke
+ * `/user`, 13 redirect kompatibel untuk prefix `/help`/`/desk` lama).
  *
  * Setiap halaman kini memanggil loader BE same-origin
  * `/v1/loaders/resource/:key` dan menulis lewat action bridge `/v1/actions/*`.
@@ -23,7 +24,8 @@ import { TicketDetailPage } from "./components/TicketDetailPage";
 import { ReportsPage } from "./components/ReportsPage";
 import { resourcePage } from "./components/ResourcePage";
 import { PortalLoginPage, SubmittedPage, WidgetPage } from "./components/PublicPages";
-import { DeskPortalShell, HelpPortalShell } from "./components/PortalShell";
+import { DeskPortalShell, HelpPortalShell, UserPortalShell } from "./components/PortalShell";
+import { UserDashboardPage } from "./components/UserDashboardPage";
 import {
   HelpArticlePage,
   HelpCategoryPage,
@@ -35,6 +37,7 @@ import {
 } from "./components/HelpPortalPages";
 import { DeskCataloguePage } from "./components/DeskPortalPages";
 import { fetchMe, fetchPortalMe } from "./lib/auth";
+import { legacyPortalTarget } from "./lib/portal-paths";
 import type { FormSpec } from "./components/ActionForm";
 import {
   CONTACT_FORMS,
@@ -416,116 +419,166 @@ const appTicketsViewsNew = createRoute({
   component: page("Tampilan Baru", "tickets/views/new", "Tiket", TICKET_VIEW_FORMS),
 });
 
-/* ---------------- Portal /desk/* (5) ---------------- */
-const deskLayout = createRoute({
+/* ---------------- Portal non-admin /user (SA-HelpDesk 0016) ---------------- */
+/**
+ * Satu payung pathless untuk SEMUA portal non-admin. Tanpa guard — guard P1
+ * ditegakkan SEKALI di `_user_portal` (§8-R7: hindari `portal-me` dua kali).
+ * `_user` hanya `<Outlet/>`, `_user_portal` juga `<Outlet/>` supaya shell anak
+ * (help/desk) tidak bertumpuk dengan shell dashboard (opsi-A §5.3).
+ */
+const userLayout = createRoute({
   getParentRoute: () => rootRoute,
-  id: "_desk",
+  id: "_user",
   component: () => <Outlet />,
 });
-/**
- * SA-HelpDesk 0014 §3.5 — kompatibel untuk bookmark lama SAJA. TIDAK ada tautan
- * UI/nav ke sini; satu-satunya pintu ialah /login (satu tombol SSO).
- */
-const deskLogin = createRoute({
-  getParentRoute: () => deskLayout,
-  path: "/desk/login",
-  component: () => <PortalLoginPage next="/desk" />,
-});
-const deskPortalLayout = createRoute({
-  getParentRoute: () => deskLayout,
-  id: "_desk_portal",
+const userPortalLayout = createRoute({
+  getParentRoute: () => userLayout,
+  id: "_user_portal",
   beforeLoad: requirePortalSession,
-  component: DeskPortalShell,
+  component: () => <Outlet />,
 });
-const deskPage = (title: string, key: string) =>
-  page(title, key, "Portal Desk", DESK_PORTAL_FORMS);
-const deskRoot = createRoute({
-  getParentRoute: () => deskPortalLayout,
-  path: "/desk",
-  component: DeskCataloguePage,
+/** Shell dashboard HANYA untuk `/user`; anak help/desk memakai shell sendiri. */
+const userDashLayout = createRoute({
+  getParentRoute: () => userPortalLayout,
+  id: "_user_dash",
+  component: UserPortalShell,
 });
-const deskApprovals = createRoute({
-  getParentRoute: () => deskPortalLayout,
-  path: "/desk/approvals",
-  component: deskPage("Persetujuan", "portal/desk/approvals"),
-});
-const deskHistory = createRoute({
-  getParentRoute: () => deskPortalLayout,
-  path: "/desk/history",
-  component: deskPage("Riwayat", "portal/desk/history"),
-});
-const deskMine = createRoute({
-  getParentRoute: () => deskPortalLayout,
-  path: "/desk/mine",
-  component: deskPage("Milik Saya", "portal/desk/mine"),
+const userRoot = createRoute({
+  getParentRoute: () => userDashLayout,
+  path: "/user",
+  component: UserDashboardPage,
 });
 
-/* ---------------- Portal /help/* (10) ---------------- */
-const helpLayout = createRoute({
-  getParentRoute: () => rootRoute,
-  id: "_help",
-  component: () => <Outlet />,
-});
-/** Kompatibel bookmark lama — lihat catatan pada `deskLogin`. */
-const helpLogin = createRoute({
-  getParentRoute: () => helpLayout,
-  path: "/help/login",
-  component: () => <PortalLoginPage next="/help" />,
-});
+/* ---------------- Anak /user/help/* (9) — shell Help, TANPA guard ganda ---------------- */
 const helpPortalLayout = createRoute({
-  getParentRoute: () => helpLayout,
+  getParentRoute: () => userPortalLayout,
   id: "_help_portal",
-  beforeLoad: requirePortalSession,
   component: HelpPortalShell,
 });
 const helpPage = (title: string, key: string, forms: FormSpec[] = []) =>
   page(title, key, "Portal Help", forms);
 const helpRoot = createRoute({
   getParentRoute: () => helpPortalLayout,
-  path: "/help",
+  path: "/user/help",
   component: HelpHomePage,
 });
 const helpArticleSlug = createRoute({
   getParentRoute: () => helpPortalLayout,
-  path: "/help/articles/$slug",
+  path: "/user/help/articles/$slug",
   component: HelpArticlePage,
 });
 const helpCategorySlug = createRoute({
   getParentRoute: () => helpPortalLayout,
-  path: "/help/categories/$slug",
+  path: "/user/help/categories/$slug",
   component: HelpCategoryPage,
 });
 const helpOrganization = createRoute({
   getParentRoute: () => helpPortalLayout,
-  path: "/help/organization",
-  component: helpPage("Organisasi", "portal/help/organization"),
+  path: "/user/help/organization",
+  component: helpPage("Organisasi Saya", "portal/help/organization"),
 });
 /* Addendum 0015 — H5-H7 bespoke (PT-05/04/06), BUKAN ResourcePage/DataView.
-   Guard P1 tetap di `helpPortalLayout` — jangan dipindah ke A1. */
+   Guard P1 diwariskan dari `_user_portal` — jangan dipindah ke A1/digandakan. */
 const helpRequests = createRoute({
   getParentRoute: () => helpPortalLayout,
-  path: "/help/requests",
+  path: "/user/help/requests",
   component: HelpRequestsPage,
 });
 const helpRequestsNew = createRoute({
   getParentRoute: () => helpPortalLayout,
-  path: "/help/requests/new",
+  path: "/user/help/requests/new",
   component: HelpRequestNewPage,
 });
 const helpRequestNumber = createRoute({
   getParentRoute: () => helpPortalLayout,
-  path: "/help/requests/$number",
+  path: "/user/help/requests/$number",
   component: HelpRequestDetailPage,
 });
 const helpRequestsSubmitted = createRoute({
   getParentRoute: () => helpPortalLayout,
-  path: "/help/requests/submitted",
+  path: "/user/help/requests/submitted",
   component: SubmittedPage,
 });
 const helpSearch = createRoute({
   getParentRoute: () => helpPortalLayout,
-  path: "/help/search",
+  path: "/user/help/search",
   component: HelpSearchPage,
+});
+
+/* ---------------- Anak /user/desk/* (4) — shell Desk, TANPA guard ganda ---------------- */
+const deskPortalLayout = createRoute({
+  getParentRoute: () => userPortalLayout,
+  id: "_desk_portal",
+  component: DeskPortalShell,
+});
+const deskPage = (title: string, key: string) =>
+  page(title, key, "Portal Desk", DESK_PORTAL_FORMS);
+const deskRoot = createRoute({
+  getParentRoute: () => deskPortalLayout,
+  path: "/user/desk",
+  component: DeskCataloguePage,
+});
+const deskApprovals = createRoute({
+  getParentRoute: () => deskPortalLayout,
+  path: "/user/desk/approvals",
+  component: deskPage("Persetujuan", "portal/desk/approvals"),
+});
+const deskHistory = createRoute({
+  getParentRoute: () => deskPortalLayout,
+  path: "/user/desk/history",
+  component: deskPage("Riwayat", "portal/desk/history"),
+});
+const deskMine = createRoute({
+  getParentRoute: () => deskPortalLayout,
+  path: "/user/desk/mine",
+  component: deskPage("Akses Saya", "portal/desk/mine"),
+});
+
+/* ---------------- Redirect kompatibel (13) + 2 login lama ---------------- */
+/**
+ * §3.3 — bookmark/deep-link `/help*` + `/desk*` jangan 404. Daun, TANPA guard,
+ * TANPA loader: anon ikut di-redirect dulu, guard P1 ditegakkan di tujuan baru.
+ * `legacyPortalTarget` hanya mencocokkan awal `/help|/desk` → `/user/...`
+ * tidak pernah ter-redirect ulang (anti double-prefix, §8-R2).
+ */
+const legacyPortalRoutes = [
+  "/help",
+  "/help/search",
+  "/help/articles/$slug",
+  "/help/categories/$slug",
+  "/help/organization",
+  "/help/requests",
+  "/help/requests/new",
+  "/help/requests/$number",
+  "/help/requests/submitted",
+  "/desk",
+  "/desk/mine",
+  "/desk/approvals",
+  "/desk/history",
+].map((path) =>
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path,
+    beforeLoad: () => {
+      const target = legacyPortalTarget(window.location.pathname, window.location.search);
+      if (target) throw redirect({ href: target });
+    },
+    component: () => null,
+  }),
+);
+/**
+ * SA-0014 §3.5 / 0016-L1-L2 — bookmark `/help/login` + `/desk/login` SAJA.
+ * TIDAK ada tautan UI/nav ke sini; satu-satunya pintu ialah /login (SSO).
+ */
+const helpLogin = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/help/login",
+  component: () => <PortalLoginPage next="/user/help" />,
+});
+const deskLogin = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/desk/login",
+  component: () => <PortalLoginPage next="/user/desk" />,
 });
 
 const routeTree = rootRoute.addChildren([
@@ -583,22 +636,25 @@ const routeTree = rootRoute.addChildren([
     appTicketNumber,
     appTicketsViewsNew,
   ]),
-  deskLayout.addChildren([
-    deskLogin,
-    deskPortalLayout.addChildren([deskRoot, deskApprovals, deskHistory, deskMine]),
-  ]),
-  helpLayout.addChildren([
-    helpLogin,
-    helpPortalLayout.addChildren([
-      helpRoot,
-      helpArticleSlug,
-      helpCategorySlug,
-      helpOrganization,
-      helpRequests,
-      helpRequestsNew,
-      helpRequestNumber,
-      helpRequestsSubmitted,
-      helpSearch,
+  /* Redirect lama DAFTAR SEBELUM layout baru — pola lama tak tertangkap layout. */
+  ...legacyPortalRoutes,
+  helpLogin,
+  deskLogin,
+  userLayout.addChildren([
+    userPortalLayout.addChildren([
+      userDashLayout.addChildren([userRoot]),
+      helpPortalLayout.addChildren([
+        helpRoot,
+        helpArticleSlug,
+        helpCategorySlug,
+        helpOrganization,
+        helpRequests,
+        helpRequestsNew,
+        helpRequestNumber,
+        helpRequestsSubmitted,
+        helpSearch,
+      ]),
+      deskPortalLayout.addChildren([deskRoot, deskApprovals, deskHistory, deskMine]),
     ]),
   ]),
 ]);
