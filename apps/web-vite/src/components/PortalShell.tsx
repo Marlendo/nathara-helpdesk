@@ -153,7 +153,13 @@ export function HelpPortalShell() {
           <Link to="/user/help/requests" className="pt-mobile-link">Tiket Saya</Link>
         </nav>
       </header>
-      <main className="pt-main"><Outlet /></main>
+      <main className="pt-main">
+        {/* Satu tautan kembali ke dashboard per layout; tidak ada fetch tambahan. */}
+        <div className="pt-back-bar">
+          <Link to="/user" className="pt-back-link" aria-label="Kembali ke Dashboard">← Dashboard</Link>
+        </div>
+        <Outlet />
+      </main>
       <footer className="pt-footer">
         <div className="pt-footer-inner">
           <span>© {new Date().getFullYear()} Nathara</span>
@@ -216,7 +222,13 @@ export function DeskPortalShell() {
         </div>
         <nav className="sd-mobile-nav" aria-label="Desk navigation">{tabs}</nav>
       </header>
-      <main className="sd-main"><Outlet /></main>
+      <main className="sd-main">
+        {/* Satu tautan kembali ke dashboard per layout; tidak ada fetch tambahan. */}
+        <div className="sd-back-bar">
+          <Link to="/user" className="sd-back-link" aria-label="Kembali ke Dashboard">← Dashboard</Link>
+        </div>
+        <Outlet />
+      </main>
     </div>
   );
 }
