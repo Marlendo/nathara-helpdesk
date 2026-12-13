@@ -95,10 +95,11 @@ function slaOf(row: InboxRow): { text: string; tone: string } | null {
 
 /**
  * Daftar tiket — loader RSC → GET /v1/loaders/tickets/inbox (query diteruskan
- * apa adanya, sama seperti Next lama), + fallback @modal. Tombol "Tiket baru"
- * menuju URL kanonis /app/tickets/new dan juga membuka modal client di atas
- * daftar — UI identik dengan intercepting route Next. Tombolnya adalah
- * manual intake / on-behalf: agen mencatat laporan peminta, bukan self-service.
+ * apa adanya, sama seperti Next lama). Satu-satunya tombol primer "Buat tiket
+ * (intake manual)" membuka modal client di atas daftar — manual intake /
+ * on-behalf: agen mencatat laporan peminta, bukan self-service. Halaman penuh
+ * /app/tickets/new tetap terdaftar sebagai route, tetapi tombol gandanya di
+ * header dan di sini sudah dibuang agar tidak ada duplikasi.
  */
 export function TicketsPage() {
   const navigate = useNavigate();
@@ -196,7 +197,6 @@ export function TicketsPage() {
           <span className="nh-count-pill">{data?.total ?? 0}</span>
           <span className="nh-head-spacer" />
           <button type="button" className="nh-filter-btn" onClick={() => setModal("new")}>Buat tiket (intake manual)</button>
-          <Link to="/app/tickets/new" className="nh-filter-btn">Buka halaman penuh</Link>
         </div>
 
         {notice ? <p className="nh-error nh-inline-alert" role="alert">{notice}</p> : null}

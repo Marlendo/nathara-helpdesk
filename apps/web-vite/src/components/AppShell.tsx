@@ -70,7 +70,6 @@ export function AppShell() {
           <input className="nh-search-input" name="q" type="search" placeholder="Cari tiket…" aria-label="Cari tiket" />
           <kbd className="nh-kbd">↵</kbd>
         </form>
-        <Link to="/app/tickets/new" className="nh-new-ticket">+ Tiket baru</Link>
         <div className="nh-topbar-end">
           <a className="nh-signout" href="/v1/auth/logout" title="Keluar" aria-label="Keluar">
             <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
