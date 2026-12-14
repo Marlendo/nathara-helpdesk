@@ -187,12 +187,28 @@ const appIndex = createRoute({
  */
 const DESK_LOADER_KEY = "desk" as const;
 
+/**
+ * Addendum 0017 — tombol primer tetap tampil walau allowlist BE belum punya
+ * aksi create untuk domain ini. Klik tidak mengirim POST ke action kosong;
+ * modal menjelaskan kondisi tersebut dan tetap menawarkan tombol Tutup.
+ */
+const DESK_CREATE_FALLBACK = {
+  label: "Tambah layanan",
+  message:
+    "Pembuatan layanan belum dapat dilakukan: aksi create belum tersedia di server HelpDesk. Hubungi administrator untuk mengaktifkannya. Untuk sementara, gunakan tombol Aksi pada baris untuk mengubah data yang sudah ada.",
+} as const;
+const ORG_CREATE_FALLBACK = {
+  label: "Tambah organisasi",
+  message:
+    "Pembuatan organisasi belum dapat dilakukan: aksi create belum tersedia di server HelpDesk. Hubungi administrator untuk mengaktifkannya. Untuk sementara, gunakan tombol Aksi pada baris untuk mengubah data yang sudah ada.",
+} as const;
+
 const page = (...args: Parameters<typeof resourcePage>) => {
-  const [title, resourceKey, section, forms, description, chrome] = args;
+  const [title, resourceKey, section, forms, description, chrome, createEmpty] = args;
   if (!resourceKey || !resourceKey.trim()) {
     throw new Error(`Loader kosong untuk halaman "${title}"`);
   }
-  return resourcePage(title, resourceKey, section, forms, description, chrome);
+  return resourcePage(title, resourceKey, section, forms, description, chrome, createEmpty);
 };
 
 const appContacts = createRoute({
@@ -218,7 +234,7 @@ const appKbId = createRoute({
 const appOrganizations = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/organizations",
-  component: page("Organisasi", "organizations", "Nathara HelpDesk", ORGANIZATION_FORMS, undefined, "modal-per-row"),
+  component: page("Organisasi", "organizations", "Nathara HelpDesk", ORGANIZATION_FORMS, undefined, "modal-per-row", ORG_CREATE_FALLBACK),
 });
 const appOrganizationId = createRoute({
   getParentRoute: () => appLayout,
@@ -235,7 +251,7 @@ const appReports = createRoute({
 const appDesk = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/desk",
-  component: page("Desk", DESK_LOADER_KEY, "Nathara HelpDesk", DESK_REQUEST_FORMS, undefined, "modal-per-row"),
+  component: page("Desk", DESK_LOADER_KEY, "Nathara HelpDesk", DESK_REQUEST_FORMS, undefined, "modal-per-row", DESK_CREATE_FALLBACK),
 });
 const appDeskApps = createRoute({
   getParentRoute: () => appLayout,

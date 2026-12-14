@@ -46,6 +46,16 @@ function modalTitle(form: FormSpec, create: boolean): string {
 
 export type ResourceChrome = "generic" | "modal-per-row" | "inline";
 
+/**
+ * Tombol create tetap tampil walau action create belum ada di allowlist BE.
+ * Klik membuka modal berisi pesan jelas — bukan tombol mati, dan TIDAK
+ * mengirim POST ke action yang tidak ada (addendum 0017).
+ */
+export type CreateFallback = {
+  label: string;
+  message: string;
+};
+
 export type ResourcePageProps = {
   title: string;
   section?: string;
@@ -56,6 +66,8 @@ export type ResourcePageProps = {
   paramNames?: readonly string[];
   /** addendum 0017: pola penempatan form. Default = generik (settings). */
   chrome?: ResourceChrome;
+  /** Fallback tombol primer bila tidak ada form create yang valid. */
+  createEmpty?: CreateFallback;
 };
 
 /**
@@ -74,6 +86,7 @@ export function ResourcePage({
   forms = [],
   paramNames = ["id", "slug", "number"],
   chrome = "generic",
+  createEmpty,
 }: ResourcePageProps) {
   const navigate = useNavigate();
   const search = useLocation({ select: (l) => l.searchStr });
@@ -83,6 +96,7 @@ export function ResourcePage({
   const [payload, setPayload] = useState<Payload | null>(null);
   const [notice, setNotice] = useState("");
   const [active, setActive] = useState<Active | null>(null);
+  const [emptyNotice, setEmptyNotice] = useState(false);
 
   const query = () => {
     const q = new URLSearchParams(search);
@@ -129,6 +143,7 @@ export function ResourcePage({
   const values = (data ?? {}) as Record<string, unknown>;
   const createForms = chrome === "modal-per-row" ? forms.filter(isCreateForm) : [];
   const rowForms = chrome === "modal-per-row" ? forms.filter((f) => !isCreateForm(f)) : [];
+  const hasCreateButton = createForms.length > 0 || Boolean(createEmpty);
 
   const rowActions: Record<string, RowAction[]> = {};
   for (const form of rowForms) {
@@ -146,11 +161,11 @@ export function ResourcePage({
 
   return (
     <section className="nh-page nh-resource">
-      <div className={createForms.length > 0 ? "nh-inbox-head" : undefined}>
+      <div className={hasCreateButton ? "nh-inbox-head" : undefined}>
         <p className="nh-eyebrow">{section ?? "Nathara HelpDesk"}</p>
         <h1>{title}</h1>
         {description ? <p className="nh-muted">{description}</p> : null}
-        {createForms.length > 0 ? <span className="nh-head-spacer" /> : null}
+        {hasCreateButton ? <span className="nh-head-spacer" /> : null}
         {createForms.map((form) => (
           <button
             key={`${form.domain}/${form.name}`}
@@ -163,6 +178,15 @@ export function ResourcePage({
             {form.buttonLabel ?? `+ ${form.title}`}
           </button>
         ))}
+        {createEmpty && createForms.length === 0 ? (
+          <button
+            type="button"
+            className="nh-btn nh-btn-primary"
+            onClick={() => setEmptyNotice(true)}
+          >
+            {createEmpty.label}
+          </button>
+        ) : null}
       </div>
       {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
 
@@ -224,6 +248,21 @@ export function ResourcePage({
           />
         </Modal>
       ) : null}
+
+      {emptyNotice && createEmpty ? (
+        <Modal title={createEmpty.label} onClose={() => setEmptyNotice(false)}>
+          <p className="nh-error" role="alert">{createEmpty.message}</p>
+          <div className="nh-form-foot">
+            <button
+              type="button"
+              className="nh-btn nh-btn-secondary"
+              onClick={() => setEmptyNotice(false)}
+            >
+              Tutup
+            </button>
+          </div>
+        </Modal>
+      ) : null}
     </section>
   );
 }
@@ -236,6 +275,7 @@ export function resourcePage(
   forms?: FormSpec[],
   description?: string,
   chrome?: ResourceChrome,
+  createEmpty?: CreateFallback,
 ) {
   return () => (
     <ResourcePage
@@ -245,6 +285,7 @@ export function resourcePage(
       resourceKey={resourceKey}
       forms={forms}
       chrome={chrome}
+      createEmpty={createEmpty}
     />
   );
 }
