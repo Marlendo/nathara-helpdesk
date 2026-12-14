@@ -74,6 +74,8 @@ export const COPY = {
   kategoriKosong: "Belum ada kategori.",
   detailKontak: "Detail kontak",
   detailOrganisasi: "Detail organisasi",
+  detailArtikel: "Detail artikel",
+  artikelTersimpan: "Artikel tersimpan.",
   tutup: "Tutup",
 
   // Fallback / loader

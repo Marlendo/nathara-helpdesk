@@ -1606,6 +1606,11 @@ body.pt-lightbox-open { overflow: hidden; }
   font-size: 13px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere;
 }
 .nh-dir-subtitle { margin: 16px 0 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+/* Addendum 0021 P2 — isi artikel dibaca rapi tanpa inline style. */
+.nh-isi-artikel {
+  margin: 0; max-width: 76ch; font-size: 13px; line-height: 1.6;
+  color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere;
+}
 
 @media (max-width: 900px) {
   .pt-request-detail-grid { grid-template-columns: minmax(0, 1fr); }

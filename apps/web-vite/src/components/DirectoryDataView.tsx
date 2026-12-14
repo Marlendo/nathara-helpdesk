@@ -440,6 +440,67 @@ export function OrganizationsDataView({ value, rowActions }: DirectoryDataViewPr
 
 /* ------------------------ Basis pengetahuan (KB) ------------------------- */
 
+/**
+ * Detail artikel terkurasi (`/app/kb/$id`, addendum 0021 P2).
+ *
+ * Loader `kb/article` mengirim `{ article, categories }` dari `select *` —
+ * artinya snake_case + seluruh kolom internal (tenant_id, category_id,
+ * author_id, body_html, draft_body_html, seo). Di sini FE memilih EKSPLISIT
+ * hanya Judul, Slug, Kategori (nama), Status (badge), Isi, dan metadata ringan.
+ * NOL uuid/tenant/id yang dirender, NOL heading "Article"/"Detail" mentah.
+ */
+function teksIsi(value: unknown): string {
+  const mentah = ambil(value, "body_html", "bodyHtml", "draft_body_html", "draftBodyHtml");
+  if (mentah === null || mentah === undefined || mentah === "") return "—";
+  const bersih = String(mentah)
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|li|h[1-6])>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return bersih || "—";
+}
+
+export function ArticleDetailView({ value }: { value: unknown }) {
+  const data = obj(value);
+  const article = obj(ambil(data, "article"));
+  const categories = rows(ambil(data, "categories"));
+  const peta = petaKategori(categories);
+
+  if (Object.keys(article).length === 0) {
+    return (
+      <section className="nh-dir-detail">
+        <h2 className="nh-dir-detail-title">{COPY.detailArtikel}</h2>
+        <p className="nh-muted">{COPY.artikelKosong}</p>
+      </section>
+    );
+  }
+
+  const status = lencanaArtikel(ambil(article, "status"));
+  const kategoriId = String(ambil(article, "category_id", "categoryId") ?? "");
+
+  return (
+    <section className="nh-dir-detail">
+      <div className="nh-dir-detail-head">
+        <h2 className="nh-dir-detail-title">{COPY.detailArtikel}</h2>
+        <a className="nh-linklike" href="/app/kb">Kembali ke daftar artikel</a>
+      </div>
+      <DetailFields
+        items={[
+          { label: "Judul", value: teks(ambil(article, "title")) },
+          { label: "Slug", value: teks(ambil(article, "slug")) },
+          { label: "Kategori", value: peta.get(kategoriId) ?? "—" },
+          { label: "Status", value: badge(status.label, status.tone) },
+          { label: "Dilihat", value: angka(ambil(article, "view_count", "viewCount")) },
+          { label: "Diperbarui", value: tanggal(ambil(article, "updated_at", "updatedAt")) },
+        ]}
+      />
+      <h3 className="nh-dir-subtitle">Isi artikel</h3>
+      <p className="nh-isi-artikel">{teksIsi(article)}</p>
+    </section>
+  );
+}
+
 export function KbDataView({ value, rowActions }: DirectoryDataViewProps) {
   const tables = obj(ambil(obj(value), "tables"));
   const artikel = rows(ambil(tables, "kbArticles"));

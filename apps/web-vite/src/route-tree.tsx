@@ -24,7 +24,12 @@ import { TicketDetailPage } from "./components/TicketDetailPage";
 import { ReportsPage } from "./components/ReportsPage";
 import { ResourcePage, resourcePage } from "./components/ResourcePage";
 import { DeskDataView } from "./components/DeskDataView";
-import { ContactsDataView, KbDataView, OrganizationsDataView } from "./components/DirectoryDataView";
+import {
+  ArticleDetailView,
+  ContactsDataView,
+  KbDataView,
+  OrganizationsDataView,
+} from "./components/DirectoryDataView";
 import { PortalLoginPage, SubmittedPage, WidgetPage } from "./components/PublicPages";
 import { DeskPortalShell, HelpPortalShell, UserPortalShell } from "./components/PortalShell";
 import { UserDashboardPage } from "./components/UserDashboardPage";
@@ -246,10 +251,25 @@ const appKb = createRoute({
     />
   ),
 });
+/**
+ * Addendum 0021 P2 — detail artikel terkurasi. `DataView` generik (yang
+ * menampilkan `select *` mentah: ID/Tenant ID/Category ID uuid, body HTML)
+ * diganti `renderData`. Loader, guard A1, chrome inline dan form edit
+ * `KB_ARTICLE_FORMS` (toast SA-0017) tetap persis.
+ */
 const appKbId = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/kb/$id",
-  component: page("Artikel", "kb/article", "Basis Pengetahuan", KB_ARTICLE_FORMS, undefined, "inline"),
+  component: () => (
+    <ResourcePage
+      title="Artikel"
+      section="Basis Pengetahuan"
+      resourceKey="kb/article"
+      forms={KB_ARTICLE_FORMS}
+      chrome="inline"
+      renderData={(value) => <ArticleDetailView value={value} />}
+    />
+  ),
 });
 const appOrganizations = createRoute({
   getParentRoute: () => appLayout,

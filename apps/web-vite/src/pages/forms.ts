@@ -144,7 +144,7 @@ export const KB_FORMS = [
     f("body", { label: "Isi", type: "textarea", required: true }),
   ], {
     buttonLabel: "+ Artikel",
-    successMessage: "Artikel tersimpan.",
+    successMessage: COPY.artikelTersimpan,
     failureMessage: "Artikel gagal disimpan. Coba lagi.",
   }),
   form("kb", "renameCategory", "Ubah nama kategori", [
@@ -170,16 +170,32 @@ export const KB_FORMS = [
   }),
 ];
 
+/**
+ * Addendum 0021 P2 — form edit `/app/kb/$id`.
+ *
+ * REUSE action `kb/saveArticle` yang sudah ada: `articleId` membuatnya masuk
+ * cabang UPDATE, `intent=update` (bukan `publish`) menjaga status artikel.
+ * Field kini ter-bind ke payload loader (`article.*`, snake_case dari
+ * `select *`) — sebelumnya kosong sehingga simpan selalu no-op. Slug sengaja
+ * tidak diedit di form (read-only di detail); BE mempertahankan slug lama
+ * bila `slug` tidak dikirim. Kategori dipilih lewat NAMA dari `categories`.
+ */
 export const KB_ARTICLE_FORMS = [
   form("kb", "saveArticle", "Simpan artikel", [
     f("intent", { type: "hidden", value: "update" }),
     f("articleId", { type: "hidden", bind: "article.id" }),
-    f("title", { label: "Judul", required: true }),
-    f("slug", { label: "Slug" }),
-    f("seoTitle", { label: "SEO title" }),
-    f("body", { label: "Isi", type: "textarea" }),
+    f("title", { label: "Judul", required: true, bind: "article.title" }),
+    f("categoryId", {
+      label: "Kategori",
+      type: "select",
+      required: true,
+      optionsFrom: "categories",
+      bind: "article.category_id",
+    }),
+    // `kb/actions.ts` return diam bila !body → required + bind anti no-op.
+    f("body", { label: "Isi artikel", type: "textarea", required: true, bind: "article.body_html" }),
   ], {
-    successMessage: "Artikel tersimpan.",
+    successMessage: COPY.artikelTersimpan,
     failureMessage: "Artikel gagal disimpan. Coba lagi.",
   }),
 ];
