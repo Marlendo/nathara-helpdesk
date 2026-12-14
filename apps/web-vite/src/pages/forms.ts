@@ -200,6 +200,55 @@ export const DESK_CREATE_FORMS = [
   }),
 ];
 
+/**
+ * Addendum 0019 — 3 aksi baris untuk tabel layanan di `/app/desk`.
+ * `table: "deskApps"` membuat `ResourcePage` menyematkannya ke `rowActions`,
+ * lalu `DeskDataView` menampilkan tombol mini di kolom "Aksi".
+ * `DESK_REQUEST_FORMS` sengaja TIDAK diubah (tetap untuk `/app/desk/requests`).
+ */
+export const DESK_ROW_FORMS = [
+  form("desk-apps", "updateAppAction", "Edit layanan", [
+    f("appId", { type: "hidden", bind: "deskApps.id" }),
+    f("name", { label: "Nama", required: true }),
+    f("category", { label: "Kategori", required: true }),
+  ], {
+    table: "deskApps",
+    rowLabel: "Edit",
+    idPatchArgs: true,
+    successMessage: COPY.serviceUpdated,
+    failureMessage: COPY.serviceFail,
+    permissionMessage: COPY.catalogEditPermission,
+  }),
+  form("desk-apps", "updateAppAction", "Visibilitas layanan", [
+    f("appId", { type: "hidden", bind: "deskApps.id" }),
+    f("visible", {
+      label: "Status",
+      type: "select",
+      options: ["Tampil", "Tersembunyi"],
+      values: ["true", "false"],
+      boolean: true,
+      value: "false",
+    }),
+  ], {
+    table: "deskApps",
+    rowLabel: "Visibilitas",
+    idPatchArgs: true,
+    successMessage: COPY.visibilityUpdated,
+    failureMessage: COPY.serviceFail,
+    permissionMessage: COPY.catalogEditPermission,
+  }),
+  form("desk-apps", "archiveAppAction", "Arsip layanan", [
+    f("appId", { type: "hidden", bind: "deskApps.id" }),
+  ], {
+    table: "deskApps",
+    rowLabel: "Arsip",
+    confirm: true,
+    successMessage: COPY.serviceArchived,
+    failureMessage: COPY.serviceFail,
+    permissionMessage: COPY.catalogEditPermission,
+  }),
+];
+
 export const DESK_CONFIG_FORMS = [
   form("desk-config", "saveDeskConfig", "Simpan konfigurasi", [
     f("patch", { label: "Konfigurasi (JSON)", type: "textarea", value: "{}" }),

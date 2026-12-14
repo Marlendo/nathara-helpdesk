@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate, useParams } from "@tanstack/react-router";
 import { getLoader } from "../lib/api";
 import { ActionForm, resolveBind, type FormSpec } from "./ActionForm";
@@ -56,6 +56,12 @@ export type ResourcePageProps = {
   paramNames?: readonly string[];
   /** addendum 0017: pola penempatan form. Default = generik (settings). */
   chrome?: ResourceChrome;
+  /**
+   * Addendum 0019: renderer data khusus (`/app/desk`). Bila tidak diberikan,
+   * DataView generik tetap dipakai semua rute lain. Header, guard, loader,
+   * `rowActions` dan modal-per-row TIDAK berubah.
+   */
+  renderData?: (value: unknown, rowActions: Record<string, RowAction[]>) => ReactNode;
 };
 
 /**
@@ -74,6 +80,7 @@ export function ResourcePage({
   forms = [],
   paramNames = ["id", "slug", "number"],
   chrome = "generic",
+  renderData,
 }: ResourcePageProps) {
   const navigate = useNavigate();
   const search = useLocation({ select: (l) => l.searchStr });
@@ -180,7 +187,7 @@ export function ResourcePage({
       {payload?.redirect ? (
         <p className="nh-note"><a href={payload.redirect}>Lanjut ke halaman berikutnya</a></p>
       ) : payload ? (
-        <DataView value={data} rowActions={rowActions} />
+        renderData ? renderData(data, rowActions) : <DataView value={data} rowActions={rowActions} />
       ) : notice ? null : (
         <p className="nh-muted">Memuat data…</p>
       )}

@@ -15,6 +15,10 @@ export type FieldSpec = {
   label?: string;
   type?: "text" | "email" | "textarea" | "select" | "number" | "checkbox" | "file" | "hidden";
   options?: readonly string[];
+  /** Addendum 0019: nilai nyata tiap opsi select (label ≠ value, mis. Tampil → true). */
+  values?: readonly string[];
+  /** Addendum 0019: kirim nilai field sebagai boolean (bukan string). */
+  boolean?: boolean;
   value?: string;
   bind?: string;
   required?: boolean;
@@ -46,6 +50,12 @@ export type FormSpec = {
   selectCreated?: boolean;
   /** Destruktif: konfirmasi di modal kecil dengan tone merah. */
   confirm?: boolean;
+  /**
+   * Addendum 0019: aksi `object` multi-arg (`updateAppAction(appId, patch)`).
+   * Field hidden pertama = arg 0, semua field tampil = arg 1 (objek patch).
+   * Dikirim sebagai `{__args:[id, patch]}` — kontrak bridge yang sudah ada.
+   */
+  idPatchArgs?: boolean;
 };
 
 /** Resolve `detail.contact.id` against a loader payload. */
@@ -165,7 +175,17 @@ export function ActionForm({
     }
 
     let send: ReturnType<typeof callAction>;
-    if (form.jsonField) {
+    if (form.idPatchArgs) {
+      const idField = form.fields.find((f) => f.type === "hidden");
+      const id = idField ? String(fd.get(idField.name) ?? initialFor(idField, values, row)) : "";
+      const patch: Record<string, unknown> = {};
+      for (const field of form.fields) {
+        if (field.type === "hidden" || field.type === "file") continue;
+        const raw = String(fd.get(field.name) ?? initialFor(field, values, row));
+        patch[field.name] = field.boolean ? raw === "true" || raw === "Tampil" : raw;
+      }
+      send = callAction(form.domain, form.name, { __args: [id, patch] });
+    } else if (form.jsonField) {
       let body: Record<string, unknown> = {};
       try {
         body = JSON.parse(String(fd.get(form.jsonField) ?? "{}")) as Record<string, unknown>;
@@ -255,18 +275,23 @@ export function ActionForm({
           );
         }
         if (field.type === "select") {
+          // Addendum 0019: opsi boleh punya label UI dan value BE berbeda.
+          const labels = field.options ?? [];
+          const raws = field.values ?? labels;
+          const index = raws.indexOf(initial);
+          const selected = index >= 0 ? labels[index] : initial;
           return (
             <label key={field.name} id={`${uid}-${field.name}`}>
               <span>{field.label ?? field.name}</span>
               <select
                 ref={setRef}
                 name={field.name}
-                defaultValue={initial}
+                defaultValue={selected}
                 aria-invalid={invalid}
                 aria-describedby={describedBy}
               >
-                {(field.options ?? []).map((option) => (
-                  <option key={option} value={option}>{option}</option>
+                {labels.map((label, i) => (
+                  <option key={label} value={raws[i] ?? label}>{label}</option>
                 ))}
               </select>
               {fieldError}

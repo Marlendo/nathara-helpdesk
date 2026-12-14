@@ -30,6 +30,7 @@ export const ACTION_SIGNATURES: Record<string, ActionKind> = {
   "organizations/createOrganization": "formdata",
   "desk-apps/createAppAction": "object",
   "desk-apps/updateAppAction": "object",
+  "desk-apps/archiveAppAction": "object",
   "desk-apps/setTiersAction": "object",
   "desk-apps/setAutoGroupsAction": "object",
   "desk-config/saveDeskConfig": "object",

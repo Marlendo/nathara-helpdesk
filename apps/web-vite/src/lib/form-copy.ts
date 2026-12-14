@@ -47,6 +47,12 @@ export const COPY = {
   catalogPermission: "Anda tidak memiliki izin untuk menambah layanan.",
   accessDenied: "Akses ditolak — hubungi admin HelpDesk.",
 
+  // Addendum 0019 — aksi baris daftar layanan `/app/desk` (SSOT §5).
+  serviceUpdated: "Layanan diubah.",
+  visibilityUpdated: "Visibilitas layanan diubah.",
+  serviceArchived: "Layanan diarsipkan.",
+  catalogEditPermission: "Anda tidak memiliki izin untuk mengubah layanan.",
+
   // Desk approvals
   permission: "Anda tidak memiliki izin untuk memutus permintaan ini.",
   decisionFail: "Keputusan gagal disimpan. Coba lagi.",

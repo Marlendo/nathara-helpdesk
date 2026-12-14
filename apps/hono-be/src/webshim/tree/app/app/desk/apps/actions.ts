@@ -6,7 +6,7 @@
  * is logged", and this is what keeps that true).
  */
 import { revalidatePath } from "next/cache";
-import { createApp, setAutoGroups, setTiers, updateApp, type AppInput, type TierInput } from "@/lib/desk";
+import { archiveApp, createApp, setAutoGroups, setTiers, updateApp, type AppInput, type TierInput } from "@/lib/desk";
 import { attempt, requireDeskAgent, type DeskActionResult } from "@/lib/desk/it-guard";
 
 function refresh() {
@@ -33,6 +33,21 @@ export async function updateAppAction(appId: string, patch: Partial<AppInput>): 
     const clean = { ...patch };
     if ("scimToken" in clean && !clean.scimToken) delete clean.scimToken;
     await updateApp(tenant.id, appId, clean, actor);
+    refresh();
+    return undefined;
+  });
+}
+
+/**
+ * Addendum 0019 — aksi baris "Arsip" di `/app/desk`. Satu-satunya aksi BE baru:
+ * thin wrapper di atas `archiveApp` (soft-delete `deletedAt` + audit), guard
+ * `manage:true` identik dengan create/update. Tidak ada redirect — FE reload
+ * loader yang sama sehingga baris hilang dari tabel.
+ */
+export async function archiveAppAction(input: { appId: string }): Promise<DeskActionResult> {
+  return attempt(async () => {
+    const { tenant, actor } = await requireDeskAgent({ manage: true });
+    await archiveApp(tenant.id, String(input?.appId ?? "").trim(), actor);
     refresh();
     return undefined;
   });

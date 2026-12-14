@@ -22,7 +22,8 @@ import { ForbiddenPage } from "./components/ForbiddenPage";
 import { TicketsPage } from "./components/TicketsPage";
 import { TicketDetailPage } from "./components/TicketDetailPage";
 import { ReportsPage } from "./components/ReportsPage";
-import { resourcePage } from "./components/ResourcePage";
+import { ResourcePage, resourcePage } from "./components/ResourcePage";
+import { DeskDataView } from "./components/DeskDataView";
 import { PortalLoginPage, SubmittedPage, WidgetPage } from "./components/PublicPages";
 import { DeskPortalShell, HelpPortalShell, UserPortalShell } from "./components/PortalShell";
 import { UserDashboardPage } from "./components/UserDashboardPage";
@@ -52,6 +53,7 @@ import {
   DESK_HARDWARE_FORMS,
   DESK_PEOPLE_FORMS,
   DESK_REQUEST_FORMS,
+  DESK_ROW_FORMS,
   KB_ARTICLE_FORMS,
   KB_FORMS,
   ORGANIZATION_FORMS,
@@ -237,10 +239,27 @@ const appReports = createRoute({
   // tabel harian, bar CSAT dan heatmap berskala — bukan JSON mentah DataView.
   component: ReportsPage,
 });
+/**
+ * Addendum 0019 — `/app/desk` = daftar LAYANAN, bukan tumpukan section.
+ * Loader/key/guard tidak berubah; FE hanya memilih yang dirender via
+ * `renderData`. `title`/`section` tetap persis agar telemetri tidak bergeser.
+ */
 const appDesk = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/desk",
-  component: page("Desk", DESK_LOADER_KEY, "Nathara HelpDesk", [...DESK_CREATE_FORMS, ...DESK_REQUEST_FORMS], undefined, "modal-per-row"),
+  component: () => (
+    <ResourcePage
+      title="Desk"
+      section="Nathara HelpDesk"
+      description="Layanan yang dikelola di meja bantuan."
+      resourceKey={DESK_LOADER_KEY}
+      forms={[...DESK_CREATE_FORMS, ...DESK_ROW_FORMS]}
+      chrome="modal-per-row"
+      renderData={(value, rowActions) => (
+        <DeskDataView value={value} rowActions={rowActions} />
+      )}
+    />
+  ),
 });
 const appDeskApps = createRoute({
   getParentRoute: () => appLayout,
