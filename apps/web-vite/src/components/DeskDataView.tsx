@@ -2,8 +2,9 @@
  * Addendum 0019 + 0020 — renderer KHUSUS `/app/desk`.
  *
  * DataView generik tetap dipakai 40+ rute lain. Rute ini hanya menampilkan
- * ringkasan 1 baris dari `nav` + SATU tabel layanan (`tables.deskApps`) dengan
- * 6 kolom kontrak §2 dan aksi per baris §3. Seluruh section agregat lama
+ * SATU tabel layanan (`tables.deskApps`) dengan 6 kolom kontrak §2 dan aksi
+ * per baris §3. Strip ringkas `nav` + hint arsip sengaja TIDAK dirender lagi
+ * (payload BE tetap utuh). Seluruh section agregat lama
  * (navigasi, antrean, dan 9 tabel non-layanan) sengaja TIDAK dirender —
  * detailnya sudah punya rute sendiri.
  *
@@ -19,7 +20,6 @@ import {
   deskArchivedApps,
   deskRequestCount,
   deskStatusBadge,
-  deskStripText,
   deskVisibleApps,
 } from "../lib/desk-list";
 
@@ -60,8 +60,6 @@ export function DeskDataView({
 
   return (
     <>
-      <p className="nh-muted nh-desk-strip">{deskStripText(data.nav)}</p>
-      <p className="nh-muted nh-desk-strip">{COPY.deskArchiveHint}</p>
       <div className="nh-desk-tabs" role="tablist" aria-label="Status layanan">
         <button
           type="button"
