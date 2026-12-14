@@ -69,3 +69,21 @@ export async function getLoader<T>(
 ): Promise<{ ok: boolean; status: number; data: T | null }> {
   return apiFetch<T>(`/loaders${path.startsWith("/") ? path : `/${path}`}`, init);
 }
+
+/**
+ * Loader `/v1/loaders/resource/*` membalas `{ key, data: <isi loader> }`.
+ *
+ * Beberapa halaman portal membaca field langsung dari envelope itu
+ * (`data.categories`, `payload.catalogue`, `body.rows`, …) — selalu
+ * `undefined`, sehingga daftar tampil KOSONG walau DB berisi (kasus
+ * /user/help dan /user/desk). Satu tempat pembongkaran untuk semua konsumen;
+ * payload non-envelope (mis. `{ redirect }`) dilewatkan apa adanya.
+ */
+export function unwrapResource<T>(payload: unknown): T | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const envelope = payload as { data?: unknown };
+  if (envelope.data && typeof envelope.data === "object" && !Array.isArray(envelope.data)) {
+    return envelope.data as T;
+  }
+  return payload as T;
+}

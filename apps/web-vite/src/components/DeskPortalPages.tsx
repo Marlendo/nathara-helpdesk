@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { callAction, getLoader } from "../lib/api";
+import { callAction, getLoader, unwrapResource } from "../lib/api";
 import { COPY } from "../lib/form-copy";
 import { useToast } from "./ToastStack";
 
@@ -56,7 +56,8 @@ export function DeskCataloguePage() {
           return;
         }
         if (res.ok && res.data) {
-          setPayload(res.data);
+          // BE mengirim `{ key, data: { catalogue, … } }` — bongkar envelope dulu.
+          setPayload(unwrapResource<DeskPayload>(res.data));
           return;
         }
         setNotice("Data untuk halaman ini tidak tersedia.");
@@ -256,7 +257,7 @@ function useDeskLoader<T>(key: string) {
           return;
         }
         if (res.ok && res.data) {
-          setBody(res.data);
+          setBody(unwrapResource<T>(res.data));
           return;
         }
         setNotice("Data tidak tersedia. Coba muat ulang.");

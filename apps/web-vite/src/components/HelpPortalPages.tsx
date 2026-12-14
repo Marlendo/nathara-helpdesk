@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useParams } from "@tanstack/react-router";
-import { callAction, getLoader, type ActionResult } from "../lib/api";
+import { callAction, getLoader, unwrapResource, type ActionResult } from "../lib/api";
 import { fetchPortalMe } from "../lib/auth";
 import { excerpt, parseArticle, parseInline, readingMinutes } from "../lib/article-format";
 import {
@@ -266,8 +266,10 @@ export function PortalSearchBar({ initial = "" }: { initial?: string }) {
 /** PT-01 — home: gradient hero, typeahead, categories, top articles, CTA card. */
 export function HelpHomePage() {
   const { data, notice, reload } = useResource<HomePayload>("/resource/portal/help");
-  const categories = data?.categories ?? [];
-  const popular = data?.popular ?? [];
+  // BE mengirim `{ key, data: { categories, popular } }` — bongkar envelope dulu.
+  const body = unwrapResource<HomePayload>(data);
+  const categories = body?.categories ?? [];
+  const popular = body?.popular ?? [];
 
   return (
     <div className="pt-rise-hero">
@@ -345,7 +347,7 @@ export function HelpSearchPage() {
   const { data, notice } = useResource<SearchPayload>(
     q.length >= 2 ? `/resource/portal/help/search?q=${encodeURIComponent(q)}` : "/resource/portal/help/search",
   );
-  const rows = data?.rows ?? [];
+  const rows = unwrapResource<SearchPayload>(data)?.rows ?? [];
 
   return (
     <div className="pt-rise pt-page">
