@@ -133,15 +133,23 @@ export const KB_FORMS = [
     f("intent", { type: "hidden", value: "create" }),
     f("title", { label: "Judul", required: true }),
     f("slug", { label: "Slug" }),
-    f("categoryId", { label: "ID kategori" }),
-    f("body", { label: "Isi", type: "textarea" }),
+    // Addendum 0021 §9.1: kategori dipilih lewat NAMA, bukan ID mentah.
+    f("categoryId", {
+      label: "Kategori",
+      type: "select",
+      required: true,
+      optionsFrom: "tables.kbCategories",
+    }),
+    // `kb/actions.ts` return diam bila !body || !categoryId — cegah toast hijau no-op.
+    f("body", { label: "Isi", type: "textarea", required: true }),
   ], {
     buttonLabel: "+ Artikel",
     successMessage: "Artikel tersimpan.",
     failureMessage: "Artikel gagal disimpan. Coba lagi.",
   }),
   form("kb", "renameCategory", "Ubah nama kategori", [
-    f("categoryId", { label: "ID kategori", required: true }),
+    // ID diambil dari baris yang diklik — tidak pernah diketik/ditampilkan.
+    f("categoryId", { type: "hidden", bind: "id" }),
     f("name", { label: "Nama baru", required: true }),
   ], {
     table: "kbCategories",
@@ -150,7 +158,8 @@ export const KB_FORMS = [
     failureMessage: "Gagal mengubah nama. Coba lagi.",
   }),
   form("kb", "deleteArticle", "Hapus artikel", [
-    f("articleId", { label: "ID artikel", required: true }),
+    // ID diambil dari baris yang diklik — tidak pernah diketik/ditampilkan.
+    f("articleId", { type: "hidden", bind: "id" }),
   ], {
     submit: "Hapus",
     table: "kbArticles",

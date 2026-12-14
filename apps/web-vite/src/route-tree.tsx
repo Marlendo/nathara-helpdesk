@@ -24,6 +24,7 @@ import { TicketDetailPage } from "./components/TicketDetailPage";
 import { ReportsPage } from "./components/ReportsPage";
 import { ResourcePage, resourcePage } from "./components/ResourcePage";
 import { DeskDataView } from "./components/DeskDataView";
+import { ContactsDataView, KbDataView, OrganizationsDataView } from "./components/DirectoryDataView";
 import { PortalLoginPage, SubmittedPage, WidgetPage } from "./components/PublicPages";
 import { DeskPortalShell, HelpPortalShell, UserPortalShell } from "./components/PortalShell";
 import { UserDashboardPage } from "./components/UserDashboardPage";
@@ -202,11 +203,27 @@ const page = (...args: Parameters<typeof resourcePage>) => {
   return resourcePage(title, resourceKey, section, forms, description, chrome, sharedHeader);
 };
 
+/**
+ * Addendum 0021 — tiga daftar direktori memakai renderer khusus (renderData).
+ * Loader/key/guard/chrome/title/section tidak berubah: FE hanya memilih kolom.
+ */
 const appContacts = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/contacts",
   // Header bersama: eyebrow hilang, judul/sub kiri + tombol kanan.
-  component: page("Kontak", "contacts", "Nathara HelpDesk", CONTACT_FORMS, undefined, "modal-per-row", true),
+  component: () => (
+    <ResourcePage
+      title="Kontak"
+      section="Nathara HelpDesk"
+      resourceKey="contacts"
+      forms={CONTACT_FORMS}
+      chrome="modal-per-row"
+      sharedHeader
+      renderData={(value, rowActions) => (
+        <ContactsDataView value={value} rowActions={rowActions} />
+      )}
+    />
+  ),
 });
 const appContactId = createRoute({
   getParentRoute: () => appLayout,
@@ -217,7 +234,17 @@ const appKb = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/kb",
   // Header bersama: eyebrow hilang, judul/sub kiri + tombol kanan.
-  component: page("Basis Pengetahuan", "kb", "Nathara HelpDesk", KB_FORMS, undefined, "modal-per-row", true),
+  component: () => (
+    <ResourcePage
+      title="Basis Pengetahuan"
+      section="Nathara HelpDesk"
+      resourceKey="kb"
+      forms={KB_FORMS}
+      chrome="modal-per-row"
+      sharedHeader
+      renderData={(value, rowActions) => <KbDataView value={value} rowActions={rowActions} />}
+    />
+  ),
 });
 const appKbId = createRoute({
   getParentRoute: () => appLayout,
@@ -228,7 +255,19 @@ const appOrganizations = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/organizations",
   // Header bersama: eyebrow hilang, judul/sub kiri + tombol kanan.
-  component: page("Organisasi", "organizations", "Nathara HelpDesk", ORGANIZATION_FORMS, undefined, "modal-per-row", true),
+  component: () => (
+    <ResourcePage
+      title="Organisasi"
+      section="Nathara HelpDesk"
+      resourceKey="organizations"
+      forms={ORGANIZATION_FORMS}
+      chrome="modal-per-row"
+      sharedHeader
+      renderData={(value, rowActions) => (
+        <OrganizationsDataView value={value} rowActions={rowActions} />
+      )}
+    />
+  ),
 });
 const appOrganizationId = createRoute({
   getParentRoute: () => appLayout,

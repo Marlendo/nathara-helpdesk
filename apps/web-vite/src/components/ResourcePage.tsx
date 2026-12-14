@@ -30,9 +30,13 @@ function loadErrorMessage(status: number): string {
 }
 
 /** Form create = tidak ada bind/ID wajib; tampil sebagai tombol primer di header. */
-function isCreateForm(form: FormSpec): boolean {
+export function isCreateForm(form: FormSpec): boolean {
   return !form.fields.some(
-    (f) => f.bind || (f.required && /id$/i.test(f.name) && f.name !== "sourceId"),
+    (f) =>
+      f.bind ||
+      // Addendum 0021: select kategori dinamis BERNAMA `categoryId` tetapi
+      // dipilih dari opsi, bukan ID yang diketik — tetap form create.
+      (f.required && !f.optionsFrom && /id$/i.test(f.name) && f.name !== "sourceId"),
   );
 }
 

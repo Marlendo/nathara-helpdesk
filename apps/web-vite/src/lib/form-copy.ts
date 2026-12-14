@@ -67,6 +67,15 @@ export const COPY = {
   approved: "Permintaan disetujui.",
   refused: "Permintaan ditolak.",
 
+  // Addendum 0021 — daftar direktori (kontak / organisasi / basis pengetahuan).
+  kontakKosong: "Belum ada kontak.",
+  organisasiKosong: "Belum ada organisasi.",
+  artikelKosong: "Belum ada artikel.",
+  kategoriKosong: "Belum ada kategori.",
+  detailKontak: "Detail kontak",
+  detailOrganisasi: "Detail organisasi",
+  tutup: "Tutup",
+
   // Fallback / loader
   loaderFail: "Data gagal dimuat. Coba muat ulang.",
   ticketNotFound: "Tiket tidak ditemukan.",

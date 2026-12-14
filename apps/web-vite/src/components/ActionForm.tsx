@@ -19,6 +19,15 @@ export type FieldSpec = {
   values?: readonly string[];
   /** Addendum 0019: kirim nilai field sebagai boolean (bukan string). */
   boolean?: boolean;
+  /**
+   * Addendum 0021: opsi select diambil dari array di payload loader,
+   * mis. "tables.kbCategories". Tanpa ini, select statis perilaku lama persis.
+   */
+  optionsFrom?: string;
+  /** Kunci label tiap opsi dinamis (default "name"). */
+  optionLabel?: string;
+  /** Kunci value tiap opsi dinamis (default "id"). */
+  optionValue?: string;
   value?: string;
   bind?: string;
   required?: boolean;
@@ -67,6 +76,20 @@ export function resolveBind(root: unknown, path: string | undefined): string {
     value = (value as Record<string, unknown>)[part];
   }
   return value === null || value === undefined ? "" : String(value);
+}
+
+/** Ambil array baris dari path payload (dipakai `optionsFrom`, addendum 0021). */
+function barisDari(root: unknown, path: string): Record<string, unknown>[] {
+  let value: unknown = root;
+  for (const part of path.split(".")) {
+    if (value === null || value === undefined || typeof value !== "object") return [];
+    value = (value as Record<string, unknown>)[part];
+  }
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (item): item is Record<string, unknown> =>
+      typeof item === "object" && item !== null && !Array.isArray(item),
+  );
 }
 
 /** ID tidak boleh diketik ulang: ambil dari baris yang diklik (§3.1). */
@@ -276,10 +299,28 @@ export function ActionForm({
         }
         if (field.type === "select") {
           // Addendum 0019: opsi boleh punya label UI dan value BE berbeda.
-          const labels = field.options ?? [];
-          const raws = field.values ?? labels;
+          let labels: readonly string[] = field.options ?? [];
+          let raws: readonly string[] = field.values ?? labels;
+          if (field.optionsFrom) {
+            // Addendum 0021: opsi dinamis dari payload loader (mis. kategori KB).
+            const labelKey = field.optionLabel ?? "name";
+            const valueKey = field.optionValue ?? "id";
+            const pasangan = barisDari(values, field.optionsFrom)
+              .map((item) => ({
+                label: String(item[labelKey] ?? ""),
+                value: String(item[valueKey] ?? ""),
+              }))
+              .filter((item) => item.label && item.value);
+            labels = pasangan.map((item) => item.label);
+            raws = pasangan.map((item) => item.value);
+          }
           const index = raws.indexOf(initial);
-          const selected = index >= 0 ? labels[index] : initial;
+          // Select dinamis: defaultValue HARUS salah satu `value` option agar
+          // FormData selalu berisi categoryId (validasi required + anti no-op).
+          // Select statis: NOL perubahan — pakai label seperti addendum 0019.
+          const selected = field.optionsFrom
+            ? (raws[index >= 0 ? index : 0] ?? "")
+            : (index >= 0 ? labels[index] ?? initial : initial);
           return (
             <label key={field.name} id={`${uid}-${field.name}`}>
               <span>{field.label ?? field.name}</span>
@@ -290,9 +331,12 @@ export function ActionForm({
                 aria-invalid={invalid}
                 aria-describedby={describedBy}
               >
-                {labels.map((label, i) => (
-                  <option key={label} value={raws[i] ?? label}>{label}</option>
-                ))}
+                {labels.map((label, i) => {
+                  const value = raws[i] ?? label;
+                  return (
+                    <option key={field.optionsFrom ? `${value}-${i}` : label} value={value}>{label}</option>
+                  );
+                })}
               </select>
               {fieldError}
             </label>

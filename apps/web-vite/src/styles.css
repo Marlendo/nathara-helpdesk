@@ -1577,6 +1577,36 @@ body.pt-lightbox-open { overflow: hidden; }
 .pt-submitted-back { display: grid; min-height: 48px; place-items: center; padding: 0 22px; border-radius: 10px; font-size: 15px; }
 .nh-modal-hint { margin: 0 0 12px; font-size: 13px; }
 
+/* Addendum 0021 — daftar direktori (kontak / organisasi / basis pengetahuan) */
+.nh-dir-table-title {
+  margin: 18px 0 8px; font-family: var(--font-title); font-size: 15px;
+  font-weight: 600; color: var(--ink);
+}
+.nh-linklike {
+  display: block; max-width: 100%; padding: 0; border: 0; background: none;
+  color: var(--acc-2); font: inherit; text-align: left; cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.nh-linklike:hover { text-decoration: underline; }
+.nh-cell-muted { color: var(--ink-2); }
+.nh-dir-detail {
+  margin: 16px 0 4px; padding: 14px 16px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--panel); box-shadow: var(--sh-1);
+}
+.nh-dir-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.nh-dir-detail-title {
+  margin: 0; font-family: var(--font-title); font-size: 15px; font-weight: 600;
+}
+.nh-dir-detail-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px 16px; margin: 14px 0 4px;
+}
+.nh-dir-detail-item { display: grid; gap: 2px; font-size: 12px; color: var(--ink-3); }
+.nh-dir-detail-item strong {
+  font-size: 13px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere;
+}
+.nh-dir-subtitle { margin: 16px 0 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+
 @media (max-width: 900px) {
   .pt-request-detail-grid { grid-template-columns: minmax(0, 1fr); }
 }
