@@ -188,42 +188,42 @@ const appIndex = createRoute({
 const DESK_LOADER_KEY = "desk" as const;
 
 const page = (...args: Parameters<typeof resourcePage>) => {
-  const [title, resourceKey, section, forms, description] = args;
+  const [title, resourceKey, section, forms, description, chrome] = args;
   if (!resourceKey || !resourceKey.trim()) {
     throw new Error(`Loader kosong untuk halaman "${title}"`);
   }
-  return resourcePage(title, resourceKey, section, forms, description);
+  return resourcePage(title, resourceKey, section, forms, description, chrome);
 };
 
 const appContacts = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/contacts",
-  component: page("Kontak", "contacts", "Nathara HelpDesk", CONTACT_FORMS),
+  component: page("Kontak", "contacts", "Nathara HelpDesk", CONTACT_FORMS, undefined, "modal-per-row"),
 });
 const appContactId = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/contacts/$id",
-  component: page("Detail Kontak", "contacts/id", "Kontak", CONTACT_FORMS),
+  component: page("Detail Kontak", "contacts/id", "Kontak", CONTACT_FORMS, undefined, "modal-per-row"),
 });
 const appKb = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/kb",
-  component: page("Basis Pengetahuan", "kb", "Nathara HelpDesk", KB_FORMS),
+  component: page("Basis Pengetahuan", "kb", "Nathara HelpDesk", KB_FORMS, undefined, "modal-per-row"),
 });
 const appKbId = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/kb/$id",
-  component: page("Artikel", "kb/article", "Basis Pengetahuan", KB_ARTICLE_FORMS),
+  component: page("Artikel", "kb/article", "Basis Pengetahuan", KB_ARTICLE_FORMS, undefined, "inline"),
 });
 const appOrganizations = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/organizations",
-  component: page("Organisasi", "organizations", "Nathara HelpDesk", ORGANIZATION_FORMS),
+  component: page("Organisasi", "organizations", "Nathara HelpDesk", ORGANIZATION_FORMS, undefined, "modal-per-row"),
 });
 const appOrganizationId = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/organizations/$id",
-  component: page("Detail Organisasi", "organizations/id", "Organisasi", ORGANIZATION_FORMS),
+  component: page("Detail Organisasi", "organizations/id", "Organisasi", ORGANIZATION_FORMS, undefined, "modal-per-row"),
 });
 const appReports = createRoute({
   getParentRoute: () => appLayout,
@@ -235,7 +235,7 @@ const appReports = createRoute({
 const appDesk = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/desk",
-  component: page("Desk", DESK_LOADER_KEY, "Nathara HelpDesk", DESK_REQUEST_FORMS),
+  component: page("Desk", DESK_LOADER_KEY, "Nathara HelpDesk", DESK_REQUEST_FORMS, undefined, "modal-per-row"),
 });
 const appDeskApps = createRoute({
   getParentRoute: () => appLayout,

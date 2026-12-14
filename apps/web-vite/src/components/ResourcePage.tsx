@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "@tanstack/react-router";
 import { getLoader } from "../lib/api";
 import { ActionForm, resolveBind, type FormSpec } from "./ActionForm";
-import { DataView } from "./DataView";
+import { DataView, type Row, type RowAction } from "./DataView";
+import { Modal } from "./Modal";
 
 type Payload = { key?: string; data?: unknown; redirect?: string; error?: { message?: string } };
 
@@ -27,6 +28,24 @@ function loadErrorMessage(status: number): string {
   return "Data gagal dimuat. Coba muat ulang.";
 }
 
+/** Form create = tidak ada bind/ID wajib; tampil sebagai tombol primer di header. */
+function isCreateForm(form: FormSpec): boolean {
+  return !form.fields.some(
+    (f) => f.bind || (f.required && /id$/i.test(f.name) && f.name !== "sourceId"),
+  );
+}
+
+type Active = { form: FormSpec; row?: Row; title: string; create: boolean };
+
+function modalTitle(form: FormSpec, create: boolean): string {
+  if (create) return form.buttonLabel ?? `+ ${form.title}`;
+  if (form.confirm) return `${form.title} (konfirmasi)`;
+  const hasInput = form.fields.some((f) => f.type !== "hidden");
+  return hasInput ? `Ubah ${form.title}` : form.title;
+}
+
+export type ResourceChrome = "generic" | "modal-per-row" | "inline";
+
 export type ResourcePageProps = {
   title: string;
   section?: string;
@@ -35,11 +54,17 @@ export type ResourcePageProps = {
   forms?: FormSpec[];
   /** Append route params (id / number / slug) to the loader query. */
   paramNames?: readonly string[];
+  /** addendum 0017: pola penempatan form. Default = generik (settings). */
+  chrome?: ResourceChrome;
 };
 
 /**
  * A formerly-stubbed route, now backed by a guarded BE loader plus the
  * original server actions. The FE only knows `/v1/*` URLs and plain data.
+ *
+ * `chrome="modal-per-row"` (4 rute addendum 0017): blok "Aksi" bawah DIHAPUS,
+ * create → tombol primer header + modal, update/hapus → tombol per baris,
+ * konfirmasi destruktif → modal kecil bertone merah.
  */
 export function ResourcePage({
   title,
@@ -48,6 +73,7 @@ export function ResourcePage({
   resourceKey,
   forms = [],
   paramNames = ["id", "slug", "number"],
+  chrome = "generic",
 }: ResourcePageProps) {
   const navigate = useNavigate();
   const search = useLocation({ select: (l) => l.searchStr });
@@ -56,6 +82,7 @@ export function ResourcePage({
   const loaderKey = resolveLoaderKey(resourceKey, pathname);
   const [payload, setPayload] = useState<Payload | null>(null);
   const [notice, setNotice] = useState("");
+  const [active, setActive] = useState<Active | null>(null);
 
   const query = () => {
     const q = new URLSearchParams(search);
@@ -99,23 +126,55 @@ export function ResourcePage({
   useEffect(load, [load]);
 
   const data = payload?.data ?? payload;
+  const values = (data ?? {}) as Record<string, unknown>;
+  const createForms = chrome === "modal-per-row" ? forms.filter(isCreateForm) : [];
+  const rowForms = chrome === "modal-per-row" ? forms.filter((f) => !isCreateForm(f)) : [];
+
+  const rowActions: Record<string, RowAction[]> = {};
+  for (const form of rowForms) {
+    if (!form.table) continue;
+    const bucket = rowActions[form.table] ?? [];
+    bucket.push({
+      key: `${form.domain}/${form.name}`,
+      label: form.rowLabel ?? form.submit ?? form.title,
+      tone: form.confirm ? "dang" : undefined,
+      onClick: (row: Row) =>
+        setActive({ form, row, title: modalTitle(form, false), create: false }),
+    });
+    rowActions[form.table] = bucket;
+  }
 
   return (
     <section className="nh-page nh-resource">
-      <p className="nh-eyebrow">{section ?? "Nathara HelpDesk"}</p>
-      <h1>{title}</h1>
-      {description ? <p className="nh-muted">{description}</p> : null}
+      <div className={createForms.length > 0 ? "nh-inbox-head" : undefined}>
+        <p className="nh-eyebrow">{section ?? "Nathara HelpDesk"}</p>
+        <h1>{title}</h1>
+        {description ? <p className="nh-muted">{description}</p> : null}
+        {createForms.length > 0 ? <span className="nh-head-spacer" /> : null}
+        {createForms.map((form) => (
+          <button
+            key={`${form.domain}/${form.name}`}
+            type="button"
+            className="nh-btn nh-btn-primary"
+            onClick={() =>
+              setActive({ form, title: modalTitle(form, true), create: true })
+            }
+          >
+            {form.buttonLabel ?? `+ ${form.title}`}
+          </button>
+        ))}
+      </div>
       {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
 
       {payload?.redirect ? (
         <p className="nh-note"><a href={payload.redirect}>Lanjut ke halaman berikutnya</a></p>
       ) : payload ? (
-        <DataView value={data} />
+        <DataView value={data} rowActions={rowActions} />
       ) : notice ? null : (
         <p className="nh-muted">Memuat data…</p>
       )}
 
-      {forms.length > 0 ? (
+      {chrome === "generic" && forms.length > 0 ? (
         <div className="nh-data-forms">
           <h2 className="nh-forms-heading">Aksi</h2>
           <div className="nh-forms-grid">
@@ -123,7 +182,7 @@ export function ResourcePage({
               <ActionForm
                 key={`${form.domain}/${form.name}/${i}`}
                 form={form}
-                values={(data ?? {}) as Record<string, unknown>}
+                values={values}
                 onDone={load}
               />
             ))}
@@ -131,9 +190,40 @@ export function ResourcePage({
         </div>
       ) : null}
 
+      {chrome === "inline" && forms.length > 0 ? (
+        <div className="nh-inline-forms">
+          {forms.map((form, i) => (
+            <ActionForm
+              key={`${form.domain}/${form.name}/${i}`}
+              form={form}
+              values={values}
+              onDone={load}
+            />
+          ))}
+        </div>
+      ) : null}
+
       <button type="button" className="nh-btn nh-btn-secondary nh-reload" onClick={load}>
         Muat ulang
       </button>
+
+      {active ? (
+        <Modal
+          title={active.title}
+          tone={active.form.confirm ? "dang" : undefined}
+          onClose={() => setActive(null)}
+        >
+          <ActionForm
+            form={active.form}
+            values={values}
+            row={active.row}
+            onDone={load}
+            onCancel={() => setActive(null)}
+            hideTitle
+            focusOnMount
+          />
+        </Modal>
+      ) : null}
     </section>
   );
 }
@@ -145,6 +235,7 @@ export function resourcePage(
   section?: string,
   forms?: FormSpec[],
   description?: string,
+  chrome?: ResourceChrome,
 ) {
   return () => (
     <ResourcePage
@@ -153,6 +244,7 @@ export function resourcePage(
       description={description}
       resourceKey={resourceKey}
       forms={forms}
+      chrome={chrome}
     />
   );
 }

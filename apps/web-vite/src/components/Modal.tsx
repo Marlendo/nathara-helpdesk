@@ -5,15 +5,19 @@ import { useEffect, type ReactNode } from "react";
  * punya padanan TanStack — modal dibuka sebagai state client di atas daftar,
  * URL kanonis tetap /app/tickets (deep-link /new tetap halaman penuh).
  * Visual mengikuti `.surface-portal` Next lama lewat token di `styles.css`.
+ *
+ * Addendum 0017: `tone="dang"` dipakai konfirmasi destruktif (hapus/cabut).
  */
 export function Modal({
   title,
   onClose,
   children,
+  tone,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  tone?: "dang";
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -26,7 +30,7 @@ export function Modal({
   return (
     <div className="nh-modal-backdrop" role="presentation" onClick={onClose}>
       <div
-        className="nh-modal"
+        className={`nh-modal${tone === "dang" ? " nh-tone-dang" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}

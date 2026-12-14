@@ -333,6 +333,33 @@ h1, h2, h3, p { margin-top: 0; }
 .nh-modal h2 { margin: 0 0 16px; font-family: var(--font-title); font-size: 18px; font-weight: 600; }
 .nh-modal-close { position: absolute; top: 16px; right: 18px; color: var(--ink-3); font-size: 18px; }
 
+/* ---------- Toast (addendum 0017 §3.4) — z-index di atas modal (50) ---------- */
+.nh-toast-stack {
+  position: fixed; right: 20px; bottom: 20px; z-index: 60;
+  display: flex; flex-direction: column; gap: 10px;
+  width: min(360px, calc(100vw - 40px));
+}
+.nh-toast {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--sh-2); background: var(--panel); color: var(--ink);
+  font-size: 13.5px; line-height: 1.5; animation: nh-toast-in .18s ease-out;
+}
+.nh-toast[data-tone="ok"] { background: var(--ok-t); color: var(--ok); border-color: var(--ok); }
+.nh-toast[data-tone="dang"] { background: var(--dang-t); color: var(--dang); border-color: var(--dang); }
+.nh-toast-msg { flex: 1; }
+.nh-toast-close {
+  flex: none; padding: 0 2px; border: 0; background: none;
+  color: inherit; font-size: 18px; line-height: 1; cursor: pointer;
+}
+@keyframes nh-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nh-toast { animation: none; }
+}
+
 /* ---------- /login — visual Next lama, CSS statik (tanpa inline style) ----------
  * Nilai-nilai di bawah adalah terjemahan 1:1 dari inline style
  * `apps/web/src/app/login/page.tsx` + `login-form.tsx` dan token
@@ -552,6 +579,30 @@ h1, h2, h3, p { margin-top: 0; }
 .nh-action-form .nh-check input { width: auto; }
 .nh-action-msg { margin: 0; font-size: 12.5px; color: var(--ok); }
 .nh-attachments { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; }
+
+/* Validasi inline per field + aksi per baris (addendum 0017 §3.1/§3.3) */
+.nh-field-error { margin: 4px 0 0; color: var(--dang); font-size: 12px; }
+.nh-form-summary {
+  margin: 0 0 4px; padding: 10px 12px; border-radius: 8px;
+  background: var(--dang-t); color: var(--dang); font-size: 13px;
+}
+.nh-form-summary a { color: inherit; text-decoration: underline; }
+.nh-form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.nh-form-foot .nh-btn-primary { order: 2; }
+.nh-inline-forms { display: grid; gap: 16px; margin-top: 22px; max-width: 720px; }
+.nh-row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.nh-btn-mini {
+  padding: 4px 9px; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--panel); color: var(--ink-2); font-size: 12px; cursor: pointer;
+}
+.nh-btn-mini:hover { border-color: var(--acc-b); color: var(--acc-2); }
+.nh-btn-mini.nh-tone-dang { background: var(--dang-t); color: var(--dang); border-color: var(--dang); }
+.nh-form input[aria-invalid="true"],
+.nh-form textarea[aria-invalid="true"],
+.nh-form select[aria-invalid="true"],
+.nh-action-form input[aria-invalid="true"],
+.nh-action-form textarea[aria-invalid="true"] { border-color: var(--dang); }
+
 .nh-widget-form { max-width: 420px; }
 
 /* ---------- Laporan (/app/reports) — format 1:1 Next lama, tanpa JSON ---------- */

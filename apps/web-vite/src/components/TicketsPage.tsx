@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { callAction, getLoader } from "../lib/api";
+import { COPY, focusFirstError, validEmail, type FieldErrors } from "../lib/form-copy";
 import { Modal } from "./Modal";
+import { useToast } from "./ToastStack";
 
 type InboxRow = {
   id: string;
@@ -107,9 +109,12 @@ export function TicketsPage() {
   const params = new URLSearchParams(search);
   const view = params.get("view") ?? "mine";
   const teamViewId = params.get("tv") ?? "";
+  const { toast } = useToast();
   const [modal, setModal] = useState<null | "new" | "view">(null);
   const [data, setData] = useState<InboxData | null>(null);
   const [notice, setNotice] = useState("");
+  const [formErrors, setFormErrors] = useState<FieldErrors>({});
+  const [viewErrors, setViewErrors] = useState<FieldErrors>({});
 
   const load = () => {
     getLoader<InboxData>(`/tickets/inbox${search || ""}`).then((res) => {
@@ -125,12 +130,26 @@ export function TicketsPage() {
 
   const submitTicket = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const fd = new FormData(event.currentTarget);
+    const element = event.currentTarget;
+    const fd = new FormData(element);
+    const errors: FieldErrors = {};
+    const rawEmail = String(fd.get("email") ?? "").trim();
+    if (!rawEmail) errors.email = COPY.emailRequired;
+    else if (!validEmail(rawEmail)) errors.email = "Email peminta tidak valid.";
+    if (!String(fd.get("subject") ?? "").trim()) errors.subject = COPY.subjectRequired;
+    setFormErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      focusFirstError(errors, element);
+      return;
+    }
     callAction("tickets", "createTicket", fd).then((res) => {
       if (!res.ok) {
         setNotice(res.error?.message ?? "Tiket gagal dibuat.");
+        toast("Tiket gagal dibuat.", "dang");
         return;
       }
+      toast("Tiket dibuat.", "ok");
+      setFormErrors({});
       setModal(null);
       if (res.redirect) window.location.assign(res.redirect);
       else load();
@@ -139,12 +158,23 @@ export function TicketsPage() {
 
   const submitView = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const fd = new FormData(event.currentTarget);
+    const element = event.currentTarget;
+    const fd = new FormData(element);
+    const errors: FieldErrors = {};
+    if (!String(fd.get("name") ?? "").trim()) errors.name = COPY.namaRequired;
+    setViewErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      focusFirstError(errors, element);
+      return;
+    }
     callAction("tickets-new", "createView", fd).then((res) => {
       if (!res.ok) {
         setNotice(res.error?.message ?? "Tampilan gagal dibuat.");
+        toast("Tampilan gagal dibuat.", "dang");
         return;
       }
+      toast("Tampilan dibuat.", "ok");
+      setViewErrors({});
       setModal(null);
       if (res.redirect) window.location.assign(res.redirect);
       else load();
@@ -278,14 +308,41 @@ export function TicketsPage() {
       </section>
 
       {modal === "new" ? (
-        <Modal title="Tiket baru — untuk peminta" onClose={() => setModal(null)}>
+        <Modal
+          title="Tiket baru — untuk peminta"
+          onClose={() => { setModal(null); setFormErrors({}); }}
+        >
           <p className="nh-muted nh-modal-hint">
             Tiket dibuat atas nama peminta (email di bawah), bukan atas nama Anda.
           </p>
-          <form className="nh-form" onSubmit={submitTicket}>
-            <label>Email peminta<input name="email" type="email" required /></label>
+          <form className="nh-form" onSubmit={submitTicket} noValidate>
+            <label>
+              Email peminta
+              <input
+                name="email"
+                type="email"
+                required
+                aria-invalid={formErrors.email ? true : undefined}
+                aria-describedby={formErrors.email ? "nh-ticket-email-err" : undefined}
+              />
+              {formErrors.email ? (
+                <p id="nh-ticket-email-err" className="nh-field-error" role="alert">{formErrors.email}</p>
+              ) : null}
+            </label>
             <label>Nama<input name="name" type="text" /></label>
-            <label>Subjek<input name="subject" type="text" required /></label>
+            <label>
+              Subjek
+              <input
+                name="subject"
+                type="text"
+                required
+                aria-invalid={formErrors.subject ? true : undefined}
+                aria-describedby={formErrors.subject ? "nh-ticket-subject-err" : undefined}
+              />
+              {formErrors.subject ? (
+                <p id="nh-ticket-subject-err" className="nh-field-error" role="alert">{formErrors.subject}</p>
+              ) : null}
+            </label>
             <label>Penjelasan<textarea name="body" /></label>
             <label>Prioritas
               <select name="priority" defaultValue="normal">
@@ -295,16 +352,34 @@ export function TicketsPage() {
                 <option value="urgent">Mendesak</option>
               </select>
             </label>
-            <button type="submit" className="nh-btn nh-btn-primary">Simpan</button>
+            <div className="nh-form-foot">
+              <button type="button" className="nh-btn nh-btn-secondary" onClick={() => { setModal(null); setFormErrors({}); }}>Batal</button>
+              <button type="submit" className="nh-btn nh-btn-primary">Simpan</button>
+            </div>
           </form>
         </Modal>
       ) : null}
       {modal === "view" ? (
-        <Modal title="Tampilan baru" onClose={() => setModal(null)}>
-          <form className="nh-form" onSubmit={submitView}>
-            <label>Nama tampilan<input name="name" type="text" required /></label>
+        <Modal title="Tampilan baru" onClose={() => { setModal(null); setViewErrors({}); }}>
+          <form className="nh-form" onSubmit={submitView} noValidate>
+            <label>
+              Nama tampilan
+              <input
+                name="name"
+                type="text"
+                required
+                aria-invalid={viewErrors.name ? true : undefined}
+                aria-describedby={viewErrors.name ? "nh-view-name-err" : undefined}
+              />
+              {viewErrors.name ? (
+                <p id="nh-view-name-err" className="nh-field-error" role="alert">{viewErrors.name}</p>
+              ) : null}
+            </label>
             <label className="nh-check"><input name="shared" type="checkbox" value="team" /> Bagikan ke tim</label>
-            <button type="submit" className="nh-btn nh-btn-primary">Simpan</button>
+            <div className="nh-form-foot">
+              <button type="button" className="nh-btn nh-btn-secondary" onClick={() => { setModal(null); setViewErrors({}); }}>Batal</button>
+              <button type="submit" className="nh-btn nh-btn-primary">Simpan</button>
+            </div>
           </form>
         </Modal>
       ) : null}

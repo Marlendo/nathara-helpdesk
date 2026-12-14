@@ -1,5 +1,13 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { callAction } from "../lib/api";
+import {
+  actionFieldError,
+  COPY,
+  fileError,
+  focusFirstError,
+  type FieldErrors,
+} from "../lib/form-copy";
+import { useToast } from "./ToastStack";
 
 export type FieldSpec = {
   name: string;
@@ -22,6 +30,17 @@ export type FormSpec = {
   jsonArgs?: boolean;
   /** Parse this field's JSON text and send it as the action's object argument. */
   jsonField?: string;
+  /** Loader-bundle table whose rows get an "Aksi" button (addendum 0017). */
+  table?: string;
+  /** Label for the header primer button (create forms). */
+  buttonLabel?: string;
+  /** Short label for the per-row "Aksi" button. */
+  rowLabel?: string;
+  /** Toast copy — verbatim from addendum 0017 §5. */
+  successMessage?: string;
+  failureMessage?: string;
+  /** Destruktif: konfirmasi di modal kecil dengan tone merah. */
+  confirm?: boolean;
 };
 
 /** Resolve `detail.contact.id` against a loader payload. */
@@ -35,29 +54,108 @@ export function resolveBind(root: unknown, path: string | undefined): string {
   return value === null || value === undefined ? "" : String(value);
 }
 
+/** ID tidak boleh diketik ulang: ambil dari baris yang diklik (§3.1). */
+const NO_ROW_FALLBACK = new Set(["sourceId"]);
+
+function initialFor(
+  field: FieldSpec,
+  values: Record<string, unknown>,
+  row: Record<string, unknown> | undefined,
+): string {
+  if (field.bind) {
+    if (row) {
+      const leaf = field.bind.split(".").at(-1) ?? "";
+      const fromRow = row[leaf];
+      if (fromRow !== undefined && fromRow !== null) return String(fromRow);
+    }
+    return resolveBind(values, field.bind);
+  }
+  if (row && Object.prototype.hasOwnProperty.call(row, field.name)) {
+    const value = row[field.name];
+    if (value !== undefined && value !== null) return String(value);
+  }
+  if (
+    row &&
+    field.name.endsWith("Id") &&
+    !NO_ROW_FALLBACK.has(field.name) &&
+    row.id !== undefined &&
+    row.id !== null
+  ) {
+    return String(row.id);
+  }
+  return field.value ?? "";
+}
+
 export function ActionForm({
   form,
   values,
   onDone,
+  onCancel,
+  row,
+  hideTitle = false,
+  focusOnMount = false,
 }: {
   form: FormSpec;
   values: Record<string, unknown>;
   onDone: () => void;
+  onCancel?: () => void;
+  row?: Record<string, unknown>;
+  hideTitle?: boolean;
+  focusOnMount?: boolean;
 }) {
+  const { toast } = useToast();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [summary, setSummary] = useState("");
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const refs = useRef<Record<string, HTMLElement | null>>({});
+  const uid = useRef(`af${Math.random().toString(36).slice(2, 9)}`).current;
 
-  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    if (!focusOnMount) return;
+    const first = form.fields.find((f) => f.type !== "hidden" && f.type !== "file");
+    if (!first) return;
+    refs.current[first.name]?.focus();
+  }, [focusOnMount, form.fields]);
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setBusy(true);
-    setMessage("");
-    const fd = new FormData(event.currentTarget);
-    const args: unknown[] = [];
+    const element = event.currentTarget;
+    const fd = new FormData(element);
+    const errors: FieldErrors = {};
 
     for (const field of form.fields) {
+      if (field.type === "hidden") continue;
+      if (field.type === "file") {
+        const input = element.elements.namedItem(field.name);
+        const error = fileError(input instanceof HTMLInputElement ? input.files : null);
+        if (error) errors[field.name] = error;
+        continue;
+      }
+      const error = actionFieldError(field, String(fd.get(field.name) ?? ""));
+      if (error) errors[field.name] = error;
+    }
+
+    setFieldErrors(errors);
+    const count = Object.keys(errors).length;
+    setSummary(count > 1 ? COPY.summary(count) : "");
+    if (count > 0) {
+      focusFirstError(errors, element);
+      return;
+    }
+
+    setBusy(true);
+    setMessage("");
+    const args: unknown[] = [];
+    for (const field of form.fields) {
       if (field.type === "hidden" || field.type === "file") continue;
-      const raw = field.bind ? resolveBind(values, field.bind) : field.value ?? "";
-      args.push(raw);
+      if (field.type === "checkbox") {
+        args.push(fd.has(field.name) ? (field.value ?? "1") : "");
+        continue;
+      }
+      const value = fd.get(field.name);
+      args.push(value === null ? initialFor(field, values, row) : String(value));
     }
 
     let send: ReturnType<typeof callAction>;
@@ -75,78 +173,138 @@ export function ActionForm({
       send = callAction(form.domain, form.name, fd);
     }
 
-    send.then((res) => {
+    void send.then((res) => {
       setBusy(false);
       if (!res.ok) {
-        setMessage(res.error?.message ?? "Aksi gagal.");
+        const failure = form.failureMessage ?? COPY.genericFail;
+        setMessage(failure);
+        toast(failure, "dang");
         return;
       }
-      setMessage("Tersimpan.");
+      setMessage("");
+      setFieldErrors({});
+      setSummary("");
+      formRef.current?.reset();
+      toast(form.successMessage ?? COPY.genericOk, "ok");
       onDone();
       if (res.redirect) window.location.assign(res.redirect);
+      else onCancel?.();
     });
   };
 
   const hidden = form.fields.filter((f) => f.type === "hidden");
   const visible = form.fields.filter((f) => f.type !== "hidden");
+  const summaryKeys = Object.keys(fieldErrors);
 
   return (
-    <form className="nh-action-form" onSubmit={submit}>
-      <h3 className="nh-action-title">{form.title}</h3>
+    <form ref={formRef} className="nh-action-form" onSubmit={submit} noValidate>
+      {!hideTitle ? <h3 className="nh-action-title">{form.title}</h3> : null}
+      {summary ? (
+        <p className="nh-form-summary" role="alert">
+          {summary}{" "}
+          {summaryKeys.map((key) => (
+            <a key={key} href={`#${uid}-${key}`}>#{key}</a>
+          ))}
+        </p>
+      ) : null}
       {hidden.map((field) => (
         <input
           key={field.name}
           type="hidden"
           name={field.name}
-          value={field.bind ? resolveBind(values, field.bind) : (field.value ?? "")}
+          value={initialFor(field, values, row)}
           readOnly
         />
       ))}
       {visible.map((field) => {
-        const initial = field.bind ? resolveBind(values, field.bind) : (field.value ?? "");
+        const initial = initialFor(field, values, row);
+        const error = fieldErrors[field.name] ?? "";
+        const errorId = `${uid}-${field.name}-err`;
+        const invalid = error ? true : undefined;
+        const describedBy = error ? errorId : undefined;
+        const setRef = (el: HTMLElement | null) => {
+          refs.current[field.name] = el;
+        };
+        const fieldError = error ? (
+          <p id={errorId} className="nh-field-error" role="alert">{error}</p>
+        ) : null;
+
         if (field.type === "textarea") {
           return (
-            <label key={field.name}>
+            <label key={field.name} id={`${uid}-${field.name}`}>
               <span>{field.label ?? field.name}</span>
-              <textarea name={field.name} required={field.required} defaultValue={initial} />
+              <textarea
+                ref={setRef}
+                name={field.name}
+                required={field.required}
+                defaultValue={initial}
+                aria-invalid={invalid}
+                aria-describedby={describedBy}
+              />
+              {fieldError}
             </label>
           );
         }
         if (field.type === "select") {
           return (
-            <label key={field.name}>
+            <label key={field.name} id={`${uid}-${field.name}`}>
               <span>{field.label ?? field.name}</span>
-              <select name={field.name} defaultValue={initial}>
-                {(field.options ?? []).map((option) => <option key={option} value={option}>{option}</option>)}
+              <select
+                ref={setRef}
+                name={field.name}
+                defaultValue={initial}
+                aria-invalid={invalid}
+                aria-describedby={describedBy}
+              >
+                {(field.options ?? []).map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
               </select>
+              {fieldError}
             </label>
           );
         }
         if (field.type === "checkbox") {
           return (
-            <label key={field.name} className="nh-check">
-              <input name={field.name} type="checkbox" value={field.value ?? "1"} defaultChecked={initial === (field.value ?? "1")} />
+            <label key={field.name} className="nh-check" id={`${uid}-${field.name}`}>
+              <input
+                ref={setRef}
+                name={field.name}
+                type="checkbox"
+                value={field.value ?? "1"}
+                defaultChecked={initial === (field.value ?? "1")}
+              />
               <span>{field.label ?? field.name}</span>
+              {fieldError}
             </label>
           );
         }
         return (
-          <label key={field.name}>
+          <label key={field.name} id={`${uid}-${field.name}`}>
             <span>{field.label ?? field.name}</span>
             <input
+              ref={setRef}
               name={field.name}
               type={field.type ?? "text"}
               required={field.required}
               multiple={field.multiple}
               defaultValue={field.type === "file" ? undefined : initial}
+              aria-invalid={invalid}
+              aria-describedby={describedBy}
             />
+            {fieldError}
           </label>
         );
       })}
-      <button type="submit" className="nh-btn nh-btn-primary" disabled={busy}>
-        {busy ? "Menyimpan…" : (form.submit ?? "Simpan")}
-      </button>
-      {message ? <p className="nh-action-msg" role="status">{message}</p> : null}
+      <div className="nh-form-foot">
+        {onCancel ? (
+          <button type="button" className="nh-btn nh-btn-secondary" onClick={onCancel}>Batal</button>
+        ) : null}
+        <button type="submit" className="nh-btn nh-btn-primary" disabled={busy}>
+          {busy ? "Menyimpan…" : (form.submit ?? "Simpan")}
+        </button>
+      </div>
+      {message ? <p className="nh-error" role="alert">{message}</p> : null}
     </form>
   );
 }

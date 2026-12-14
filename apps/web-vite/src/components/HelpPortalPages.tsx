@@ -12,6 +12,16 @@ import { Link, useLocation, useParams } from "@tanstack/react-router";
 import { callAction, getLoader, type ActionResult } from "../lib/api";
 import { fetchPortalMe } from "../lib/auth";
 import { excerpt, parseArticle, parseInline, readingMinutes } from "../lib/article-format";
+import {
+  COPY,
+  fileCount,
+  fileError,
+  focusFirstError,
+  isAttachmentFailure,
+  validEmail,
+  type FieldErrors,
+} from "../lib/form-copy";
+import { useToast } from "./ToastStack";
 
 type Category = {
   id?: string;
@@ -887,16 +897,44 @@ export function HelpRequestNewPage() {
   const { body, notice } = usePortalResource("/resource/portal/help/requests/new");
   const modules = pickField<string[]>(body, "modules") ?? [];
   const email = usePortalEmail();
+  const { redirectWithToast, toast } = useToast();
   const [busy, setBusy] = useState(false);
   const [submitNotice, setSubmitNotice] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [summary, setSummary] = useState("");
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (busy) return;
+    const element = event.currentTarget;
+    const form = new FormData(element);
+    if (email) form.set("email", email);
+
+    // Validasi client: JANGAN panggil BE bila ada field kosong/tidak valid.
+    const errors: FieldErrors = {};
+    if (!email) {
+      const raw = String(form.get("email") ?? "").trim();
+      if (!raw) errors.email = COPY.emailRequired;
+      else if (!validEmail(raw)) errors.email = COPY.emailInvalid;
+    }
+    if (!String(form.get("subject") ?? "").trim()) errors.subject = COPY.subjectRequired;
+    const description = String(form.get("body") ?? "").trim();
+    if (description.length < 10) errors.body = COPY.descriptionMin;
+    const fileInput = element.elements.namedItem("files");
+    const files = fileInput instanceof HTMLInputElement ? fileInput.files : null;
+    const fileMessage = fileError(files);
+    if (fileMessage) errors.files = fileMessage;
+
+    setFieldErrors(errors);
+    const count = Object.keys(errors).length;
+    setSummary(count > 1 ? COPY.summary(count) : "");
+    if (count > 0) {
+      focusFirstError(errors, element);
+      return;
+    }
+
     setBusy(true);
     setSubmitNotice("");
-    const form = new FormData(event.currentTarget);
-    if (email) form.set("email", email);
     const res = await callAction("help", "submitRequest", form);
     setBusy(false);
     if (!res.ok) {
@@ -904,14 +942,20 @@ export function HelpRequestNewPage() {
         window.location.assign("/login?next=/user/help/requests/new");
         return;
       }
-      setSubmitNotice(res.error?.message ?? "Tiket gagal dikirim. Coba lagi.");
+      setSubmitNotice(res.error?.message ?? COPY.ticketFail);
+      toast(isAttachmentFailure(res.error) ? COPY.attachmentFail : COPY.ticketFail, "dang");
       return;
     }
+
     const params = new URLSearchParams();
     const number = referenceOf(res);
     if (number) params.set("n", number);
     params.set("e", email || String(form.get("email") ?? ""));
-    window.location.assign(`/user/help/requests/submitted?${params.toString()}`);
+    const attached = fileCount(files);
+    const message = attached > 0
+      ? `${COPY.ticketSent} ${COPY.attachment(attached)}`
+      : COPY.ticketSent;
+    redirectWithToast(`/user/help/requests/submitted?${params.toString()}`, message);
   };
 
   return (
@@ -925,9 +969,10 @@ export function HelpRequestNewPage() {
         </header>
 
         {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
+        {summary ? <p className="nh-form-summary" role="alert">{summary}</p> : null}
         {submitNotice ? <p className="nh-error" role="alert">{submitNotice}</p> : null}
 
-        <form className="pt-request-form" onSubmit={submit}>
+        <form className="pt-request-form" onSubmit={submit} noValidate>
           <fieldset className="pt-request-fieldset">
             <legend className="pt-label">Jenis tiket</legend>
             <div className="pt-request-cards">
@@ -949,13 +994,37 @@ export function HelpRequestNewPage() {
                 <input type="hidden" name="email" value={email} />
               </>
             ) : (
-              <input id="pt-email" name="email" type="email" required className="pt-input pt-request-input" />
+              <>
+                <input
+                  id="pt-email"
+                  name="email"
+                  type="email"
+                  required
+                  className="pt-input pt-request-input"
+                  aria-invalid={fieldErrors.email ? true : undefined}
+                  aria-describedby={fieldErrors.email ? "pt-email-err" : undefined}
+                />
+                {fieldErrors.email ? (
+                  <p id="pt-email-err" className="nh-field-error" role="alert">{fieldErrors.email}</p>
+                ) : null}
+              </>
             )}
           </div>
 
           <div className="pt-request-field">
             <label htmlFor="pt-subject" className="pt-label">Subjek</label>
-            <input id="pt-subject" name="subject" type="text" required className="pt-input pt-request-input" />
+            <input
+              id="pt-subject"
+              name="subject"
+              type="text"
+              required
+              className="pt-input pt-request-input"
+              aria-invalid={fieldErrors.subject ? true : undefined}
+              aria-describedby={fieldErrors.subject ? "pt-subject-err" : undefined}
+            />
+            {fieldErrors.subject ? (
+              <p id="pt-subject-err" className="nh-field-error" role="alert">{fieldErrors.subject}</p>
+            ) : null}
           </div>
 
           <div className={modules.length > 1 ? "pt-request-pair" : "pt-request-field"}>
@@ -979,12 +1048,33 @@ export function HelpRequestNewPage() {
 
           <div className="pt-request-field">
             <label htmlFor="pt-body" className="pt-label">Deskripsi</label>
-            <textarea id="pt-body" name="body" required className="pt-input pt-request-textarea" />
+            <textarea
+              id="pt-body"
+              name="body"
+              required
+              className="pt-input pt-request-textarea"
+              aria-invalid={fieldErrors.body ? true : undefined}
+              aria-describedby={fieldErrors.body ? "pt-body-err" : undefined}
+            />
+            {fieldErrors.body ? (
+              <p id="pt-body-err" className="nh-field-error" role="alert">{fieldErrors.body}</p>
+            ) : null}
           </div>
 
           <div className="pt-request-field">
             <label htmlFor="pt-files" className="pt-label">Lampiran</label>
-            <input id="pt-files" name="files" type="file" multiple className="pt-input pt-request-file" />
+            <input
+              id="pt-files"
+              name="files"
+              type="file"
+              multiple
+              className="pt-input pt-request-file"
+              aria-invalid={fieldErrors.files ? true : undefined}
+              aria-describedby={fieldErrors.files ? "pt-files-err" : undefined}
+            />
+            {fieldErrors.files ? (
+              <p id="pt-files-err" className="nh-field-error" role="alert">{fieldErrors.files}</p>
+            ) : null}
           </div>
 
           <button type="submit" className="pt-solid-btn pt-request-send" disabled={busy}>
@@ -1010,8 +1100,10 @@ export function HelpRequestDetailPage() {
   const hasAttachments = Object.values(attachments).some((list) => list.length > 0);
   const requester = detail?.requester ?? null;
   const email = usePortalEmail();
+  const { toast } = useToast();
   const [busy, setBusy] = useState(false);
   const [actionNotice, setActionNotice] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [preview, setPreview] = useState<{ id: string; name: string } | null>(null);
   const previewTriggerRef = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -1062,25 +1154,61 @@ export function HelpRequestDetailPage() {
   const showCsat = ticket ? isMine && ticket.status === "resolved" : false;
   const status = ticket ? statusOf(ticket.status) : null;
 
-  const run = async (action: string, fields: FormData | Record<string, unknown>) => {
+  const run = async (
+    action: string,
+    fields: FormData | Record<string, unknown>,
+    okMessage: string,
+    failMessage: string,
+    onSuccess?: () => void,
+  ) => {
     setBusy(true);
     setActionNotice("");
     const res = await callAction("help", action, fields);
     setBusy(false);
     if (!res.ok) {
-      setActionNotice(res.error?.message ?? "Tiket gagal diproses. Coba lagi.");
+      const failure = isAttachmentFailure(res.error) ? COPY.attachmentFail : failMessage;
+      setActionNotice(res.error?.message ?? failure);
+      toast(failure, "dang");
       return;
     }
+    toast(okMessage, "ok");
+    onSuccess?.();
     reload();
   };
   const reply = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!ticket) return;
-    void run("replyToRequest", new FormData(event.currentTarget));
+    if (!ticket || busy) return;
+    const element = event.currentTarget;
+    const form = new FormData(element);
+    const errors: FieldErrors = {};
+    const text = String(form.get("body") ?? "").trim();
+    if (!text) errors.body = COPY.replyRequired;
+    else if (text.length < 10) errors.body = COPY.replyMin;
+    const fileInput = element.elements.namedItem("files");
+    const files = fileInput instanceof HTMLInputElement ? fileInput.files : null;
+    const fileMessage = fileError(files);
+    if (fileMessage) errors.files = fileMessage;
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      focusFirstError(errors, element);
+      return;
+    }
+    const attached = fileCount(files);
+    const ok = attached > 0 ? `${COPY.replySent} ${COPY.attachment(attached)}` : COPY.replySent;
+    void run("replyToRequest", form, ok, COPY.replyFail, () => {
+      element.reset();
+      setFieldErrors({});
+    });
   };
   const toggle = () => {
-    if (!ticket) return;
-    void run("toggleRequestResolved", { number: ticket.number });
+    if (!ticket || busy) return;
+    const wasResolved = ticket.status === "resolved";
+    void run(
+      "toggleRequestResolved",
+      { number: ticket.number },
+      wasResolved ? COPY.ticketReopened : COPY.ticketResolved,
+      COPY.genericFail,
+    );
   };
 
   return (
@@ -1200,13 +1328,33 @@ export function HelpRequestDetailPage() {
             ) : null}
 
             {canReply ? (
-              <form className="pt-reply" onSubmit={reply}>
+              <form className="pt-reply" onSubmit={reply} noValidate>
                 <input type="hidden" name="number" value={ticket.number} />
-                <textarea name="body" required placeholder="Tulis balasan…" className="pt-input pt-reply-input" />
+                <textarea
+                  name="body"
+                  required
+                  placeholder="Tulis balasan…"
+                  className="pt-input pt-reply-input"
+                  aria-invalid={fieldErrors.body ? true : undefined}
+                  aria-describedby={fieldErrors.body ? "pt-reply-body-err" : undefined}
+                />
+                {fieldErrors.body ? (
+                  <p id="pt-reply-body-err" className="nh-field-error" role="alert">{fieldErrors.body}</p>
+                ) : null}
                 <div className="pt-reply-foot">
-                  <input name="files" type="file" multiple className="pt-reply-file" />
+                  <input
+                    name="files"
+                    type="file"
+                    multiple
+                    className="pt-reply-file"
+                    aria-invalid={fieldErrors.files ? true : undefined}
+                    aria-describedby={fieldErrors.files ? "pt-reply-files-err" : undefined}
+                  />
                   <button type="submit" className="pt-solid-btn pt-reply-send" disabled={busy}>Kirim</button>
                 </div>
+                {fieldErrors.files ? (
+                  <p id="pt-reply-files-err" className="nh-field-error" role="alert">{fieldErrors.files}</p>
+                ) : null}
               </form>
             ) : null}
           </div>

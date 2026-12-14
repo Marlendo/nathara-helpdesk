@@ -36,53 +36,117 @@ export const CONTACT_FORMS = [
   form("contacts", "createContact", "Kontak baru", [
     f("name", { label: "Nama", required: true }),
     f("email", { label: "Email", type: "email", required: true }),
-  ]),
+  ], {
+    buttonLabel: "+ Kontak baru",
+    successMessage: "Kontak tersimpan.",
+    failureMessage: "Kontak gagal disimpan. Coba lagi.",
+  }),
   form("contacts", "toggleContactBlocked", "Blokir / buka blokir", [
     f("contactId", { type: "hidden", bind: "detail.contact.id" }),
-  ], { submit: "Ubah status" }),
+  ], {
+    submit: "Ubah status",
+    table: "contacts",
+    rowLabel: "Blokir/Buka",
+    successMessage: "Status blokir kontak diubah.",
+    failureMessage: "Gagal mengubah status. Coba lagi.",
+  }),
   form("contacts", "mergeContacts", "Gabungkan kontak", [
     f("keepId", { type: "hidden", bind: "detail.contact.id" }),
     f("sourceId", { label: "ID kontak sumber", required: true }),
-  ]),
+  ], {
+    table: "contacts",
+    rowLabel: "Gabungkan",
+    successMessage: "Kontak digabungkan.",
+    failureMessage: "Penggabungan gagal. Coba lagi.",
+  }),
   form("contacts", "deleteContactRgpd", "Hapus data (GDPR)", [
     f("contactId", { type: "hidden", bind: "detail.contact.id" }),
-  ], { submit: "Hapus" }),
+  ], {
+    submit: "Hapus",
+    table: "contacts",
+    rowLabel: "Hapus GDPR",
+    confirm: true,
+    successMessage: "Data kontak dihapus.",
+    failureMessage: "Penghapusan gagal. Coba lagi.",
+  }),
 ];
 
 export const ORGANIZATION_FORMS = [
   form("organizations", "addOrgDomain", "Tambah domain", [
     f("organizationId", { type: "hidden", bind: "detail.organization.id" }),
     f("domain", { label: "Domain", required: true }),
-  ]),
+  ], {
+    table: "organizations",
+    rowLabel: "Tambah domain",
+    successMessage: "Domain tersimpan.",
+    failureMessage: "Domain gagal disimpan. Coba lagi.",
+  }),
   form("organizations", "removeOrgDomain", "Hapus domain", [
     f("organizationId", { type: "hidden", bind: "detail.organization.id" }),
     f("domain", { label: "Domain", required: true }),
-  ]),
+  ], {
+    table: "organizations",
+    rowLabel: "Hapus domain",
+    confirm: true,
+    successMessage: "Domain dihapus.",
+    failureMessage: "Domain gagal disimpan. Coba lagi.",
+  }),
   form("organizations", "updateOrgNotes", "Catatan organisasi", [
     f("organizationId", { type: "hidden", bind: "detail.organization.id" }),
     f("notes", { label: "Catatan", type: "textarea" }),
-  ]),
+  ], {
+    table: "organizations",
+    rowLabel: "Catatan",
+    successMessage: "Catatan tersimpan.",
+    failureMessage: "Catatan gagal disimpan. Coba lagi.",
+  }),
   form("organizations", "toggleOrgSharedTickets", "Tiket bersama", [
     f("organizationId", { type: "hidden", bind: "detail.organization.id" }),
-  ], { submit: "Ubah" }),
+  ], {
+    submit: "Ubah",
+    table: "organizations",
+    rowLabel: "Tiket bersama",
+    successMessage: "Pengaturan tiket bersama diubah.",
+    failureMessage: "Gagal mengubah pengaturan. Coba lagi.",
+  }),
 ];
 
 export const KB_FORMS = [
-  form("kb", "createCategory", "Kategori baru", [f("name", { label: "Nama", required: true })]),
+  form("kb", "createCategory", "Kategori baru", [f("name", { label: "Nama", required: true })], {
+    buttonLabel: "+ Kategori",
+    successMessage: "Kategori tersimpan.",
+    failureMessage: "Kategori gagal disimpan. Coba lagi.",
+  }),
   form("kb", "saveArticle", "Artikel baru", [
     f("intent", { type: "hidden", value: "create" }),
     f("title", { label: "Judul", required: true }),
     f("slug", { label: "Slug" }),
     f("categoryId", { label: "ID kategori" }),
     f("body", { label: "Isi", type: "textarea" }),
-  ]),
+  ], {
+    buttonLabel: "+ Artikel",
+    successMessage: "Artikel tersimpan.",
+    failureMessage: "Artikel gagal disimpan. Coba lagi.",
+  }),
   form("kb", "renameCategory", "Ubah nama kategori", [
     f("categoryId", { label: "ID kategori", required: true }),
     f("name", { label: "Nama baru", required: true }),
-  ]),
+  ], {
+    table: "kbCategories",
+    rowLabel: "Ubah nama",
+    successMessage: "Nama kategori diubah.",
+    failureMessage: "Gagal mengubah nama. Coba lagi.",
+  }),
   form("kb", "deleteArticle", "Hapus artikel", [
     f("articleId", { label: "ID artikel", required: true }),
-  ], { submit: "Hapus" }),
+  ], {
+    submit: "Hapus",
+    table: "kbArticles",
+    rowLabel: "Hapus",
+    confirm: true,
+    successMessage: "Artikel dihapus.",
+    failureMessage: "Artikel gagal dihapus. Coba lagi.",
+  }),
 ];
 
 export const KB_ARTICLE_FORMS = [
@@ -93,7 +157,10 @@ export const KB_ARTICLE_FORMS = [
     f("slug", { label: "Slug" }),
     f("seoTitle", { label: "SEO title" }),
     f("body", { label: "Isi", type: "textarea" }),
-  ]),
+  ], {
+    successMessage: "Artikel tersimpan.",
+    failureMessage: "Artikel gagal disimpan. Coba lagi.",
+  }),
 ];
 
 export const DESK_APPS_FORMS = [
@@ -148,14 +215,33 @@ export const DESK_PEOPLE_FORMS = [
 export const DESK_REQUEST_FORMS = [
   form("desk-requests", "remindAction", "Ingatkan", [
     f("requestId", { label: "ID tiket", required: true }),
-  ], { jsonArgs: true }),
+  ], {
+    jsonArgs: true,
+    table: "accessRequests",
+    rowLabel: "Ingatkan",
+    successMessage: "Pengingat terkirim.",
+    failureMessage: "Pengingat gagal dikirim. Coba lagi.",
+  }),
   form("desk-requests", "markProvisionedAction", "Tandai tersedia", [
     f("jobId", { label: "ID pekerjaan", required: true }),
-  ], { jsonArgs: true }),
+  ], {
+    jsonArgs: true,
+    table: "accessRequests",
+    rowLabel: "Tandai tersedia",
+    successMessage: "Akses ditandai tersedia.",
+    failureMessage: "Gagal menandai. Coba lagi.",
+  }),
   form("desk-requests", "revokeAction", "Cabut akses", [
     f("grantId", { label: "ID akses", required: true }),
     f("reason", { label: "Alasan", required: true }),
-  ], { jsonArgs: true }),
+  ], {
+    jsonArgs: true,
+    table: "accessGrants",
+    rowLabel: "Cabut akses",
+    confirm: true,
+    successMessage: "Akses dicabut.",
+    failureMessage: "Pencabutan gagal. Coba lagi.",
+  }),
 ];
 
 export const SETTINGS_API_FORMS = [

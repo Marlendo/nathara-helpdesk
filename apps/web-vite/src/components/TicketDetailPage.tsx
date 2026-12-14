@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { useParams } from "@tanstack/react-router";
 import { callAction, getLoader } from "../lib/api";
+import {
+  COPY,
+  fileCount,
+  fileError,
+  focusFirstError,
+  type FieldErrors,
+} from "../lib/form-copy";
+import { useToast } from "./ToastStack";
 
 type Attachment = { id: string; filename: string; contentType: string; sizeBytes: number };
 type Message = { id: string; kind: string; bodyText: string; createdAt: string; authorType: string };
@@ -14,30 +22,55 @@ type Detail = {
 /** Detail tiket — loader → GET /v1/loaders/tickets/$number, reply → action. */
 export function TicketDetailPage() {
   const { number } = useParams({ strict: false }) as { number: string };
+  const { toast } = useToast();
   const [detail, setDetail] = useState<Detail | null>(null);
   const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   const load = () => {
     getLoader<Detail>(`/tickets/${encodeURIComponent(number)}`).then((res) => {
       if (res.ok && res.data) setDetail(res.data);
       else if (res.status === 401) window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
       else if (res.status === 403) window.location.assign("/403");
-      else setNotice("Tiket tidak ditemukan.");
+      else setNotice(COPY.ticketNotFound);
     });
   };
   useEffect(load, [number]);
 
   const reply = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!detail) return;
-    const fd = new FormData(event.currentTarget);
+    if (!detail || busy) return;
+    const element = event.currentTarget;
+    const fd = new FormData(element);
+    const errors: FieldErrors = {};
+    if (!String(fd.get("body") ?? "").trim()) errors.body = COPY.replyRequired;
+    const fileInput = element.elements.namedItem("files");
+    const files = fileInput instanceof HTMLInputElement ? fileInput.files : null;
+    const fileMessage = fileError(files);
+    if (fileMessage) errors.files = fileMessage;
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      focusFirstError(errors, element);
+      return;
+    }
+
     fd.set("ticketId", detail.ticket.id);
+    setBusy(true);
     callAction("tickets", "sendReply", fd).then((res) => {
+      setBusy(false);
       if (!res.ok) {
-        setNotice(res.error?.message ?? "Balasan gagal disimpan.");
+        setNotice(res.error?.message ?? COPY.replyAgentFail);
+        toast(COPY.replyAgentFail, "dang");
         return;
       }
-      (event.currentTarget as HTMLFormElement).reset();
+      const attached = fileCount(files);
+      toast(
+        attached > 0 ? `${COPY.replySent} ${COPY.attachment(attached)}` : COPY.replySent,
+        "ok",
+      );
+      element.reset();
+      setFieldErrors({});
       load();
     });
   };
@@ -69,9 +102,32 @@ export function TicketDetailPage() {
               </article>
             ))}
           </div>
-          <form className="nh-form" onSubmit={reply}>
-            <label>Balasan<textarea name="body" required /></label>
-            <label>Lampiran (R2)<input name="files" type="file" multiple /></label>
+          <form className="nh-form" onSubmit={reply} noValidate>
+            <label>
+              Balasan
+              <textarea
+                name="body"
+                required
+                aria-invalid={fieldErrors.body ? true : undefined}
+                aria-describedby={fieldErrors.body ? "nh-reply-body-err" : undefined}
+              />
+              {fieldErrors.body ? (
+                <p id="nh-reply-body-err" className="nh-field-error" role="alert">{fieldErrors.body}</p>
+              ) : null}
+            </label>
+            <label>
+              Lampiran (R2)
+              <input
+                name="files"
+                type="file"
+                multiple
+                aria-invalid={fieldErrors.files ? true : undefined}
+                aria-describedby={fieldErrors.files ? "nh-reply-files-err" : undefined}
+              />
+              {fieldErrors.files ? (
+                <p id="nh-reply-files-err" className="nh-field-error" role="alert">{fieldErrors.files}</p>
+              ) : null}
+            </label>
             <label>Jenis
               <select name="kind" defaultValue="public_reply">
                 <option value="public_reply">Balasan publik</option>
@@ -86,7 +142,7 @@ export function TicketDetailPage() {
                 <option value="resolved">Selesai</option>
               </select>
             </label>
-            <button type="submit" className="nh-btn nh-btn-primary">Kirim balasan</button>
+            <button type="submit" className="nh-btn nh-btn-primary" disabled={busy}>Kirim balasan</button>
           </form>
         </>
       ) : null}

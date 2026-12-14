@@ -6,9 +6,11 @@
  * mengarah ke /user/desk/mine (sudah dimiliki/diproses) atau /user/help/requests/new.
  * Seluruh presentasi di styles.css via kelas `.sd-*`, tanpa inline style.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { callAction, getLoader } from "../lib/api";
+import { COPY } from "../lib/form-copy";
+import { useToast } from "./ToastStack";
 
 type CatalogueApp = {
   id: string;
@@ -312,6 +314,14 @@ function currentStep(request: MyRequest): string {
 /** SD-E2 — daftar akses SAYA: permintaan, akses aktif, perangkat. Tanpa form persetujuan. */
 export function DeskMyAccessPage() {
   const { body, notice } = useDeskLoader<MinePayload>("portal/desk/mine");
+  const { toast } = useToast();
+  const toasted = useRef("");
+  useEffect(() => {
+    if (notice && toasted.current !== notice) {
+      toasted.current = notice;
+      toast(COPY.dataUnavailable, "dang");
+    }
+  }, [notice, toast]);
   const access = body?.access ?? null;
   const requests = access?.requests ?? [];
   const grants = access?.grants ?? [];
@@ -433,6 +443,7 @@ export function DeskMyAccessPage() {
 /** SD-M1 — antrean persetujuan milik SAYA. Kosong → pesan eksplisit. */
 export function DeskApprovalsPage() {
   const { body, notice, reload } = useDeskLoader<ApprovalsPayload>("portal/desk/approvals");
+  const { toast } = useToast();
   const items = body?.items ?? [];
   const [busyId, setBusyId] = useState("");
   const [result, setResult] = useState("");
@@ -445,12 +456,14 @@ export function DeskApprovalsPage() {
     });
     setBusyId("");
     if (!res.ok) {
-      setResult(res.status === 403
-        ? "Anda tidak memiliki izin untuk memutus permintaan ini."
-        : "Keputusan gagal disimpan. Coba lagi.");
+      const failure = res.status === 403 ? COPY.permission : COPY.decisionFail;
+      setResult(failure);
+      toast(failure, "dang");
       return;
     }
-    setResult(choice === "approved" ? "Permintaan disetujui." : "Permintaan ditolak.");
+    const success = choice === "approved" ? COPY.approved : COPY.refused;
+    setResult(success);
+    toast(success, "ok");
     reload();
   }
 

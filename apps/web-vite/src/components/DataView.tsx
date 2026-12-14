@@ -2,11 +2,22 @@
  * Generic renderer for loader data. Every value comes from a guarded BE
  * loader; the FE never touches the DB. No inline style — all presentation
  * lives in styles.css (SA-0010 §14).
+ *
+ * Addendum 0017: `rowActions` menambahkan kolom "Aksi" per baris untuk form
+ * admin (ID tidak lagi diketik manual). NOL aksi → tampilan persis seperti
+ * sebelumnya.
  */
-type Row = Record<string, unknown>;
+export type Row = Record<string, unknown>;
 
 const MAX_ROWS = 30;
 const MAX_COLS = 8;
+
+export type RowAction = {
+  key: string;
+  label: string;
+  tone?: "dang";
+  onClick: (row: Row) => void;
+};
 
 function isObject(value: unknown): value is Row {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -28,7 +39,7 @@ function text(value: unknown): string {
   return String(value);
 }
 
-export function DataTable({ rows }: { rows: Row[] }) {
+export function DataTable({ rows, actions }: { rows: Row[]; actions?: RowAction[] }) {
   if (rows.length === 0) return <p className="nh-muted">Belum ada data.</p>;
   const keys: string[] = [];
   for (const row of rows.slice(0, 5)) {
@@ -36,12 +47,16 @@ export function DataTable({ rows }: { rows: Row[] }) {
       if (!keys.includes(key)) keys.push(key);
     }
   }
-  const columns = keys.slice(0, MAX_COLS);
+  const hasActions = (actions?.length ?? 0) > 0;
+  const columns = keys.slice(0, hasActions ? MAX_COLS - 1 : MAX_COLS);
   return (
     <div className="nh-table-wrap">
       <table className="nh-data-table">
         <thead>
-          <tr>{columns.map((key) => <th key={key}>{humanLabel(key)}</th>)}</tr>
+          <tr>
+            {columns.map((key) => <th key={key}>{humanLabel(key)}</th>)}
+            {hasActions ? <th>Aksi</th> : null}
+          </tr>
         </thead>
         <tbody>
           {rows.slice(0, MAX_ROWS).map((row, i) => (
@@ -49,6 +64,20 @@ export function DataTable({ rows }: { rows: Row[] }) {
               {columns.map((key) => (
                 <td key={key} title={text(row[key])}>{text(row[key])}</td>
               ))}
+              {hasActions ? (
+                <td className="nh-row-actions">
+                  {actions?.map((action) => (
+                    <button
+                      key={action.key}
+                      type="button"
+                      className={`nh-btn-mini${action.tone === "dang" ? " nh-tone-dang" : ""}`}
+                      onClick={() => action.onClick(row)}
+                    >
+                      {action.label}
+                    </button>
+                  ))}
+                </td>
+              ) : null}
             </tr>
           ))}
         </tbody>
@@ -89,7 +118,17 @@ function Heatmap({ rows, hours }: { rows: unknown; hours: unknown }) {
 }
 
 /** Renders a loader payload recursively, with a bounded depth. */
-export function DataView({ value, depth = 0 }: { value: unknown; depth?: number }) {
+export function DataView({
+  value,
+  depth = 0,
+  rowActions,
+  sectionKey,
+}: {
+  value: unknown;
+  depth?: number;
+  rowActions?: Record<string, RowAction[]>;
+  sectionKey?: string;
+}) {
   if (value === null || value === undefined) return <p className="nh-muted">Belum ada data.</p>;
   if (typeof value !== "object") return <p className="nh-data-value">{text(value)}</p>;
 
@@ -101,7 +140,12 @@ export function DataView({ value, depth = 0 }: { value: unknown; depth?: number 
         </ul>
       );
     }
-    return <DataTable rows={value as Row[]} />;
+    return (
+      <DataTable
+        rows={value as Row[]}
+        actions={sectionKey ? rowActions?.[sectionKey] : undefined}
+      />
+    );
   }
 
   const obj = value as Row;
@@ -112,7 +156,7 @@ export function DataView({ value, depth = 0 }: { value: unknown; depth?: number 
     return (
       <>
         <Heatmap rows={obj.heatmap} hours={obj.heatmapHours} />
-        <DataView value={rest} depth={depth + 1} />
+        <DataView value={rest} depth={depth + 1} rowActions={rowActions} />
       </>
     );
   }
@@ -127,7 +171,7 @@ export function DataView({ value, depth = 0 }: { value: unknown; depth?: number 
         <section className="nh-data-section" key={key}>
           <h3 className="nh-data-heading">{humanLabel(key)}</h3>
           {isObject(v) || Array.isArray(v) ? (
-            <DataView value={v} depth={depth + 1} />
+            <DataView value={v} depth={depth + 1} rowActions={rowActions} sectionKey={key} />
           ) : (
             <p className="nh-data-value">{text(v)}</p>
           )}
