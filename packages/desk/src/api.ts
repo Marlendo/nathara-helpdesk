@@ -111,6 +111,11 @@ export async function archiveApp(tenantId: string, appId: string, actor: Actor):
   return catalogue.archiveApp(tenantId, appId, actor);
 }
 
+/** Addendum 0020 — keluar dari arsip: `deletedAt: null`, `visible` tetap false. */
+export async function unarchiveApp(tenantId: string, appId: string, actor: Actor): Promise<void> {
+  return catalogue.unarchiveApp(tenantId, appId, actor);
+}
+
 /** Computed groups `everyone` and `department:<name>` kept in sync with the directory. */
 export async function ensureComputedGroups(tenantId: string): Promise<void> {
   return directory.ensureComputedGroups(tenantId);

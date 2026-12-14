@@ -6,7 +6,7 @@
  * is logged", and this is what keeps that true).
  */
 import { revalidatePath } from "next/cache";
-import { archiveApp, createApp, setAutoGroups, setTiers, updateApp, type AppInput, type TierInput } from "@/lib/desk";
+import { archiveApp, createApp, setAutoGroups, setTiers, unarchiveApp, updateApp, type AppInput, type TierInput } from "@/lib/desk";
 import { attempt, requireDeskAgent, type DeskActionResult } from "@/lib/desk/it-guard";
 
 function refresh() {
@@ -48,6 +48,20 @@ export async function archiveAppAction(input: { appId: string }): Promise<DeskAc
   return attempt(async () => {
     const { tenant, actor } = await requireDeskAgent({ manage: true });
     await archiveApp(tenant.id, String(input?.appId ?? "").trim(), actor);
+    refresh();
+    return undefined;
+  });
+}
+
+/**
+ * Addendum 0020 — tombol "Pulihkan" di tab Arsip. Thin wrapper di atas
+ * `unarchiveApp` (set `deletedAt: null`, `visible` tetap false), guard
+ * `manage:true` identik dengan Arsip/Ubah. NOL redirect.
+ */
+export async function unarchiveAppAction(input: { appId: string }): Promise<DeskActionResult> {
+  return attempt(async () => {
+    const { tenant, actor } = await requireDeskAgent({ manage: true });
+    await unarchiveApp(tenant.id, String(input?.appId ?? "").trim(), actor);
     refresh();
     return undefined;
   });

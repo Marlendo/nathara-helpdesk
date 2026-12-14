@@ -98,6 +98,7 @@ const WRITTEN_ACTIONS = [
   "desk.app.tiers_set",
   "desk.app.auto_groups_set",
   "desk.app.archived",
+  "desk.app.unarchived",
   "desk.hardware.created",
   "desk.hardware.updated",
   "desk.hardware.assigned",

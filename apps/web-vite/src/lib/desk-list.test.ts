@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  deskArchivedApps,
   deskRequestCount,
   deskStatusBadge,
   deskStripText,
@@ -12,6 +13,7 @@ const apps = [
   { id: "a", name: "A", category: "Perangkat", slug: "a", visible: false },
   { id: "z", name: "Z", category: "Arsip", slug: "z", visible: true, deletedAt: "2026-01-01T00:00:00.000Z" },
   { id: "y", name: "Y", category: "Arsip", slug: "y", visible: true, deleted_at: null },
+  { id: "x", name: "X", category: "Arsip", slug: "x", visible: false, deleted_at: "2026-02-01T00:00:00.000Z" },
 ];
 const requests = [
   { id: "r1", appId: "a" },
@@ -48,6 +50,22 @@ describe("deskVisibleApps — daftar = deskApps belum arsip, urut nama", () => {
   });
 });
 
+describe("deskArchivedApps — komplemen deskVisibleApps, urut nama", () => {
+  it("hanya arsip (deletedAt/deleted_at) dan urut name ASC", () => {
+    expect(deskArchivedApps(apps).map((a) => a.id)).toEqual(["x", "z"]);
+    // Komplemen: gabungannya = semua baris, tanpa irisan.
+    const visibleIds = deskVisibleApps(apps).map((a) => a.id);
+    const archivedIds = deskArchivedApps(apps).map((a) => a.id);
+    expect([...visibleIds, ...archivedIds].sort()).toEqual(apps.map((a) => a.id).sort());
+    expect(visibleIds.filter((id) => archivedIds.includes(id))).toEqual([]);
+  });
+
+  it("payload bukan array → kosong", () => {
+    expect(deskArchivedApps({ deskApps: apps })).toEqual([]);
+    expect(deskArchivedApps(null)).toEqual([]);
+  });
+});
+
 describe("deskRequestCount — hitung FE dari tables.accessRequests", () => {
   it("menghitung appId (camel) dan app_id (snake)", () => {
     expect(deskRequestCount(requests, apps[1]!)).toBe(2);
@@ -71,20 +89,45 @@ describe("deskStatusBadge — badge jujur", () => {
   });
 });
 
-describe("DESK_ROW_FORMS — 3 aksi menarget deskApps", () => {
-  it("Edit + Visibilitas reuse updateAppAction, Arsip = archiveAppAction", () => {
+describe("DESK_ROW_FORMS — 3 aksi menarget deskApps (0020)", () => {
+  it("Ubah-gabungan, Arsip, Pulihkan — urutan sesuai kontrak", () => {
     expect(DESK_ROW_FORMS).toHaveLength(3);
     expect(DESK_ROW_FORMS.map((f) => `${f.domain}/${f.name}`)).toEqual([
       "desk-apps/updateAppAction",
-      "desk-apps/updateAppAction",
       "desk-apps/archiveAppAction",
+      "desk-apps/unarchiveAppAction",
     ]);
+    expect(DESK_ROW_FORMS.map((f) => f.rowLabel)).toEqual(["Ubah", "Arsip", "Pulihkan"]);
     for (const f of DESK_ROW_FORMS) {
       expect(f.table).toBe("deskApps");
       expect(f.fields.some((field) => field.bind === "deskApps.id" && field.type === "hidden")).toBe(true);
       expect(f.permissionMessage).toBeTruthy();
     }
-    expect(DESK_ROW_FORMS.filter((f) => f.confirm)).toHaveLength(1);
-    expect(DESK_ROW_FORMS.filter((f) => f.idPatchArgs)).toHaveLength(2);
+  });
+
+  it("Ubah = 1 modal Nama + Kategori + Status boolean (NOL form Visibilitas)", () => {
+    const edit = DESK_ROW_FORMS[0]!;
+    expect(edit.fields.map((field) => field.name)).toEqual(["appId", "name", "category", "visible"]);
+    expect(edit.fields.find((f) => f.name === "name")?.required).toBe(true);
+    expect(edit.fields.find((f) => f.name === "category")?.required).toBe(true);
+    const status = edit.fields.find((f) => f.name === "visible");
+    expect(status?.type).toBe("select");
+    expect(status?.options).toEqual(["Tampil", "Tersembunyi"]);
+    expect(status?.values).toEqual(["true", "false"]);
+    expect(status?.boolean).toBe(true);
+    expect(edit.idPatchArgs).toBe(true);
+    expect(edit.confirm).toBeFalsy();
+    expect(DESK_ROW_FORMS.some((f) => f.rowLabel === "Visibilitas")).toBe(false);
+  });
+
+  it("Arsip = satu-satunya confirm:true; Pulihkan aman + copy restorasi", () => {
+    const confirmed = DESK_ROW_FORMS.filter((f) => f.confirm);
+    expect(confirmed).toHaveLength(1);
+    expect(confirmed[0]!.name).toBe("archiveAppAction");
+    const restore = DESK_ROW_FORMS[2]!;
+    expect(restore.name).toBe("unarchiveAppAction");
+    expect(restore.confirm).toBeFalsy();
+    expect(restore.successMessage).toBe("Layanan dipulihkan.");
+    expect(DESK_ROW_FORMS.filter((f) => f.idPatchArgs)).toHaveLength(1);
   });
 });

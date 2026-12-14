@@ -1,19 +1,29 @@
 /**
- * Addendum 0019 — renderer KHUSUS `/app/desk`.
+ * Addendum 0019 + 0020 — renderer KHUSUS `/app/desk`.
  *
  * DataView generik tetap dipakai 40+ rute lain. Rute ini hanya menampilkan
  * ringkasan 1 baris dari `nav` + SATU tabel layanan (`tables.deskApps`) dengan
  * 6 kolom kontrak §2 dan aksi per baris §3. Seluruh section agregat lama
  * (navigasi, antrean, dan 9 tabel non-layanan) sengaja TIDAK dirender —
  * detailnya sudah punya rute sendiri.
+ *
+ * 0020: tab `Aktif | Arsip` FE-only. `TABLE_SETS.desk` = `select *` mentah,
+ * jadi baris arsip SUDAH ada di payload — NOL query/loader BE baru. Bila
+ * loader beralih ke `catalogueAdmin` (menyaring `deletedAt`), tab Arsip akan
+ * kosong: jaga lewat acceptance butir 2.
  */
+import { useState } from "react";
 import type { Row, RowAction } from "./DataView";
+import { COPY } from "../lib/form-copy";
 import {
+  deskArchivedApps,
   deskRequestCount,
   deskStatusBadge,
   deskStripText,
   deskVisibleApps,
 } from "../lib/desk-list";
+
+const UNARCHIVE_KEY = "desk-apps/unarchiveAppAction";
 
 function cell(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
@@ -29,6 +39,7 @@ export function DeskDataView({
   value: unknown;
   rowActions: Record<string, RowAction[]>;
 }) {
+  const [tab, setTab] = useState<"active" | "archive">("active");
   const data: Row = value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as Row)
     : {};
@@ -37,12 +48,40 @@ export function DeskDataView({
       ? (data.tables as Row)
       : {};
   const requests = tables.accessRequests;
-  const apps = deskVisibleApps(tables.deskApps);
-  const actions = rowActions.deskApps ?? [];
+  const active = deskVisibleApps(tables.deskApps);
+  const archived = deskArchivedApps(tables.deskApps);
+  const apps = tab === "active" ? active : archived;
+  const allActions = rowActions.deskApps ?? [];
+  // Tab Aktif: [Ubah] + [Arsip]. Tab Arsip: [Pulihkan] saja.
+  const actions =
+    tab === "active"
+      ? allActions.filter((action) => action.key !== UNARCHIVE_KEY)
+      : allActions.filter((action) => action.key === UNARCHIVE_KEY);
 
   return (
     <>
       <p className="nh-muted nh-desk-strip">{deskStripText(data.nav)}</p>
+      <p className="nh-muted nh-desk-strip">{COPY.deskArchiveHint}</p>
+      <div className="nh-desk-tabs" role="tablist" aria-label="Status layanan">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "active"}
+          className={`nh-desk-tab${tab === "active" ? " nh-is-active" : ""}`}
+          onClick={() => setTab("active")}
+        >
+          {COPY.deskTabActive} ({active.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "archive"}
+          className={`nh-desk-tab${tab === "archive" ? " nh-is-active" : ""}`}
+          onClick={() => setTab("archive")}
+        >
+          {COPY.deskTabArchived} ({archived.length})
+        </button>
+      </div>
       <div className="nh-table-wrap">
         <table className="nh-data-table">
           <thead>
@@ -59,12 +98,15 @@ export function DeskDataView({
             {apps.length === 0 ? (
               <tr>
                 <td colSpan={6} className="nh-muted">
-                  Belum ada layanan. Klik &quot;+ Tambah layanan&quot;.
+                  {tab === "archive"
+                    ? COPY.deskArchiveEmpty
+                    : 'Belum ada layanan. Klik "+ Tambah layanan".'}
                 </td>
               </tr>
             ) : (
               apps.map((app, i) => {
-                const visible = deskStatusBadge(app.visible);
+                // Arsip selalu Tersembunyi — pulihkan pun belum tampil di portal.
+                const visible = tab === "archive" ? "Tersembunyi" : deskStatusBadge(app.visible);
                 return (
                   <tr key={String(app.id ?? i)}>
                     <td title={cell(app.name)}>{cell(app.name)}</td>

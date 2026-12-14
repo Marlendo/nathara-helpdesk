@@ -189,3 +189,18 @@ export async function archiveApp(tenantId: string, appId: string, actor: Actor):
     await writeDeskAudit(tx, tenantId, actor, "desk.app.archived", { type: "desk_app", id: appId }, { app: app.name });
   });
 }
+
+/**
+ * Addendum 0020 — satu-satunya jalan keluar dari arsip (soft-delete).
+ * `includeArchived` WAJIB: `loadApp` default menolak baris arsip. `visible`
+ * SENGAJA tidak disentuh (tetap false) — admin menyalakan ulang lewat
+ * Ubah → Status `Tampil`, anti "tiba-tiba muncul di portal".
+ */
+export async function unarchiveApp(tenantId: string, appId: string, actor: Actor): Promise<void> {
+  await inTenant(tenantId, async (tx) => {
+    await requireEntitlement(tx, tenantId, "serviceDesk");
+    const app = await loadApp(tx, tenantId, appId, { includeArchived: true });
+    await tx.update(deskApps).set({ deletedAt: null, updatedAt: new Date() }).where(eq(deskApps.id, appId));
+    await writeDeskAudit(tx, tenantId, actor, "desk.app.unarchived", { type: "desk_app", id: appId }, { app: app.name });
+  });
+}

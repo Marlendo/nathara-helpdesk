@@ -49,9 +49,17 @@ export const COPY = {
 
   // Addendum 0019 — aksi baris daftar layanan `/app/desk` (SSOT §5).
   serviceUpdated: "Layanan diubah.",
+  /** @deprecated Addendum 0020 — visibilitas kini satu modal dengan Ubah. Key dipertahankan untuk kompatibilitas. */
   visibilityUpdated: "Visibilitas layanan diubah.",
   serviceArchived: "Layanan diarsipkan.",
   catalogEditPermission: "Anda tidak memiliki izin untuk mengubah layanan.",
+
+  // Addendum 0020 — tab Aktif | Arsip + pemulihan layanan.
+  serviceRestored: "Layanan dipulihkan.",
+  deskTabActive: "Aktif",
+  deskTabArchived: "Arsip",
+  deskArchiveEmpty: "Tidak ada layanan arsip.",
+  deskArchiveHint: "Layanan arsip tidak tampil di portal dan tidak bisa menerima request baru. Request lama tetap tersimpan.",
 
   // Desk approvals
   permission: "Anda tidak memiliki izin untuk memutus permintaan ini.",

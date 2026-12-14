@@ -71,6 +71,7 @@ export const DESK_AUDIT_ACTIONS = [
   "desk.app.tiers_set",
   "desk.app.auto_groups_set",
   "desk.app.archived",
+  "desk.app.unarchived",
   "desk.hardware.created",
   "desk.hardware.updated",
   "desk.hardware.assigned",
@@ -312,6 +313,10 @@ export function deskAuditLine(
       return { key: "desk.domain.audit.appAutoGroupsSet", params: { app: s(p.app), actor } };
     case "desk.app.archived":
       return { key: "desk.domain.audit.appArchived", params: { app: s(p.app), actor } };
+    case "desk.app.unarchived":
+      // Addendum 0020: aksi baru hanya string di DB (NOL skema/kunci i18n baru).
+      // Render memakai kalimat "aplikasi diperbarui" yang sudah ada di 24 bahasa.
+      return { key: "desk.domain.audit.appUpdated", params: { app: s(p.app), actor } };
     case "desk.hardware.created":
       return { key: "desk.domain.audit.hardwareCreated", params: { tag: s(p.tag), model: s(p.model) } };
     case "desk.hardware.updated":

@@ -46,6 +46,19 @@ export function deskVisibleApps(value: unknown): DeskRow[] {
     .sort((a, b) => String(a.name ?? "").localeCompare(String(b.name ?? "")));
 }
 
+/**
+ * Addendum 0020 — komplemen `deskVisibleApps`: HANYA baris arsip, urut `name`.
+ * FE-only (payload `TABLE_SETS.desk` = `select *` sudah memuat arsip), NOL query
+ * BE baru. Bila loader beralih ke `catalogueAdmin` (menyaring arsip), tab ini
+ * akan kosong — jaga lewat acceptance butir 2.
+ */
+export function deskArchivedApps(value: unknown): DeskRow[] {
+  const rows = Array.isArray(value) ? value.filter(isRow) : [];
+  return rows
+    .filter((row) => archived(row))
+    .sort((a, b) => String(a.name ?? "").localeCompare(String(b.name ?? "")));
+}
+
 /** Jumlah request FE untuk satu layanan — NOL agregasi BE baru. */
 export function deskRequestCount(requests: unknown, app: DeskRow): number {
   const rows = Array.isArray(requests) ? requests.filter(isRow) : [];

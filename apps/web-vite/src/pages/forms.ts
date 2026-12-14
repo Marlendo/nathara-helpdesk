@@ -201,26 +201,19 @@ export const DESK_CREATE_FORMS = [
 ];
 
 /**
- * Addendum 0019 — 3 aksi baris untuk tabel layanan di `/app/desk`.
+ * Addendum 0019 + 0020 — 3 aksi baris untuk tabel layanan di `/app/desk`.
  * `table: "deskApps"` membuat `ResourcePage` menyematkannya ke `rowActions`,
- * lalu `DeskDataView` menampilkan tombol mini di kolom "Aksi".
+ * lalu `DeskDataView` menampilkan tombol mini di kolom "Aksi" (difilter per tab).
  * `DESK_REQUEST_FORMS` sengaja TIDAK diubah (tetap untuk `/app/desk/requests`).
+ *
+ * 0020: Visibilitas dilebur ke Ubah (1 modal, 1 simpan, 1 audit) dan tombol
+ * Pulihkan ditambahkan untuk tab Arsip. Arsip tetap terpisah + confirm merah.
  */
 export const DESK_ROW_FORMS = [
-  form("desk-apps", "updateAppAction", "Edit layanan", [
+  form("desk-apps", "updateAppAction", "Ubah layanan", [
     f("appId", { type: "hidden", bind: "deskApps.id" }),
     f("name", { label: "Nama", required: true }),
     f("category", { label: "Kategori", required: true }),
-  ], {
-    table: "deskApps",
-    rowLabel: "Edit",
-    idPatchArgs: true,
-    successMessage: COPY.serviceUpdated,
-    failureMessage: COPY.serviceFail,
-    permissionMessage: COPY.catalogEditPermission,
-  }),
-  form("desk-apps", "updateAppAction", "Visibilitas layanan", [
-    f("appId", { type: "hidden", bind: "deskApps.id" }),
     f("visible", {
       label: "Status",
       type: "select",
@@ -231,9 +224,9 @@ export const DESK_ROW_FORMS = [
     }),
   ], {
     table: "deskApps",
-    rowLabel: "Visibilitas",
+    rowLabel: "Ubah",
     idPatchArgs: true,
-    successMessage: COPY.visibilityUpdated,
+    successMessage: COPY.serviceUpdated,
     failureMessage: COPY.serviceFail,
     permissionMessage: COPY.catalogEditPermission,
   }),
@@ -244,6 +237,15 @@ export const DESK_ROW_FORMS = [
     rowLabel: "Arsip",
     confirm: true,
     successMessage: COPY.serviceArchived,
+    failureMessage: COPY.serviceFail,
+    permissionMessage: COPY.catalogEditPermission,
+  }),
+  form("desk-apps", "unarchiveAppAction", "Pulihkan layanan", [
+    f("appId", { type: "hidden", bind: "deskApps.id" }),
+  ], {
+    table: "deskApps",
+    rowLabel: "Pulihkan",
+    successMessage: COPY.serviceRestored,
     failureMessage: COPY.serviceFail,
     permissionMessage: COPY.catalogEditPermission,
   }),
