@@ -17,7 +17,7 @@
  * dan Tiket bersama yang sebelumnya mati kini tampil lagi.
  */
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Row, RowAction } from "./DataView";
 import { COPY } from "../lib/form-copy";
 import {
@@ -502,6 +502,12 @@ export function ArticleDetailView({ value }: { value: unknown }) {
 }
 
 export function KbDataView({ value, rowActions }: DirectoryDataViewProps) {
+  /**
+   * Tab Artikel | Kategori — FE-only, state lokal, NOL navigasi/query (pola
+   * addendum 0020 di `DeskDataView`). Payload `tables` tetap utuh; hanya
+   * perenderan yang dibatasi ke panel aktif. Counter memakai panjang baris.
+   */
+  const [tab, setTab] = useState<"articles" | "categories">("articles");
   const tables = obj(ambil(obj(value), "tables"));
   const artikel = rows(ambil(tables, "kbArticles"));
   const kategori = rows(ambil(tables, "kbCategories"));
@@ -511,77 +517,108 @@ export function KbDataView({ value, rowActions }: DirectoryDataViewProps) {
 
   return (
     <>
-      <h2 className="nh-dir-table-title">Artikel</h2>
-      <div className="nh-table-wrap">
-        <table className="nh-data-table">
-          <thead>
-            <tr>
-              <th>Judul</th>
-              <th>Kategori</th>
-              <th>Status</th>
-              <th>Dilihat</th>
-              <th>Diperbarui</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {artikel.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="nh-muted">{COPY.artikelKosong}</td>
-              </tr>
-            ) : (
-              artikel.map((article, i) => {
-                const status = lencanaArtikel(ambil(article, "status"));
-                const kategoriId = String(ambil(article, "category_id", "categoryId") ?? "");
-                return (
-                  <tr key={String(ambil(article, "id") ?? i)}>
-                    <td>
-                      <a
-                        className="nh-linklike"
-                        href={`/app/kb/${encodeURIComponent(String(ambil(article, "id") ?? ""))}`}
-                      >
-                        {teks(ambil(article, "title"))}
-                      </a>
-                    </td>
-                    <td className="nh-cell-muted">{peta.get(kategoriId) ?? "—"}</td>
-                    <td>{badge(status.label, status.tone)}</td>
-                    <td>{angka(ambil(article, "view_count", "viewCount"))}</td>
-                    <td className="nh-cell-muted">{tanggal(ambil(article, "updated_at", "updatedAt"))}</td>
-                    <td className="nh-row-actions">{aksiRow(aksiArtikel, article)}</td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+      <div className="nh-dir-tabs" role="tablist" aria-label="Daftar basis pengetahuan">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "articles"}
+          aria-current={tab === "articles" ? "true" : undefined}
+          className={`nh-dir-tab${tab === "articles" ? " nh-is-active" : ""}`}
+          onClick={() => setTab("articles")}
+        >
+          Artikel ({artikel.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "categories"}
+          aria-current={tab === "categories" ? "true" : undefined}
+          className={`nh-dir-tab${tab === "categories" ? " nh-is-active" : ""}`}
+          onClick={() => setTab("categories")}
+        >
+          Kategori ({kategori.length})
+        </button>
       </div>
 
-      <h2 className="nh-dir-table-title">Kategori</h2>
-      <div className="nh-table-wrap">
-        <table className="nh-data-table">
-          <thead>
-            <tr>
-              <th>Nama</th>
-              <th>Jumlah artikel</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {kategori.length === 0 ? (
-              <tr>
-                <td colSpan={3} className="nh-muted">{COPY.kategoriKosong}</td>
-              </tr>
-            ) : (
-              kategori.map((category, i) => (
-                <tr key={String(ambil(category, "id") ?? i)}>
-                  <td>{teks(ambil(category, "name"))}</td>
-                  <td>{hitungArtikel(artikel, String(ambil(category, "id") ?? ""))}</td>
-                  <td className="nh-row-actions">{aksiRow(aksiKategori, category)}</td>
+      {/* `key={tab}` memasang ulang panel agar animasi masuk berjalan tiap ganti tab. */}
+      <div className="nh-dir-tab-panel" key={tab}>
+        {tab === "articles" ? (
+          <div className="nh-table-wrap">
+            <table className="nh-data-table">
+              <thead>
+                <tr>
+                  <th>Judul</th>
+                  <th>Kategori</th>
+                  <th>Status</th>
+                  <th>Dilihat</th>
+                  <th>Diperbarui</th>
+                  <th>Aksi</th>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              </thead>
+              <tbody>
+                {artikel.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="nh-muted">{COPY.artikelKosong}</td>
+                  </tr>
+                ) : (
+                  artikel.map((article, i) => {
+                    const status = lencanaArtikel(ambil(article, "status"));
+                    const kategoriId = String(ambil(article, "category_id", "categoryId") ?? "");
+                    const id = String(ambil(article, "id") ?? "");
+                    const detailHref = `/app/kb/${encodeURIComponent(id)}`;
+                    return (
+                      <tr key={id || i}>
+                        <td>
+                          <a className="nh-linklike" href={detailHref}>
+                            {teks(ambil(article, "title"))}
+                          </a>
+                        </td>
+                        <td className="nh-cell-muted">{peta.get(kategoriId) ?? "—"}</td>
+                        <td>{badge(status.label, status.tone)}</td>
+                        <td>{angka(ambil(article, "view_count", "viewCount"))}</td>
+                        <td className="nh-cell-muted">{tanggal(ambil(article, "updated_at", "updatedAt"))}</td>
+                        <td className="nh-row-actions">
+                          {/* Jalan eksplisit ke detail; Hapus dari `rowActions` tetap ada. */}
+                          <a className="nh-btn-mini nh-dir-detail-btn" href={detailHref}>
+                            Detail
+                          </a>
+                          {aksiRow(aksiArtikel, article)}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="nh-table-wrap">
+            <table className="nh-data-table">
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Jumlah artikel</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {kategori.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="nh-muted">{COPY.kategoriKosong}</td>
+                  </tr>
+                ) : (
+                  kategori.map((category, i) => (
+                    <tr key={String(ambil(category, "id") ?? i)}>
+                      <td>{teks(ambil(category, "name"))}</td>
+                      <td>{hitungArtikel(artikel, String(ambil(category, "id") ?? ""))}</td>
+                      <td className="nh-row-actions">{aksiRow(aksiKategori, category)}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </>
   );

@@ -1611,6 +1611,26 @@ body.pt-lightbox-open { overflow: hidden; }
   margin: 0; max-width: 76ch; font-size: 13px; line-height: 1.6;
   color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere;
 }
+/* Tab Artikel | Kategori — pola addendum 0020, scope KB saja. */
+.nh-dir-tabs { display: flex; gap: 6px; margin: 8px 0 10px; }
+.nh-dir-tab {
+  padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel); color: var(--ink-2); font: inherit; font-size: 13px;
+  cursor: pointer;
+}
+.nh-dir-tab:hover { border-color: var(--acc-b); color: var(--acc-2); }
+.nh-dir-tab.nh-is-active { background: var(--acc-t); border-color: var(--acc-b); color: var(--acc); font-weight: 600; }
+/* Ganti tab = state lokal: panel masuk via opacity/translate, NOL inline style. */
+@keyframes nh-dir-tab-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.nh-dir-tab-panel { animation: nh-dir-tab-in 0.18s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .nh-dir-tab-panel { animation: none; }
+}
+/* Tombol Detail per baris artikel — link ke `/app/kb/$id` (Hapus tetap ada). */
+.nh-dir-detail-btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 @media (max-width: 900px) {
   .pt-request-detail-grid { grid-template-columns: minmax(0, 1fr); }
