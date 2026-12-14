@@ -195,17 +195,18 @@ const DESK_LOADER_KEY = "desk" as const;
  * create nyata (`createOrganization` + reuse `createAppAction`).
  */
 const page = (...args: Parameters<typeof resourcePage>) => {
-  const [title, resourceKey, section, forms, description, chrome] = args;
+  const [title, resourceKey, section, forms, description, chrome, sharedHeader] = args;
   if (!resourceKey || !resourceKey.trim()) {
     throw new Error(`Loader kosong untuk halaman "${title}"`);
   }
-  return resourcePage(title, resourceKey, section, forms, description, chrome);
+  return resourcePage(title, resourceKey, section, forms, description, chrome, sharedHeader);
 };
 
 const appContacts = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/contacts",
-  component: page("Kontak", "contacts", "Nathara HelpDesk", CONTACT_FORMS, undefined, "modal-per-row"),
+  // Header bersama: eyebrow hilang, judul/sub kiri + tombol kanan.
+  component: page("Kontak", "contacts", "Nathara HelpDesk", CONTACT_FORMS, undefined, "modal-per-row", true),
 });
 const appContactId = createRoute({
   getParentRoute: () => appLayout,
@@ -215,7 +216,8 @@ const appContactId = createRoute({
 const appKb = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/kb",
-  component: page("Basis Pengetahuan", "kb", "Nathara HelpDesk", KB_FORMS, undefined, "modal-per-row"),
+  // Header bersama: eyebrow hilang, judul/sub kiri + tombol kanan.
+  component: page("Basis Pengetahuan", "kb", "Nathara HelpDesk", KB_FORMS, undefined, "modal-per-row", true),
 });
 const appKbId = createRoute({
   getParentRoute: () => appLayout,
@@ -225,7 +227,8 @@ const appKbId = createRoute({
 const appOrganizations = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/organizations",
-  component: page("Organisasi", "organizations", "Nathara HelpDesk", ORGANIZATION_FORMS, undefined, "modal-per-row"),
+  // Header bersama: eyebrow hilang, judul/sub kiri + tombol kanan.
+  component: page("Organisasi", "organizations", "Nathara HelpDesk", ORGANIZATION_FORMS, undefined, "modal-per-row", true),
 });
 const appOrganizationId = createRoute({
   getParentRoute: () => appLayout,
@@ -255,6 +258,7 @@ const appDesk = createRoute({
       resourceKey={DESK_LOADER_KEY}
       forms={[...DESK_CREATE_FORMS, ...DESK_ROW_FORMS]}
       chrome="modal-per-row"
+      sharedHeader
       renderData={(value, rowActions) => (
         <DeskDataView value={value} rowActions={rowActions} />
       )}

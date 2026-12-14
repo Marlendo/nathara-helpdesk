@@ -4,6 +4,7 @@ import { getLoader } from "../lib/api";
 import { ActionForm, resolveBind, type FormSpec } from "./ActionForm";
 import { DataView, type Row, type RowAction } from "./DataView";
 import { Modal } from "./Modal";
+import { SharedPageHeader } from "./SharedPageHeader";
 
 type Payload = { key?: string; data?: unknown; redirect?: string; error?: { message?: string } };
 
@@ -62,6 +63,12 @@ export type ResourcePageProps = {
    * `rowActions` dan modal-per-row TIDAK berubah.
    */
   renderData?: (value: unknown, rowActions: Record<string, RowAction[]>) => ReactNode;
+  /**
+   * Opsi header bersama (4 halaman: desk/contacts/organizations/kb). Bila true,
+   * eyebrow dan `.nh-inbox-head` diganti `SharedPageHeader` — judul + sub kiri,
+   * tombol create kanan. Rute lain memakai header generik apa adanya.
+   */
+  sharedHeader?: boolean;
 };
 
 /**
@@ -81,6 +88,7 @@ export function ResourcePage({
   paramNames = ["id", "slug", "number"],
   chrome = "generic",
   renderData,
+  sharedHeader = false,
 }: ResourcePageProps) {
   const navigate = useNavigate();
   const search = useLocation({ select: (l) => l.searchStr });
@@ -162,26 +170,36 @@ export function ResourcePage({
     rowActions[form.table] = bucket;
   }
 
+  // Tombol create dipakai dua-duanya: header generik (rute lain) dan header
+  // bersama (4 halaman). Satu sumber render agar perilaku modal tidak beda.
+  const createButtons = createForms.map((form) => (
+    <button
+      key={`${form.domain}/${form.name}`}
+      type="button"
+      className="nh-btn nh-btn-primary"
+      onClick={() => setActive({ form, title: modalTitle(form, true), create: true })}
+    >
+      {form.buttonLabel ?? `+ ${form.title}`}
+    </button>
+  ));
+
   return (
     <section className="nh-page nh-resource">
-      <div className={hasCreateButton ? "nh-inbox-head" : undefined}>
-        <p className="nh-eyebrow">{section ?? "Nathara HelpDesk"}</p>
-        <h1>{title}</h1>
-        {description ? <p className="nh-muted">{description}</p> : null}
-        {hasCreateButton ? <span className="nh-head-spacer" /> : null}
-        {createForms.map((form) => (
-          <button
-            key={`${form.domain}/${form.name}`}
-            type="button"
-            className="nh-btn nh-btn-primary"
-            onClick={() =>
-              setActive({ form, title: modalTitle(form, true), create: true })
-            }
-          >
-            {form.buttonLabel ?? `+ ${form.title}`}
-          </button>
-        ))}
-      </div>
+      {sharedHeader ? (
+        <SharedPageHeader
+          title={title}
+          description={description}
+          actions={createButtons.length ? createButtons : undefined}
+        />
+      ) : (
+        <div className={hasCreateButton ? "nh-inbox-head" : undefined}>
+          <p className="nh-eyebrow">{section ?? "Nathara HelpDesk"}</p>
+          <h1>{title}</h1>
+          {description ? <p className="nh-muted">{description}</p> : null}
+          {hasCreateButton ? <span className="nh-head-spacer" /> : null}
+          {createButtons}
+        </div>
+      )}
       {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
 
       {payload?.redirect ? (
@@ -255,6 +273,7 @@ export function resourcePage(
   forms?: FormSpec[],
   description?: string,
   chrome?: ResourceChrome,
+  sharedHeader?: boolean,
 ) {
   return () => (
     <ResourcePage
@@ -264,6 +283,7 @@ export function resourcePage(
       resourceKey={resourceKey}
       forms={forms}
       chrome={chrome}
+      sharedHeader={sharedHeader}
     />
   );
 }

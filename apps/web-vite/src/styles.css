@@ -309,40 +309,30 @@ h1, h2, h3, p { margin-top: 0; }
 }
 .nh-desk-tab:hover { border-color: var(--acc-b); color: var(--acc-2); }
 .nh-desk-tab.nh-is-active { background: var(--acc-t); border-color: var(--acc-b); color: var(--acc); font-weight: 600; }
-/* Header kartu `/app/desk`: eyebrow disembunyikan, judul + sub terpusat,
-   tombol "+ Tambah layanan" tetap kanan. Scope ketat via `:has(.nh-desk-tabs)`
-   agar 40+ rute ResourcePage lain tidak berubah. NOL inline style (CSP). */
-.nh-resource:has(.nh-desk-tabs) > .nh-inbox-head {
-  position: relative;
-  flex-direction: column;
+/* Header kartu BERSAMA — 4 halaman: /app/desk, /app/contacts,
+   /app/organizations, /app/kb (lihat SharedPageHeader.tsx).
+   Eyebrow TIDAK dirender; judul + sub rata kiri, tombol primer rata kanan
+   (flex row space-between). Di layar <=640px tombol turun ke bawah supaya
+   tidak tabrakan dengan judul. Scope ketat via kelas `.nh-page-head-shared`
+   yang hanya dipakai 4 rute itu — 40+ rute ResourcePage lain tak tersentuh.
+   NOL inline style (CSP `style-src 'self'`). */
+.nh-page-head-shared {
+  display: flex;
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  text-align: center;
-  padding: 18px 20px;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
 }
-.nh-resource:has(.nh-desk-tabs) > .nh-inbox-head .nh-eyebrow,
-.nh-resource:has(.nh-desk-tabs) > .nh-inbox-head .nh-head-spacer {
-  display: none;
-}
-.nh-resource:has(.nh-desk-tabs) > .nh-inbox-head h1 {
-  margin: 0;
-}
-.nh-resource:has(.nh-desk-tabs) > .nh-inbox-head p.nh-muted {
-  margin: 0;
-}
-.nh-resource:has(.nh-desk-tabs) > .nh-inbox-head .nh-btn-primary {
-  position: absolute;
-  right: 20px;
-  top: 50%;
-  transform: translateY(-50%);
-}
+.nh-page-head-shared-copy { min-width: 0; }
+.nh-page-head-shared-copy h1 { margin: 0; }
+.nh-page-head-shared-copy p.nh-muted { margin: 4px 0 0; }
+.nh-page-head-shared-actions { flex: none; display: flex; gap: 8px; }
 @media (max-width: 640px) {
-  .nh-resource:has(.nh-desk-tabs) > .nh-inbox-head .nh-btn-primary {
-    position: static;
-    transform: none;
-    margin-top: 12px;
-  }
+  .nh-page-head-shared { flex-direction: column; align-items: flex-start; }
+  .nh-page-head-shared-actions { margin-top: 12px; }
 }
 .nh-activity { flex: none; width: 60px; text-align: right; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .nh-empty {
