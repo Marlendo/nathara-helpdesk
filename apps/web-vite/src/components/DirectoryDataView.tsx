@@ -96,7 +96,9 @@ function gunakanSelected() {
 }
 
 function aksiRow(actions: RowAction[], row: Row, label?: (action: RowAction) => string) {
-  return actions.map((action) => (
+  // Addendum 0022: aksi bersyarat (Terbitkan/Nonaktifkan) hanya dirender bila
+  // predicate `hidden` mengizinkan status baris ini.
+  return actions.filter((a) => !a.hidden?.(row)).map((action) => (
     <button
       key={action.key}
       type="button"
@@ -476,7 +478,8 @@ export function ArticleDetailView({ value }: { value: unknown }) {
     );
   }
 
-  const status = lencanaArtikel(ambil(article, "status"));
+  const statusMentah = String(ambil(article, "status") ?? "");
+  const status = lencanaArtikel(statusMentah);
   const kategoriId = String(ambil(article, "category_id", "categoryId") ?? "");
 
   return (
@@ -485,6 +488,10 @@ export function ArticleDetailView({ value }: { value: unknown }) {
         <h2 className="nh-dir-detail-title">{COPY.detailArtikel}</h2>
         <a className="nh-linklike" href="/app/kb">Kembali ke daftar artikel</a>
       </div>
+      {/* Addendum 0022 — hint status; tombol aksi ada di form inline di bawah. */}
+      <p className="nh-note">
+        {statusMentah === "published" ? COPY.artikelPublishedHint : COPY.artikelDraftHint}
+      </p>
       <DetailFields
         items={[
           { label: "Judul", value: teks(ambil(article, "title")) },
@@ -543,7 +550,12 @@ export function KbDataView({ value, rowActions }: DirectoryDataViewProps) {
       {/* `key={tab}` memasang ulang panel agar animasi masuk berjalan tiap ganti tab. */}
       <div className="nh-dir-tab-panel" key={tab}>
         {tab === "articles" ? (
-          <div className="nh-table-wrap">
+          <>
+            {/* Addendum 0022 — hint hanya bila ada Draf yang belum terbit. */}
+            {artikel.some((a) => String(ambil(a, "status") ?? "") === "draft") ? (
+              <p className="nh-note">{COPY.artikelDraftHint}</p>
+            ) : null}
+            <div className="nh-table-wrap">
             <table className="nh-data-table">
               <thead>
                 <tr>
@@ -590,7 +602,8 @@ export function KbDataView({ value, rowActions }: DirectoryDataViewProps) {
                 )}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         ) : (
           <div className="nh-table-wrap">
             <table className="nh-data-table">

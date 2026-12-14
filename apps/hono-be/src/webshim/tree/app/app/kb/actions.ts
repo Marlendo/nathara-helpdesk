@@ -143,6 +143,57 @@ export async function saveArticle(formData: FormData) {
   redirect(`/app/kb/${created!.id}`);
 }
 
+/**
+ * Addendum 0022 — Terbitkan / Nonaktifkan artikel.
+ *
+ * HANYA status yang berubah: body TIDAK pernah ditulis ulang dari FormData
+ * (payload loader memotong string > 2000 karakter, resources.ts:100). Tombol
+ * baris/detail tidak boleh memakai `saveArticle intent=publish` karena action
+ * itu mewajibkan title+body+category dan menimpa body_html — risiko artikel
+ * panjang terbit dalam keadaan terpotong.
+ *
+ * Guard tetap A1: `requireManager()` → `requireAgent()` mengecek
+ * admin/HELPDESK lalu role lokal owner/admin. Semua kegagalan mengembalikan
+ * `{ ok: false, code }` agar FE merender toast MERAH, bukan toast hijau palsu.
+ */
+export async function setArticleStatus(formData: FormData) {
+  const { tenant } = await requireManager();
+  const articleId = String(formData.get("articleId") ?? "");
+  const target = String(formData.get("targetStatus") ?? "");
+  if (!articleId || (target !== "published" && target !== "draft")) {
+    return { ok: false as const, code: "invalid-status" };
+  }
+
+  const [existing] = await db
+    .select()
+    .from(kbArticles)
+    .where(and(eq(kbArticles.tenantId, tenant.id), eq(kbArticles.id, articleId)));
+  if (!existing) return { ok: false as const, code: "not-found" };
+  if (existing.status === target) return { ok: false as const, code: "no-change" };
+
+  const patch: Partial<typeof kbArticles.$inferInsert> = {
+    status: target,
+    updatedAt: new Date(),
+  };
+  // Draf tertunda (published + draft_body_html) dipromosikan tepat sekali.
+  // Juga saat Nonaktifkan: mencegah draft_body_html basi "hidup lagi" saat
+  // artikel Terbit kembali (saveArticle cabang draft hanya berlaku saat published).
+  if (existing.draftBodyHtml !== null) {
+    patch.bodyHtml = existing.draftBodyHtml;
+    patch.draftBodyHtml = null;
+  }
+  // first-published dipertahankan, sama seperti saveArticle:100 dan API PATCH.
+  if (target === "published") patch.publishedAt = existing.publishedAt ?? new Date();
+
+  await db
+    .update(kbArticles)
+    .set(patch)
+    .where(and(eq(kbArticles.tenantId, tenant.id), eq(kbArticles.id, articleId)));
+  revalidatePath("/app/kb");
+  revalidatePath(`/app/kb/${articleId}`);
+  return { ok: true as const, status: target };
+}
+
 export async function deleteArticle(formData: FormData) {
   const { tenant } = await requireManager();
   const articleId = String(formData.get("articleId") ?? "");

@@ -168,6 +168,33 @@ export const KB_FORMS = [
     successMessage: "Artikel dihapus.",
     failureMessage: "Artikel gagal dihapus. Coba lagi.",
   }),
+  // Addendum 0022 — status-only (JANGAN pakai saveArticle intent=publish:
+  // loader memotong body > 2000 karakter → risiko artikel terbit terpotong).
+  // Field bernama `targetStatus`, BUKAN `status`, agar hidden field tidak
+  // terisi status LAMA baris (ActionForm.initialFor, addendum 0022 R2).
+  form("kb", "setArticleStatus", "Terbitkan artikel", [
+    f("articleId", { type: "hidden", bind: "id" }),
+    f("targetStatus", { type: "hidden", value: "published" }),
+  ], {
+    table: "kbArticles",
+    rowLabel: "Terbitkan",
+    submit: "Terbitkan",
+    visibleWhen: { path: "status", equals: "draft" },
+    successMessage: "Artikel diterbitkan.",
+    failureMessage: "Artikel gagal diterbitkan. Coba lagi.",
+  }),
+  form("kb", "setArticleStatus", "Nonaktifkan artikel", [
+    f("articleId", { type: "hidden", bind: "id" }),
+    f("targetStatus", { type: "hidden", value: "draft" }),
+  ], {
+    table: "kbArticles",
+    rowLabel: "Nonaktifkan",
+    submit: "Nonaktifkan",
+    confirm: true,
+    visibleWhen: { path: "status", equals: "published" },
+    successMessage: "Artikel dinonaktifkan.",
+    failureMessage: "Artikel gagal dinonaktifkan. Coba lagi.",
+  }),
 ];
 
 /**
@@ -197,6 +224,27 @@ export const KB_ARTICLE_FORMS = [
   ], {
     successMessage: COPY.artikelTersimpan,
     failureMessage: "Artikel gagal disimpan. Coba lagi.",
+  }),
+  // Addendum 0022 — tombol sama di halaman detail. Status dibaca dari payload
+  // loader (`article.status`), ID dari `article.id`; NOL body dikirim ulang.
+  form("kb", "setArticleStatus", "Terbitkan artikel", [
+    f("articleId", { type: "hidden", bind: "article.id" }),
+    f("targetStatus", { type: "hidden", value: "published" }),
+  ], {
+    submit: "Terbitkan",
+    visibleWhen: { path: "article.status", equals: "draft" },
+    successMessage: "Artikel diterbitkan.",
+    failureMessage: "Artikel gagal diterbitkan. Coba lagi.",
+  }),
+  form("kb", "setArticleStatus", "Nonaktifkan artikel", [
+    f("articleId", { type: "hidden", bind: "article.id" }),
+    f("targetStatus", { type: "hidden", value: "draft" }),
+  ], {
+    submit: "Nonaktifkan",
+    confirm: true,
+    visibleWhen: { path: "article.status", equals: "published" },
+    successMessage: "Artikel dinonaktifkan.",
+    failureMessage: "Artikel gagal dinonaktifkan. Coba lagi.",
   }),
 ];
 

@@ -17,6 +17,8 @@ export type RowAction = {
   label: string;
   tone?: "dang";
   onClick: (row: Row) => void;
+  /** Addendum 0022: tombol disembunyikan bila predicate mengembalikan true. */
+  hidden?: (row: Row) => boolean;
 };
 
 function isObject(value: unknown): value is Row {
@@ -66,7 +68,7 @@ export function DataTable({ rows, actions }: { rows: Row[]; actions?: RowAction[
               ))}
               {hasActions ? (
                 <td className="nh-row-actions">
-                  {actions?.map((action) => (
+                  {actions?.filter((a) => !a.hidden?.(row)).map((action) => (
                     <button
                       key={action.key}
                       type="button"

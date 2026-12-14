@@ -8,7 +8,12 @@ import {
   petaKategori,
   tanggal,
 } from "./directory-list";
-import { KB_FORMS, CONTACT_FORMS, ORGANIZATION_FORMS } from "../pages/forms";
+import {
+  KB_FORMS,
+  KB_ARTICLE_FORMS,
+  CONTACT_FORMS,
+  ORGANIZATION_FORMS,
+} from "../pages/forms";
 import { isCreateForm } from "../components/ResourcePage";
 
 describe("ambil — alias snake_case & camelCase", () => {
@@ -144,5 +149,58 @@ describe("Form 0021 — ID baris hidden, kategori select nama, validasi inline",
       const baris = KB_FORMS.find((f) => f.name === name)!;
       expect(isCreateForm(baris)).toBe(false);
     }
+  });
+});
+
+describe("Form 0022 — Terbitkan / Nonaktifkan (status-only, anti truncasi)", () => {
+  const statusForms = (forms: typeof KB_FORMS) =>
+    forms.filter((f) => f.name === "setArticleStatus");
+
+  it("baris: tepat 2 aksi, targetStatus hidden (BUKAN status), visibleWhen berpasangan", () => {
+    const forms = statusForms(KB_FORMS);
+    expect(forms).toHaveLength(2);
+    for (const form of forms) {
+      expect(form.table).toBe("kbArticles");
+      expect(isCreateForm(form)).toBe(false);
+      expect(form.fields.find((f) => f.name === "articleId")).toMatchObject({
+        type: "hidden",
+        bind: "id",
+      });
+      // R2: pakai `targetStatus` agar tidak tertimpa status lama baris.
+      expect(form.fields.some((f) => f.name === "status")).toBe(false);
+      expect(form.fields.every((f) => f.type === "hidden")).toBe(true);
+      // R1: NOL field body — action tidak pernah menulis ulang body_html.
+      expect(form.fields.some((f) => f.name === "body")).toBe(false);
+    }
+    const publish = forms.find((f) => f.visibleWhen?.equals === "draft")!;
+    const unpublish = forms.find((f) => f.visibleWhen?.equals === "published")!;
+    expect(publish.fields.find((f) => f.name === "targetStatus")?.value).toBe("published");
+    expect(publish.visibleWhen).toEqual({ path: "status", equals: "draft" });
+    expect(publish.confirm).toBeUndefined();
+    expect(unpublish.fields.find((f) => f.name === "targetStatus")?.value).toBe("draft");
+    expect(unpublish.visibleWhen).toEqual({ path: "status", equals: "published" });
+    expect(unpublish.confirm).toBe(true);
+  });
+
+  it("detail: bind article.id/article.status, tombol sama seperti baris", () => {
+    const forms = statusForms(KB_ARTICLE_FORMS);
+    expect(forms).toHaveLength(2);
+    for (const form of forms) {
+      expect(form.fields.find((f) => f.name === "articleId")).toMatchObject({
+        type: "hidden",
+        bind: "article.id",
+      });
+      expect(form.fields.some((f) => f.name === "body")).toBe(false);
+    }
+    expect(
+      forms.find((f) => f.visibleWhen?.equals === "draft")?.fields.find(
+        (f) => f.name === "targetStatus",
+      )?.value,
+    ).toBe("published");
+    expect(forms.find((f) => f.visibleWhen?.equals === "draft")?.visibleWhen).toEqual({
+      path: "article.status",
+      equals: "draft",
+    });
+    expect(forms.find((f) => f.visibleWhen?.equals === "published")?.confirm).toBe(true);
   });
 });

@@ -60,6 +60,11 @@ export type FormSpec = {
   /** Destruktif: konfirmasi di modal kecil dengan tone merah. */
   confirm?: boolean;
   /**
+   * Addendum 0022: tampil hanya bila nilai di `path` sama dengan `equals`.
+   * Row action: dievaluasi terhadap baris. Inline: terhadap payload loader.
+   */
+  visibleWhen?: { path: string; equals: string };
+  /**
    * Addendum 0019: aksi `object` multi-arg (`updateAppAction(appId, patch)`).
    * Field hidden pertama = arg 0, semua field tampil = arg 1 (objek patch).
    * Dikirim sebagai `{__args:[id, patch]}` — kontrak bridge yang sudah ada.

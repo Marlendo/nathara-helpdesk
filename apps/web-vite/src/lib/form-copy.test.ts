@@ -73,3 +73,20 @@ describe("normalizeActionResult — addendum 0018 R1 (anti toast palsu)", () => 
     expect(out.createdId).toBeUndefined();
   });
 });
+
+describe("Addendum 0022 — status artikel: anti toast hijau palsu", () => {
+  const form = { failureMessage: "Artikel gagal diterbitkan. Coba lagi." };
+
+  for (const code of ["invalid-status", "not-found", "no-change"]) {
+    it(`HTTP 200 + { ok:false, code:"${code}" } wajib toast merah`, () => {
+      const out = normalizeActionResult(http200({ ok: false, code }), form);
+      expect(out.failed).toBe(true);
+      expect(out.message).toBe(form.failureMessage);
+    });
+  }
+
+  it("{ ok:true, status } tetap hijau", () => {
+    const out = normalizeActionResult(http200({ ok: true, status: "published" }), form);
+    expect(out.failed).toBe(false);
+  });
+});

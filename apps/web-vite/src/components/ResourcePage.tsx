@@ -168,6 +168,11 @@ export function ResourcePage({
       key: `${form.domain}/${form.name}`,
       label: form.rowLabel ?? form.submit ?? form.title,
       tone: form.confirm ? "dang" : undefined,
+      // Addendum 0022: satu tombol per baris — publish hanya di Draf,
+      // nonaktifkan hanya di Terbit (R3: key sama, predicate beda).
+      hidden: form.visibleWhen
+        ? (row: Row) => resolveBind(row, form.visibleWhen!.path) !== form.visibleWhen!.equals
+        : undefined,
       onClick: (row: Row) =>
         setActive({ form, row, title: modalTitle(form, false), create: false }),
     });
@@ -232,14 +237,20 @@ export function ResourcePage({
 
       {chrome === "inline" && forms.length > 0 ? (
         <div className="nh-inline-forms">
-          {forms.map((form, i) => (
-            <ActionForm
-              key={`${form.domain}/${form.name}/${i}`}
-              form={form}
-              values={values}
-              onDone={load}
-            />
-          ))}
+          {forms
+            .filter(
+              (form) =>
+                !form.visibleWhen ||
+                resolveBind(values, form.visibleWhen.path) === form.visibleWhen.equals,
+            )
+            .map((form, i) => (
+              <ActionForm
+                key={`${form.domain}/${form.name}/${i}`}
+                form={form}
+                values={values}
+                onDone={load}
+              />
+            ))}
         </div>
       ) : null}
 

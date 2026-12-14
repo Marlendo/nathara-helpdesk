@@ -78,6 +78,12 @@ export const COPY = {
   artikelTersimpan: "Artikel tersimpan.",
   tutup: "Tutup",
 
+  // Addendum 0022 — hint status artikel (Draf tidak tampil di portal).
+  artikelDraftHint:
+    "Artikel berstatus Draf tidak tampil di portal publik. Klik Terbitkan untuk menerbitkannya.",
+  artikelPublishedHint:
+    "Artikel ini tampil di portal publik. Klik Nonaktifkan untuk menariknya.",
+
   // Fallback / loader
   loaderFail: "Data gagal dimuat. Coba muat ulang.",
   ticketNotFound: "Tiket tidak ditemukan.",

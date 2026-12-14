@@ -19,6 +19,9 @@ export const ACTION_SIGNATURES: Record<string, ActionKind> = {
   "kb/deleteArticle": "formdata",
   "kb/renameCategory": "formdata",
   "kb/deleteCategory": "formdata",
+  // Addendum 0022. Nilai eksplisit = fallback `formdata` dari bridge; tidak
+  // mengubah kontrak, hanya mendokumentasikan action baru di manifest.
+  "kb/setArticleStatus": "formdata",
   "contacts/toggleContactBlocked": "formdata",
   "contacts/createContact": "formdata",
   "contacts/mergeContacts": "formdata",
