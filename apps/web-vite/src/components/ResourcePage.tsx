@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "@tanstack/react-router";
 import { getLoader } from "../lib/api";
 import { ActionForm, resolveBind, type FormSpec } from "./ActionForm";
@@ -46,16 +46,6 @@ function modalTitle(form: FormSpec, create: boolean): string {
 
 export type ResourceChrome = "generic" | "modal-per-row" | "inline";
 
-/**
- * Tombol create tetap tampil walau action create belum ada di allowlist BE.
- * Klik membuka modal berisi pesan jelas — bukan tombol mati, dan TIDAK
- * mengirim POST ke action yang tidak ada (addendum 0017).
- */
-export type CreateFallback = {
-  label: string;
-  message: string;
-};
-
 export type ResourcePageProps = {
   title: string;
   section?: string;
@@ -66,8 +56,6 @@ export type ResourcePageProps = {
   paramNames?: readonly string[];
   /** addendum 0017: pola penempatan form. Default = generik (settings). */
   chrome?: ResourceChrome;
-  /** Fallback tombol primer bila tidak ada form create yang valid. */
-  createEmpty?: CreateFallback;
 };
 
 /**
@@ -86,7 +74,6 @@ export function ResourcePage({
   forms = [],
   paramNames = ["id", "slug", "number"],
   chrome = "generic",
-  createEmpty,
 }: ResourcePageProps) {
   const navigate = useNavigate();
   const search = useLocation({ select: (l) => l.searchStr });
@@ -96,23 +83,32 @@ export function ResourcePage({
   const [payload, setPayload] = useState<Payload | null>(null);
   const [notice, setNotice] = useState("");
   const [active, setActive] = useState<Active | null>(null);
-  const [emptyNotice, setEmptyNotice] = useState(false);
+  /** Addendum 0018: `{id}` dari create → `?selected=<id>` + detail terpilih. */
+  const selectedRef = useRef<string | null>(null);
 
-  const query = () => {
+  const query = (selected?: string | null) => {
     const q = new URLSearchParams(search);
     for (const name of paramNames) {
       const value = params[name];
       if (value) q.set(name, value);
     }
+    const id = selected ?? selectedRef.current;
+    if (id) q.set("selected", id);
     const suffix = q.toString();
     return suffix ? `?${suffix}` : "";
   };
 
-  const load = useCallback(() => {
+  const load = useCallback((selected?: string | null) => {
+    if (selected) {
+      selectedRef.current = selected;
+      const url = new URL(window.location.href);
+      url.searchParams.set("selected", selected);
+      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    }
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10000);
     setNotice("");
-    getLoader<Payload>(`/resource/${loaderKey}${query()}`, { signal: controller.signal })
+    getLoader<Payload>(`/resource/${loaderKey}${query(selected)}`, { signal: controller.signal })
       .then((res) => {
         if (res.status === 401) {
           navigate({ to: "/login" });
@@ -137,13 +133,13 @@ export function ResourcePage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaderKey, search, JSON.stringify(params), navigate]);
 
-  useEffect(load, [load]);
+  useEffect(() => { load(); }, [load]);
 
   const data = payload?.data ?? payload;
   const values = (data ?? {}) as Record<string, unknown>;
   const createForms = chrome === "modal-per-row" ? forms.filter(isCreateForm) : [];
   const rowForms = chrome === "modal-per-row" ? forms.filter((f) => !isCreateForm(f)) : [];
-  const hasCreateButton = createForms.length > 0 || Boolean(createEmpty);
+  const hasCreateButton = createForms.length > 0;
 
   const rowActions: Record<string, RowAction[]> = {};
   for (const form of rowForms) {
@@ -178,15 +174,6 @@ export function ResourcePage({
             {form.buttonLabel ?? `+ ${form.title}`}
           </button>
         ))}
-        {createEmpty && createForms.length === 0 ? (
-          <button
-            type="button"
-            className="nh-btn nh-btn-primary"
-            onClick={() => setEmptyNotice(true)}
-          >
-            {createEmpty.label}
-          </button>
-        ) : null}
       </div>
       {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
 
@@ -227,7 +214,7 @@ export function ResourcePage({
         </div>
       ) : null}
 
-      <button type="button" className="nh-btn nh-btn-secondary nh-reload" onClick={load}>
+      <button type="button" className="nh-btn nh-btn-secondary nh-reload" onClick={() => load()}>
         Muat ulang
       </button>
 
@@ -249,20 +236,6 @@ export function ResourcePage({
         </Modal>
       ) : null}
 
-      {emptyNotice && createEmpty ? (
-        <Modal title={createEmpty.label} onClose={() => setEmptyNotice(false)}>
-          <p className="nh-error" role="alert">{createEmpty.message}</p>
-          <div className="nh-form-foot">
-            <button
-              type="button"
-              className="nh-btn nh-btn-secondary"
-              onClick={() => setEmptyNotice(false)}
-            >
-              Tutup
-            </button>
-          </div>
-        </Modal>
-      ) : null}
     </section>
   );
 }
@@ -275,7 +248,6 @@ export function resourcePage(
   forms?: FormSpec[],
   description?: string,
   chrome?: ResourceChrome,
-  createEmpty?: CreateFallback,
 ) {
   return () => (
     <ResourcePage
@@ -285,7 +257,6 @@ export function resourcePage(
       resourceKey={resourceKey}
       forms={forms}
       chrome={chrome}
-      createEmpty={createEmpty}
     />
   );
 }

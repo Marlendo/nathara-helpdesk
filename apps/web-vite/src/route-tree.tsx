@@ -48,6 +48,7 @@ import {
   CONTACT_FORMS,
   DESK_APPS_FORMS,
   DESK_CONFIG_FORMS,
+  DESK_CREATE_FORMS,
   DESK_HARDWARE_FORMS,
   DESK_PEOPLE_FORMS,
   DESK_REQUEST_FORMS,
@@ -188,27 +189,15 @@ const appIndex = createRoute({
 const DESK_LOADER_KEY = "desk" as const;
 
 /**
- * Addendum 0017 — tombol primer tetap tampil walau allowlist BE belum punya
- * aksi create untuk domain ini. Klik tidak mengirim POST ke action kosong;
- * modal menjelaskan kondisi tersebut dan tetap menawarkan tombol Tutup.
+ * Addendum 0018 — fallback pesan_create DIHAPUS. Kedua rute kini memakai form
+ * create nyata (`createOrganization` + reuse `createAppAction`).
  */
-const DESK_CREATE_FALLBACK = {
-  label: "Tambah layanan",
-  message:
-    "Pembuatan layanan belum dapat dilakukan: aksi create belum tersedia di server HelpDesk. Hubungi administrator untuk mengaktifkannya. Untuk sementara, gunakan tombol Aksi pada baris untuk mengubah data yang sudah ada.",
-} as const;
-const ORG_CREATE_FALLBACK = {
-  label: "Tambah organisasi",
-  message:
-    "Pembuatan organisasi belum dapat dilakukan: aksi create belum tersedia di server HelpDesk. Hubungi administrator untuk mengaktifkannya. Untuk sementara, gunakan tombol Aksi pada baris untuk mengubah data yang sudah ada.",
-} as const;
-
 const page = (...args: Parameters<typeof resourcePage>) => {
-  const [title, resourceKey, section, forms, description, chrome, createEmpty] = args;
+  const [title, resourceKey, section, forms, description, chrome] = args;
   if (!resourceKey || !resourceKey.trim()) {
     throw new Error(`Loader kosong untuk halaman "${title}"`);
   }
-  return resourcePage(title, resourceKey, section, forms, description, chrome, createEmpty);
+  return resourcePage(title, resourceKey, section, forms, description, chrome);
 };
 
 const appContacts = createRoute({
@@ -234,7 +223,7 @@ const appKbId = createRoute({
 const appOrganizations = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/organizations",
-  component: page("Organisasi", "organizations", "Nathara HelpDesk", ORGANIZATION_FORMS, undefined, "modal-per-row", ORG_CREATE_FALLBACK),
+  component: page("Organisasi", "organizations", "Nathara HelpDesk", ORGANIZATION_FORMS, undefined, "modal-per-row"),
 });
 const appOrganizationId = createRoute({
   getParentRoute: () => appLayout,
@@ -251,7 +240,7 @@ const appReports = createRoute({
 const appDesk = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/desk",
-  component: page("Desk", DESK_LOADER_KEY, "Nathara HelpDesk", DESK_REQUEST_FORMS, undefined, "modal-per-row", DESK_CREATE_FALLBACK),
+  component: page("Desk", DESK_LOADER_KEY, "Nathara HelpDesk", [...DESK_CREATE_FORMS, ...DESK_REQUEST_FORMS], undefined, "modal-per-row"),
 });
 const appDeskApps = createRoute({
   getParentRoute: () => appLayout,

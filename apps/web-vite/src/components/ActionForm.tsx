@@ -5,6 +5,7 @@ import {
   COPY,
   fileError,
   focusFirstError,
+  normalizeActionResult,
   type FieldErrors,
 } from "../lib/form-copy";
 import { useToast } from "./ToastStack";
@@ -39,6 +40,10 @@ export type FormSpec = {
   /** Toast copy — verbatim from addendum 0017 §5. */
   successMessage?: string;
   failureMessage?: string;
+  /** Addendum 0018: copy aman bila BE menolak karena izin (desk manage). */
+  permissionMessage?: string;
+  /** Addendum 0018: auto-seleksi detail dari `{ id }` (organisasi baru). */
+  selectCreated?: boolean;
   /** Destruktif: konfirmasi di modal kecil dengan tone merah. */
   confirm?: boolean;
 };
@@ -97,7 +102,8 @@ export function ActionForm({
 }: {
   form: FormSpec;
   values: Record<string, unknown>;
-  onDone: () => void;
+  /** Dipanggil setelah sukses; `createdId` dari `{id}` dipakai untuk `?selected=`. */
+  onDone: (createdId?: string) => void;
   onCancel?: () => void;
   row?: Record<string, unknown>;
   hideTitle?: boolean;
@@ -175,10 +181,13 @@ export function ActionForm({
 
     void send.then((res) => {
       setBusy(false);
-      if (!res.ok) {
-        const failure = form.failureMessage ?? COPY.genericFail;
-        setMessage(failure);
-        toast(failure, "dang");
+      // R1: HTTP 200 + `result.ok === false` (DeskActionResult) HARUS merah.
+      const outcome = normalizeActionResult(res, form);
+      if (outcome.failed) {
+        setMessage(outcome.message);
+        const field = outcome.field;
+        if (field) setFieldErrors((prev) => ({ ...prev, [field]: outcome.message }));
+        toast(outcome.message, "dang");
         return;
       }
       setMessage("");
@@ -186,7 +195,7 @@ export function ActionForm({
       setSummary("");
       formRef.current?.reset();
       toast(form.successMessage ?? COPY.genericOk, "ok");
-      onDone();
+      onDone(outcome.createdId);
       if (res.redirect) window.location.assign(res.redirect);
       else onCancel?.();
     });

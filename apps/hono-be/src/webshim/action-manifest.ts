@@ -27,6 +27,7 @@ export const ACTION_SIGNATURES: Record<string, ActionKind> = {
   "organizations/removeOrgDomain": "formdata",
   "organizations/toggleOrgSharedTickets": "formdata",
   "organizations/updateOrgNotes": "formdata",
+  "organizations/createOrganization": "formdata",
   "desk-apps/createAppAction": "object",
   "desk-apps/updateAppAction": "object",
   "desk-apps/setTiersAction": "object",

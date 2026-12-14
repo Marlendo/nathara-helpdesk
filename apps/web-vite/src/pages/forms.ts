@@ -3,6 +3,7 @@
  * the original `formData.get("…")` calls — the BE action bridge is unchanged.
  */
 import type { FieldSpec, FormSpec } from "../components/ActionForm";
+import { COPY } from "../lib/form-copy";
 
 const f = (name: string, opts: Partial<FieldSpec> = {}): FieldSpec => ({ name, ...opts });
 const form = (
@@ -72,6 +73,17 @@ export const CONTACT_FORMS = [
 ];
 
 export const ORGANIZATION_FORMS = [
+  // Addendum 0018 — form create nyata (tanpa bind/ID → isCreateForm = true).
+  form("organizations", "createOrganization", "Organisasi baru", [
+    f("name", { label: "Nama", required: true }),
+    f("domain", { label: "Domain (opsional)" }),
+    f("notes", { label: "Catatan", type: "textarea" }),
+  ], {
+    buttonLabel: "+ Organisasi",
+    successMessage: COPY.orgSaved,
+    failureMessage: COPY.orgFail,
+    selectCreated: true,
+  }),
   form("organizations", "addOrgDomain", "Tambah domain", [
     f("organizationId", { type: "hidden", bind: "detail.organization.id" }),
     f("domain", { label: "Domain", required: true }),
@@ -168,6 +180,24 @@ export const DESK_APPS_FORMS = [
     f("name", { label: "Nama", required: true }),
     f("category", { label: "Kategori", required: true }),
   ]),
+];
+
+/**
+ * Addendum 0018 — tombol "+ Tambah layanan" di `/app/desk`.
+ * REUSE `createAppAction` yang sudah ada (guard manage:true, visible:false).
+ * Sengaja dipisah dari `DESK_REQUEST_FORMS` (3 aksi baris) agar rute
+ * `/app/desk/requests` tidak ikut mendapat tombol create.
+ */
+export const DESK_CREATE_FORMS = [
+  form("desk-apps", "createAppAction", "Layanan baru", [
+    f("name", { label: "Nama", required: true }),
+    f("category", { label: "Kategori", required: true }),
+  ], {
+    buttonLabel: "+ Tambah layanan",
+    successMessage: COPY.serviceSaved,
+    failureMessage: COPY.serviceFail,
+    permissionMessage: COPY.catalogPermission,
+  }),
 ];
 
 export const DESK_CONFIG_FORMS = [

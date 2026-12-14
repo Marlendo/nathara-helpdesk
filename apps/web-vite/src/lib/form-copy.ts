@@ -38,6 +38,15 @@ export const COPY = {
   genericFail: "Aksi gagal. Coba lagi.",
   genericOk: "Tersimpan.",
 
+  // Addendum 0018 — create organisasi / layanan (SSOT §7.3).
+  orgSaved: "Organisasi tersimpan.",
+  orgFail: "Organisasi gagal disimpan. Coba lagi.",
+  serviceSaved: "Layanan tersimpan.",
+  serviceFail: "Layanan gagal disimpan. Coba lagi.",
+  orgDuplicate: "Organisasi dengan nama ini sudah ada.",
+  catalogPermission: "Anda tidak memiliki izin untuk menambah layanan.",
+  accessDenied: "Akses ditolak — hubungi admin HelpDesk.",
+
   // Desk approvals
   permission: "Anda tidak memiliki izin untuk memutus permintaan ini.",
   decisionFail: "Keputusan gagal disimpan. Coba lagi.",
@@ -120,4 +129,91 @@ export function focusFirstError(errors: FieldErrors, form: HTMLFormElement | nul
   if (!first || !form) return;
   const element = form.elements.namedItem(first);
   if (element instanceof HTMLElement) element.focus();
+}
+
+/* -------------------------------------------------------------------------- */
+/* Addendum 0018 — normalisasi hasil aksi (anti "toast palsu", R1)             */
+/* -------------------------------------------------------------------------- */
+
+/** Bentuk minimal `ActionResult` dari `lib/api.ts` — sengaja tidak impor modul FE. */
+export type ActionLike = {
+  ok: boolean;
+  status?: number;
+  result?: unknown;
+  error?: { code?: string; message?: string } | null;
+  redirect?: string;
+};
+
+export type ActionFormCopy = {
+  failureMessage?: string;
+  permissionMessage?: string;
+  /** Hanya form yang menghendaki auto-seleksi detail dari `{ id }`. */
+  selectCreated?: boolean;
+};
+
+export type NormalizedAction = {
+  /** true = wajib toast merah, false = toast hijau. */
+  failed: boolean;
+  /** Copy aman yang sudah terdaftar — NEVER teks error mentah dari BE. */
+  message: string;
+  /** Field yang harus menerima pesan itu secara inline (bila ada). */
+  field?: string;
+  /** `{ id }` dari aksi create — dipakai FE untuk `?selected=`. */
+  createdId?: string;
+};
+
+/**
+ * `createAppAction` mengembalikan `DeskActionResult` di DALAM HTTP 200:
+ * `{ ok: true, result: { ok: false, error: "…" } }`. `res.ok` HTTP saja
+ * salah membacanya sebagai sukses. Semua aksi lain (FormData) tidak terkena.
+ *
+ * Pesan dari BE tidak pernah ditampilkan apa-adanya: hanya kode yang dikenal
+ * yang dipetakan ke copy SSOT, sisanya jatuh ke `failureMessage` form.
+ */
+const PERMISSION_RE =
+  /admin|administrat|adminisztr|owner|permission|izin|catalog|catalogue|katalog|katalóg|luettelo|διαχειριστ|администратор|каталог/i;
+
+export function normalizeActionResult(
+  res: ActionLike,
+  form: ActionFormCopy = {},
+): NormalizedAction {
+  const failure = form.failureMessage ?? COPY.genericFail;
+
+  // HTTP-level gagal (401/403/500 jaringan) — bridge mengirim `{error:{code,message}}`.
+  if (!res.ok || (res.status ?? 200) >= 400) {
+    return {
+      failed: true,
+      message: res.status === 403 ? COPY.accessDenied : failure,
+    };
+  }
+
+  const result = res.result;
+  if (result && typeof result === "object") {
+    const obj = result as { ok?: unknown; code?: unknown; error?: unknown; id?: unknown };
+
+    // R1: gagal-logis di balik HTTP 200.
+    if (obj.ok === false) {
+      const code = typeof obj.code === "string" ? obj.code : "";
+      const raw = typeof obj.error === "string" ? obj.error : "";
+      if (code === "duplicate-name") {
+        return { failed: true, message: COPY.orgDuplicate, field: "name" };
+      }
+      if (code === "invalid-domain") {
+        return { failed: true, message: COPY.domainInvalid, field: "domain" };
+      }
+      if (code === "invalid-name") {
+        return { failed: true, message: COPY.namaRequired, field: "name" };
+      }
+      if (form.permissionMessage && PERMISSION_RE.test(raw)) {
+        return { failed: true, message: form.permissionMessage };
+      }
+      return { failed: true, message: failure };
+    }
+
+    if (form.selectCreated && typeof obj.id === "string" && obj.id) {
+      return { failed: false, message: "", createdId: obj.id };
+    }
+  }
+
+  return { failed: false, message: "" };
 }
