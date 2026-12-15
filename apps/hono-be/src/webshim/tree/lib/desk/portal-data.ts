@@ -34,6 +34,10 @@ import {
   type Tx,
 } from "@openhelpdesk/db";
 import { getDeskConfig, type DeskConfig } from "@/lib/desk";
+import { catalogueView, type CatalogueApp, type CatalogueTier } from "./catalogue-view";
+
+/** Dipakai komponen portal; tetap diekspor dari modul ini untuk kompatibilitas. */
+export type { CatalogueApp, CatalogueTier } from "./catalogue-view";
 
 export type RequestState =
   | "awaiting_manager"
@@ -169,33 +173,26 @@ function effectiveKind(c: { kind: ConnectorKindName; status: string } | null | u
 
 /* ---------- SD-E1 — catalogue ---------- */
 
-export type CatalogueTier = { id: string; name: string; monthlyCostCents: number; privileged: boolean };
-
-export type CatalogueApp = {
-  id: string;
-  name: string;
-  category: string;
-  description: string;
-  iconKey: string | null;
-  logoUrl: string | null;
-  color: string | null;
-  ownerName: string | null;
-  tiers: CatalogueTier[];
-  /** Badge: 0 immediate, 1 or 2 approvals. */
-  levels: number;
-  /** The person already holds it. */
-  held: boolean;
-  /** An open request exists for it. */
-  pending: boolean;
-};
-
+/**
+ * Katalog tampil untuk SEMUA user SSO portal yang sudah terdaftar, termasuk
+ * yang belum punya baris `app.people` (provision P1 hanya menulis `app.users`).
+ * `personId = ""` diperlakukan sebagai "tanpa relasi people": query uuid
+ * dilewati, group/grant/approval dianggap kosong, tetapi aplikasi `visible`
+ * tetap dikembalikan. Identitas (anon 401 / sub-email 403) sudah dijaga guard
+ * P1 di `middlewares/auth.ts` — MODUL INI TIDAK MEMBERI AKSES, hanya menampil.
+ */
 export async function portalCatalogue(tenantId: string, personId: string): Promise<CatalogueApp[]> {
   return withTenant(tenantId, async (tx) => {
-    const [me] = await tx
-      .select({ id: people.id, managerId: people.managerId, department: people.department })
-      .from(people)
-      .where(eq(people.id, personId));
-    if (!me) return [];
+    const linked = !!personId;
+    const me = linked
+      ? (
+          await tx
+            .select({ managerId: people.managerId, department: people.department })
+            .from(people)
+            .where(eq(people.id, personId))
+        )[0]
+      : undefined;
+
     const apps = await tx
       .select()
       .from(deskApps)
@@ -222,54 +219,41 @@ export async function portalCatalogue(tenantId: string, personId: string): Promi
       .innerJoin(peopleGroups, eq(peopleGroups.id, deskAppAutoGroups.groupId))
       .where(inArray(deskAppAutoGroups.appId, appIds));
     const memberOf = new Set(
-      (
-        await tx
-          .select({ groupId: peopleGroupMembers.groupId })
-          .from(peopleGroupMembers)
-          .where(eq(peopleGroupMembers.personId, personId))
-      ).map((m) => m.groupId),
+      linked
+        ? (
+            await tx
+              .select({ groupId: peopleGroupMembers.groupId })
+              .from(peopleGroupMembers)
+              .where(eq(peopleGroupMembers.personId, personId))
+          ).map((m) => m.groupId)
+        : [],
     );
-    const inAuto = (appId: string) =>
-      autoRows.some(
-        (g) =>
-          g.appId === appId &&
-          (memberOf.has(g.groupId) ||
-            g.kind === "everyone" ||
-            (me.department != null && g.kind === `department:${me.department}`)),
-      );
 
-    const grants = await tx
-      .select({ appId: accessGrants.appId })
-      .from(accessGrants)
-      .where(and(eq(accessGrants.personId, personId), isNull(accessGrants.revokedAt)));
+    // Jangan pernah mengirim "" ke kolom uuid: viewer tanpa `people` tidak
+    // punya grant/request, jadi hasilnya memang himpunan kosong.
+    const grants = linked
+      ? await tx
+          .select({ appId: accessGrants.appId })
+          .from(accessGrants)
+          .where(and(eq(accessGrants.personId, personId), isNull(accessGrants.revokedAt)))
+      : [];
     const held = new Set(grants.map((g) => g.appId));
-    const open = await tx
-      .select({ appId: accessRequests.appId })
-      .from(accessRequests)
-      .where(and(eq(accessRequests.personId, personId), inArray(accessRequests.state, OPEN_STATES)));
+    const open = linked
+      ? await tx
+          .select({ appId: accessRequests.appId })
+          .from(accessRequests)
+          .where(and(eq(accessRequests.personId, personId), inArray(accessRequests.state, OPEN_STATES)))
+      : [];
     const pending = new Set(open.map((r) => r.appId));
 
-    return apps.map((a) => {
-      let levels = a.approvalLevels;
-      if (levels > 0 && inAuto(a.id)) levels = 0;
-      // Level 2 with a manager who owns the app: one approval covers both.
-      if (levels === 2 && a.ownerPersonId && a.ownerPersonId === me.managerId) levels = 1;
-      return {
-        id: a.id,
-        name: a.name,
-        category: a.category,
-        description: a.description,
-        iconKey: a.iconKey,
-        logoUrl: logoUrlOf(a.id, a.logoAttachmentId),
-        color: a.color,
-        ownerName: a.ownerPersonId ? (ownerName.get(a.ownerPersonId) ?? null) : null,
-        tiers: tiers
-          .filter((t) => t.appId === a.id)
-          .map((t) => ({ id: t.id, name: t.name, monthlyCostCents: t.monthlyCostCents, privileged: t.privileged })),
-        levels,
-        held: held.has(a.id),
-        pending: pending.has(a.id),
-      };
+    return catalogueView(apps, tiers, {
+      managerId: me?.managerId ?? null,
+      department: me?.department ?? null,
+      memberOf,
+      autoRules: autoRows.map((g) => ({ appId: g.appId, groupId: g.groupId, kind: g.kind })),
+      held,
+      pending,
+      ownerNames: ownerName,
     });
   });
 }

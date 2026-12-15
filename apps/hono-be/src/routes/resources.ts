@@ -362,6 +362,9 @@ type Special = (tenantId: string, params: Params, ctx: {
   email: string;
 }) => Promise<unknown>;
 
+/** Viewer SSO tanpa `app.people` tidak punya grant/request/hardware. */
+const EMPTY_PORTAL_ACCESS = { requests: [], grants: [], hardware: [] };
+
 const SPECIAL: Record<string, Special> = {
   "desk": async (tenantId, params) => {
     const it = await import("@/lib/desk/it-data");
@@ -453,13 +456,20 @@ const SPECIAL: Record<string, Special> = {
     };
   },
   "portal/desk": async (tenantId, params, ctx) => {
+    // Guard P1 (requirePortalSession) sudah menjamin sub+email asli; tanpa itu
+    // tetap fail-closed. Catatan 0013 lama menyuruh katalog kosong bila tidak
+    // ada `app.people` — itu salah: viewer SSO provision hanya ke `app.users`,
+    // sehingga semua portal user melihat katalog kosong. Katalog sekarang
+    // tampil untuk identitas sah; `personId = ""` hanya menonaktifkan data
+    // turunan people (grant/approval), BUKAN katalog.
+    if (!ctx.email || !ctx.agentId) {
+      return { catalogue: [], access: EMPTY_PORTAL_ACCESS, settings: null, personId: "" };
+    }
     const personId = await personOf(params, tenantId, ctx.agentId);
-    // Portal user tanpa baris `people` → hasil kosong, bukan `eq(uuid, "")`.
-    if (!personId) return { catalogue: [], access: null, settings: null, personId: "" };
     const pd = await import("@/lib/desk/portal-data");
     const [catalogue, access, settings] = await Promise.all([
       pd.portalCatalogue(tenantId, personId),
-      pd.myAccess(tenantId, personId),
+      personId ? pd.myAccess(tenantId, personId) : Promise.resolve(EMPTY_PORTAL_ACCESS),
       pd.portalSettings(tenantId),
     ]);
     return { catalogue, access, settings, personId };
@@ -483,11 +493,11 @@ const SPECIAL: Record<string, Special> = {
     };
   },
   "portal/desk/mine": async (tenantId, params, ctx) => {
+    if (!ctx.email || !ctx.agentId) return { access: EMPTY_PORTAL_ACCESS, catalogue: [] };
     const personId = await personOf(params, tenantId, ctx.agentId);
-    if (!personId) return { access: null, catalogue: [] };
     const pd = await import("@/lib/desk/portal-data");
     const [access, catalogue] = await Promise.all([
-      pd.myAccess(tenantId, personId),
+      personId ? pd.myAccess(tenantId, personId) : Promise.resolve(EMPTY_PORTAL_ACCESS),
       pd.portalCatalogue(tenantId, personId),
     ]);
     return { access, catalogue };

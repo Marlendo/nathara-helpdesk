@@ -9,7 +9,7 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { resolveResourceKey } from "./resource-key";
-import { clean } from "./resources";
+import { clean, resourceRoutes } from "./resources";
 
 const ROUTE = "/loaders/resource/*";
 
@@ -175,5 +175,34 @@ describe("clean — serialisasi Map untuk loader portal", () => {
     });
     expect(clean(null)).toBeNull();
     expect(clean([1, "dua"])).toEqual([1, "dua"]);
+  });
+});
+
+/**
+ * Regresi guard P1: katalog portal TAMPIL untuk sesi SSO valid, tetapi anon
+ * TETAP 401. Sesi uji tidak dibuat di sini — tanpa cookie, `readSsoSession`
+ * mengembalikan null dan `requirePortalSession` menolak sebelum handler.
+ * Murni unit: NOL DB, NOL JWKS, NOL secret.
+ */
+describe("guard loader portal — anon 401", () => {
+  function probe() {
+    const app = new Hono();
+    app.route("/v1", resourceRoutes);
+    return app;
+  }
+
+  it.each(["portal/desk", "portal/desk/mine", "portal/desk/approvals", "portal/desk/history"])(
+    "GET /v1/loaders/resource/%s tanpa sesi → 401",
+    async (key) => {
+      const res = await probe().request(`/v1/loaders/resource/${key}`);
+      expect(res.status).toBe(401);
+      const body = (await res.json()) as { error: { code: string } };
+      expect(body.error.code).toBe("unauthorized");
+    },
+  );
+
+  it("kunci portal yang tidak dikenal tetap 404 (bukan jatuh ke agen)", async () => {
+    const res = await probe().request("/v1/loaders/resource/portal/tidak-ada");
+    expect(res.status).toBe(404);
   });
 });
