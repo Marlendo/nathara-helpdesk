@@ -43,6 +43,12 @@ describe("deskActiveTab — satu tab aktif", () => {
     expect(deskActiveTab("/user/desk/")).toBe("/user/desk");
   });
 
+  it("form minta akses (SA-0023) menghitung tab Katalog, bukan tab lain", () => {
+    expect(deskActiveTab("/user/desk/request")).toBe("/user/desk");
+    expect(deskActiveTab("/user/desk/request/app-123")).toBe("/user/desk");
+    expect(activeCount("/user/desk/request/app-123")).toBe(1);
+  });
+
   it("path di luar desk tidak mengaktifkan tab apa pun", () => {
     expect(deskActiveTab("/user")).toBeNull();
     expect(deskActiveTab("/user/help/requests")).toBeNull();

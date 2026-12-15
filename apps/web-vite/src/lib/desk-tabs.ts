@@ -2,8 +2,9 @@
  * Satu-satunya sumber keputusan tab aktif Desk Portal. Fungsi murni: tanpa
  * React, tanpa CSS, tanpa state — dipakai `DeskPortalShell` dan diuji langsung.
  *
- * Invariant: PALING BANYAK SATU tab aktif. Katalog hanya aktif di akar
- * `/user/desk`; tiga tab lain aktif di path mereka sendiri atau turunannya.
+ * Invariant: PALING BANYAK SATU tab aktif. Katalog aktif di akar
+ * `/user/desk` dan di form minta akses turunannya `/user/desk/request/*`
+ * (SA-0023 §6.1); tiga tab lain aktif di path mereka sendiri atau turunannya.
  * Bila sebuah path ternyata cocok dengan lebih dari satu awalan, pemenangnya
  * awalan terpanjang — jadi tidak pernah dua `aria-current="page"` bersamaan.
  */
@@ -29,7 +30,7 @@ export function deskActiveTab(pathname: string): string | null {
   for (const tab of DESK_TABS) {
     const match =
       tab.to === "/user/desk"
-        ? path === tab.to
+        ? path === tab.to || path === "/user/desk/request" || path.startsWith("/user/desk/request/")
         : path === tab.to || path.startsWith(`${tab.to}/`);
     if (match && (winner === null || tab.to.length > winner.length)) winner = tab.to;
   }

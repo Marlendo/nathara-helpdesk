@@ -47,6 +47,7 @@ import {
   DeskCataloguePage,
   DeskHistoryPage,
   DeskMyAccessPage,
+  DeskRequestAccessPage,
 } from "./components/DeskPortalPages";
 import { fetchMe, fetchPortalMe } from "./lib/auth";
 import { legacyPortalTarget } from "./lib/portal-paths";
@@ -627,6 +628,13 @@ const deskMine = createRoute({
   path: "/user/desk/mine",
   component: DeskMyAccessPage,
 });
+/* SA-0023 §6.1 — form MINTA AKSES sendiri (halaman penuh, deep-linkable).
+   Guard P1 diwariskan dari `_user_portal`; JANGAN tambah guard A1 di sini. */
+const deskRequestApp = createRoute({
+  getParentRoute: () => deskPortalLayout,
+  path: "/user/desk/request/$appId",
+  component: DeskRequestAccessPage,
+});
 
 /* ---------------- Redirect kompatibel (13) + 2 login lama ---------------- */
 /**
@@ -649,6 +657,7 @@ const legacyPortalRoutes = [
   "/desk/mine",
   "/desk/approvals",
   "/desk/history",
+  "/desk/request/$appId",
 ].map((path) =>
   createRoute({
     getParentRoute: () => rootRoute,
@@ -748,7 +757,7 @@ const routeTree = rootRoute.addChildren([
         helpRequestsSubmitted,
         helpSearch,
       ]),
-      deskPortalLayout.addChildren([deskRoot, deskApprovals, deskHistory, deskMine]),
+      deskPortalLayout.addChildren([deskRoot, deskApprovals, deskHistory, deskMine, deskRequestApp]),
     ]),
   ]),
 ]);

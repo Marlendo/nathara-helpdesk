@@ -1473,6 +1473,37 @@ details.pt-menu > summary::-webkit-details-marker { display: none; }
   margin: 0; padding: 10px 14px; border-radius: 10px;
   background: var(--brand-t); color: var(--brand); font-size: 13.5px; font-weight: 600;
 }
+/* SA-0023 — form minta akses (/user/desk/request/$appId). Token existing, NOL inline style. */
+.sd-request-card { display: flex; flex-direction: column; gap: 20px; padding: 22px; max-width: 760px; }
+.sd-request-field { display: flex; flex-direction: column; gap: 8px; margin: 0; border: 0; padding: 0; min-width: 0; }
+.sd-request-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.sd-request-help { margin: 0; font-size: 12.5px; color: var(--ink-3); }
+.sd-request-readonly { font-size: 14px; font-weight: 600; color: var(--ink); }
+.sd-request-options { display: flex; flex-wrap: wrap; gap: 10px; }
+.sd-request-option {
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 10px 14px; border: 1px solid var(--line); border-radius: 11px;
+  background: var(--panel); cursor: pointer; font-size: 13.5px; color: var(--ink);
+}
+.sd-request-option:has(input:checked) { border-color: var(--brand); background: var(--brand-t); }
+.sd-request-option:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+.sd-request-option-name { font-weight: 600; }
+.sd-request-option-meta { font-size: 12.5px; color: var(--ink-3); }
+.sd-request-textarea { width: 100%; box-sizing: border-box; padding: 11px 13px; font-size: 14px; line-height: 1.45; resize: vertical; }
+.sd-request-circuit { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.sd-request-step { display: flex; align-items: center; gap: 12px; padding: 11px 14px; }
+.sd-request-step + .sd-request-step { border-top: 1px solid var(--line); }
+.sd-request-step-num {
+  display: grid; place-items: center; flex: none;
+  width: 24px; height: 24px; border-radius: 999px;
+  background: var(--sunk); color: var(--ink-2); font-size: 11.5px; font-weight: 700;
+}
+.sd-request-step-id { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.sd-request-step-name { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.sd-request-step-role { font-size: 12px; color: var(--ink-3); }
+.sd-request-reload { align-self: flex-start; }
+.sd-request-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.sd-request-foot .sd-btn { display: inline-flex; align-items: center; height: 40px; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   .sd-btn { transition: none; }
   .sd-primary-btn:hover { filter: none; }

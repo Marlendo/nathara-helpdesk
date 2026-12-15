@@ -32,6 +32,7 @@ import {
   ownsGrant,
   ownsHardware,
   ownsRequest,
+  portalCatalogue,
   previewContext,
   tenantToday,
 } from "@/lib/desk/portal-data";
@@ -60,6 +61,24 @@ export type DrawerPreview = {
 
 const actorOf = (personId: string): Actor => ({ kind: "person", personId });
 
+/**
+ * SA-HelpDesk 0023 §8.1 — aplikasi tersembunyi/terarsip TIDAK boleh diminta
+ * lewat action langsung walau UUID-nya diketahui. `portalCatalogue` hanya
+ * mengembalikan aplikasi `visible=true` yang belum diarsip beserta tier-nya,
+ * jadi cek ini memakai ulang fungsi katalog yang ada (tanpa query baru di
+ * action ini) dan tidak membocorkan nama app hidden (respons generik).
+ */
+async function appVisibleWithTier(
+  tenantId: string,
+  personId: string,
+  appId: string,
+  tierId: string,
+): Promise<boolean> {
+  const catalogue = await portalCatalogue(tenantId, personId);
+  const app = catalogue.find((a) => a.id === appId);
+  return !!app && app.tiers.some((t) => t.id === tierId);
+}
+
 function logFailure(what: string, err: unknown) {
   console.error(`[desk portal] ${what} failed:`, err);
 }
@@ -71,6 +90,9 @@ export async function previewAccessAction(
 ): Promise<{ ok: true; data: DrawerPreview } | { ok: false; error: ActionError }> {
   const viewer = await requireEmployee();
   try {
+    if (!(await appVisibleWithTier(viewer.tenantId, viewer.person.id, appId, tierId))) {
+      return { ok: false, error: "generic" };
+    }
     const preview = await previewCircuit(viewer.tenantId, viewer.person.id, appId, tierId);
     const ids = preview.steps
       .flatMap((s) => [s.approverPersonId, s.onBehalfOfPersonId])
@@ -106,6 +128,9 @@ export async function submitAccessAction(input: {
   const { tenantId, person } = viewer;
   const justification = input.justification.trim();
   try {
+    if (!(await appVisibleWithTier(tenantId, person.id, input.appId, input.tierId))) {
+      return { ok: false, error: "generic" };
+    }
     if (input.extendsGrantId && !(await ownsGrant(tenantId, person.id, input.extendsGrantId))) {
       return { ok: false, error: "not_yours" };
     }

@@ -1,17 +1,27 @@
 /**
- * Katalog portal Desk (SD-E1) — port tampilan dari
- * `apps/web/src/components/desk/portal/catalogue.tsx`.
+ * Katalog portal Desk (SD-E1) + form minta akses sendiri (SA-HelpDesk 0023) —
+ * port tampilan dari `apps/web/src/components/desk/portal/catalogue.tsx`.
  *
- * Data dari loader `portal/desk` (Hono). Tidak ada business logic baru: kartu
- * mengarah ke /user/desk/mine (sudah dimiliki/diproses) atau /user/help/requests/new.
- * Seluruh presentasi di styles.css via kelas `.sd-*`, tanpa inline style.
+ * Data dari loader `portal/desk` (Hono). Kartu yang belum dimiliki membuka
+ * form akses sendiri `/user/desk/request/$appId` (BUKAN form tiket umum);
+ * kartu held/pending tetap ke /user/desk/mine.
+ * "Minta alat baru" membuka modal `portal/requestToolAction` (tetap tiket
+ * bertipe `tool_request` — alat baru belum punya app/tier). Seluruh
+ * presentasi di styles.css via kelas `.sd-*`, tanpa inline style.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { callAction, getLoader, unwrapResource } from "../lib/api";
-import { COPY } from "../lib/form-copy";
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { callAction, getLoader, unwrapResource, type ActionResult } from "../lib/api";
+import { COPY, focusFirstError, type FieldErrors } from "../lib/form-copy";
+import { Modal } from "./Modal";
 import { useToast } from "./ToastStack";
 
+type CatalogueTier = {
+  id: string;
+  name: string;
+  monthlyCostCents: number;
+  privileged: boolean;
+};
 type CatalogueApp = {
   id: string;
   name: string;
@@ -22,6 +32,9 @@ type CatalogueApp = {
   pending: boolean;
   iconKey?: string | null;
   logoUrl?: string | null;
+  color?: string | null;
+  ownerName?: string | null;
+  tiers?: CatalogueTier[];
 };
 type DeskPayload = {
   catalogue: CatalogueApp[];
@@ -36,11 +49,120 @@ const BADGES = [
   { label: "2 persetujuan", tone: "viol" },
 ] as const;
 
+type ToolRequestResult =
+  | { ok: true; ticketNumber: number }
+  | { ok: false; error?: string };
+
+/** Modal "Minta alat baru" (SA-0023 §6.4/§13): form SENDIRI 2 field lewat
+ *  `portal/requestToolAction`. Hasilnya tetap tiket `tool_request` (alat baru
+ *  belum punya app/tier sehingga tidak bisa menjadi access request) — itu
+ *  dijelaskan terang-terangan di intro modal. Toast sukses HANYA bila
+ *  `result.ok === true` dan `ticketNumber` ada; gagal selalu merah. */
+function NewToolModal({ prefillName, onClose }: { prefillName: string; onClose: () => void }) {
+  const { toast } = useToast();
+  const [name, setName] = useState(prefillName);
+  const [why, setWhy] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [noPeople, setNoPeople] = useState(false);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const nextErrors: FieldErrors = {};
+    if (!name.trim()) nextErrors.name = "Nama alat wajib diisi.";
+    if (why.trim().length < 10) nextErrors.why = "Jelaskan alasan kebutuhan (min. 10 karakter).";
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      focusFirstError(nextErrors, event.currentTarget);
+      return;
+    }
+    setBusy(true);
+    const res = await callAction<ToolRequestResult>("portal", "requestToolAction", {
+      __args: [name.trim(), why.trim()],
+    });
+    setBusy(false);
+    if (res.status === 401) {
+      window.location.assign(`/login?next=${encodeURIComponent("/user/desk")}`);
+      return;
+    }
+    if (res.redirect) {
+      // requireEmployee mengarahkan user tanpa baris people ke login — jangan
+      // navigasi (loop); tampilkan notice direktori (§8.2).
+      setNoPeople(true);
+      return;
+    }
+    const result = res.result;
+    if (res.status === 403) {
+      toast(COPY.accessDenied, "dang");
+      return;
+    }
+    if (res.ok && result?.ok === true && typeof result.ticketNumber === "number") {
+      toast(`Permintaan alat baru terkirim. Nomor tiket #${result.ticketNumber}.`, "ok");
+      onClose();
+      return;
+    }
+    toast("Permintaan gagal dikirim. Coba lagi.", "dang");
+  }
+
+  return (
+    <Modal title="Minta alat baru" onClose={onClose}>
+      <p className="nh-muted nh-modal-hint">
+        Belum ada di katalog? Ajukan alat baru. Tim IT meninjau keamanan, anggaran, dan kebutuhan sebelum menambahkannya. Permintaan ini akan dicatat sebagai permintaan alat baru.
+      </p>
+      {noPeople ? (
+        <p className="nh-error" role="alert">
+          Akun Anda belum terdaftar di direktori karyawan. Hubungi admin HelpDesk.
+        </p>
+      ) : null}
+      <form className="nh-form" onSubmit={submit} noValidate>
+        <label>
+          Nama alat
+          <input
+            name="name"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={errors.name ? "sd-tool-name-err" : undefined}
+          />
+          {errors.name ? (
+            <p id="sd-tool-name-err" className="nh-field-error" role="alert">{errors.name}</p>
+          ) : null}
+        </label>
+        <label>
+          Kenapa Anda membutuhkannya?
+          <textarea
+            name="why"
+            rows={4}
+            value={why}
+            onChange={(e) => setWhy(e.target.value)}
+            aria-invalid={errors.why ? true : undefined}
+            aria-describedby={errors.why ? "sd-tool-why-err" : undefined}
+          />
+          {errors.why ? (
+            <p id="sd-tool-why-err" className="nh-field-error" role="alert">{errors.why}</p>
+          ) : null}
+        </label>
+        <div className="nh-form-foot">
+          <button type="button" className="nh-btn nh-btn-secondary" onClick={onClose} disabled={busy}>
+            Batal
+          </button>
+          <button type="submit" className="nh-btn nh-btn-primary" disabled={busy}>
+            {busy ? "Mengirim…" : "Kirim permintaan"}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
 export function DeskCataloguePage() {
   const [payload, setPayload] = useState<DeskPayload | null>(null);
   const [notice, setNotice] = useState("");
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string | null>(null);
+  const [showNewTool, setShowNewTool] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -129,9 +251,8 @@ export function DeskCataloguePage() {
                 ? { label: "Menunggu", tone: "wait" }
                 : (BADGES[Math.min(a.levels, 2)] ?? BADGES[0]);
             const cta = a.held ? "Lihat akses saya" : a.pending ? "Lihat permintaan" : "Minta akses";
-            const to = a.held || a.pending ? "/user/desk/mine" : "/user/help/requests/new";
-            return (
-              <Link key={a.id} to={to} className="sd-card sd-app-card">
+            const card = (
+              <>
                 <span className="sd-app-head">
                   <span className="sd-app-icon" aria-hidden="true">{(a.name[0] ?? "?").toUpperCase()}</span>
                   <span className="sd-app-id">
@@ -144,6 +265,21 @@ export function DeskCataloguePage() {
                   <span className={`sd-badge sd-badge-${badge.tone}`}>{badge.label}</span>
                   <span className="sd-app-cta">{cta}</span>
                 </span>
+              </>
+            );
+            // SA-0023 §6.1: "Minta akses" → form akses SENDIRI; held/pending → mine.
+            return a.held || a.pending ? (
+              <Link key={a.id} to="/user/desk/mine" className="sd-card sd-app-card">
+                {card}
+              </Link>
+            ) : (
+              <Link
+                key={a.id}
+                to="/user/desk/request/$appId"
+                params={{ appId: a.id }}
+                className="sd-card sd-app-card"
+              >
+                {card}
               </Link>
             );
           })}
@@ -156,7 +292,511 @@ export function DeskCataloguePage() {
         </p>
       ) : null}
 
-      <Link to="/user/help/requests/new" className="sd-link sd-new-tool">Minta alat baru</Link>
+      <button
+        type="button"
+        className="sd-link sd-new-tool"
+        onClick={() => setShowNewTool(true)}
+      >
+        Minta alat baru
+      </button>
+
+      {showNewTool ? (
+        <NewToolModal prefillName={q.trim()} onClose={() => setShowNewTool(false)} />
+      ) : null}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* SA-HelpDesk 0023 — form MINTA AKSES sendiri (/user/desk/request/$appId).   */
+/* Alur access request yang SUDAH ADA (portal/previewAccessAction +           */
+/* portal/submitAccessAction) — BUKAN form tiket umum portal Help.           */
+/* Toast sukses HANYA bila result.ok === true dan ticketNumber ada.           */
+/* -------------------------------------------------------------------------- */
+
+type CircuitStepPreview = {
+  step: StepName;
+  approverPersonId: string | null;
+  onBehalfOfPersonId: string | null;
+  mergedSteps: StepName[];
+};
+type DrawerPreviewData = {
+  preview: {
+    effectiveLevels: number;
+    autoRule: string | null;
+    steps: CircuitStepPreview[];
+    provisioning: { kind: string; automatic: boolean };
+    budget: { department: string; spendCents: number; budgetCents: number; overCents: number; mode: string } | null;
+    sodConflict: { ruleId: string; reason: string } | null;
+    blocked: string | null;
+    durations: Array<number | null>;
+    justificationRequired: boolean;
+  };
+  names: Record<string, string>;
+  connectorName: string | null;
+  autoGroupName: string | null;
+  managerId: string | null;
+};
+type PreviewResult =
+  | { ok: true; data: DrawerPreviewData }
+  | { ok: false; error?: string };
+type SubmitAccessResult =
+  | { ok: true; ticketNumber: number; state: string; firstApprover: string | null; automatic: boolean }
+  | { ok: false; error?: string };
+
+function monthlyLabel(cents: number): string {
+  if (!cents) return "";
+  const amount = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(cents / 100);
+  return `Rp${amount}/bulan`;
+}
+function durationOptionLabel(days: number | null): string {
+  return days === null ? "Permanen" : `${days} hari`;
+}
+function previewRoleLabel(step: CircuitStepPreview): string {
+  if (step.mergedSteps.includes("manager") && step.mergedSteps.includes("owner")) {
+    return "Manajer + Pemilik akses";
+  }
+  return stepLabel(step.step);
+}
+function isPreviewActionResult(res: ActionResult<PreviewResult>): res is ActionResult<PreviewResult> & { result: PreviewResult } {
+  return !!res.result;
+}
+
+export function DeskRequestAccessPage() {
+  const { appId = "" } = useParams({ strict: false }) as { appId?: string };
+  const { body, notice, reload } = useDeskLoader<DeskPayload>("portal/desk");
+  const { toast } = useToast();
+  const navigate = useNavigate();
+
+  const app = body?.catalogue?.find((a) => a.id === appId) ?? null;
+  const tiers = app?.tiers ?? [];
+  const [tierId, setTierId] = useState("");
+  const effectiveTierId = tiers.some((t) => t.id === tierId) ? tierId : (tiers[0]?.id ?? "");
+
+  const [preview, setPreview] = useState<DrawerPreviewData | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState(false);
+  const [previewNonce, setPreviewNonce] = useState(0);
+  const [noPeopleRedirect, setNoPeopleRedirect] = useState(false);
+
+  const [duration, setDuration] = useState<number | null>(null);
+  const [durationTouched, setDurationTouched] = useState(false);
+  const [alasan, setAlasan] = useState("");
+  const [catatan, setCatatan] = useState("");
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [submitNotice, setSubmitNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const hasPerson = !!body?.personId;
+  const readyForPreview = !!body && !!app && hasPerson && tiers.length > 0 && !!effectiveTierId;
+
+  useEffect(() => {
+    if (!readyForPreview) return;
+    let live = true;
+    setPreview(null);
+    setPreviewError(false);
+    setPreviewLoading(true);
+    callAction<PreviewResult>("portal", "previewAccessAction", {
+      __args: [appId, effectiveTierId],
+    })
+      .then((res) => {
+        if (!live) return;
+        setPreviewLoading(false);
+        if (res.status === 401) {
+          window.location.assign(
+            `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`,
+          );
+          return;
+        }
+        if (res.status === 403) {
+          window.location.assign("/403");
+          return;
+        }
+        if (res.redirect) {
+          // requireEmployee → /login untuk user tanpa baris people: JANGAN
+          // navigasi (loop) — tampilkan notice direktori (§6.5 butir 6).
+          setNoPeopleRedirect(true);
+          return;
+        }
+        const result = isPreviewActionResult(res) ? res.result : undefined;
+        if (res.ok && result?.ok === true && result.data) {
+          setPreview(result.data);
+          return;
+        }
+        setPreviewError(true);
+      })
+      .catch(() => {
+        if (!live) return;
+        setPreviewLoading(false);
+        setPreviewError(true);
+      });
+    return () => {
+      live = false;
+    };
+    // effectiveTierId diturunkan dari tierId+tiers; appId dari URL.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readyForPreview, appId, effectiveTierId, previewNonce]);
+
+  const durations = preview?.preview.durations ?? [];
+  const defaultTemporaryDays = body?.settings?.defaultTemporaryDays;
+  const fallbackDuration: number | null | undefined =
+    typeof defaultTemporaryDays === "number" && durations.includes(defaultTemporaryDays)
+      ? defaultTemporaryDays
+      : durations.includes(null)
+        ? null
+        : (durations.find((d) => d != null) ?? durations[0]);
+  const effectiveDuration: number | null | undefined =
+    durationTouched && durations.includes(duration) ? duration : fallbackDuration;
+  const budgetBlocked = !!preview?.preview.budget && preview.preview.budget.mode === "block" && preview.preview.budget.overCents > 0;
+  const blocked = !!preview?.preview.blocked || budgetBlocked;
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy || !app) return;
+    const nextErrors: FieldErrors = {};
+    if (!effectiveTierId || !tiers.some((t) => t.id === effectiveTierId)) {
+      nextErrors.tier = "Pilih tingkat akses.";
+    }
+    if (!preview || effectiveDuration === undefined || !preview.preview.durations.includes(effectiveDuration)) {
+      nextErrors.duration = "Pilih masa akses.";
+    }
+    if (alasan.trim().length < 10) {
+      nextErrors.justification = "Alasan wajib diisi (min. 10 karakter).";
+    }
+    setErrors(nextErrors);
+    setSubmitNotice("");
+    if (Object.keys(nextErrors).length > 0) {
+      const targetId = nextErrors.tier
+        ? "sd-tier-first"
+        : nextErrors.duration
+          ? "sd-duration-first"
+          : "sd-justification";
+      document.getElementById(targetId)?.focus();
+      return;
+    }
+
+    const justification = catatan.trim()
+      ? `${alasan.trim()}\n\nCatatan: ${catatan.trim()}`
+      : alasan.trim();
+    setBusy(true);
+    const res = await callAction<SubmitAccessResult>("portal", "submitAccessAction", {
+      appId,
+      tierId: effectiveTierId,
+      durationDays: effectiveDuration ?? null,
+      justification,
+      extendsGrantId: null,
+    });
+    setBusy(false);
+
+    if (res.status === 401) {
+      window.location.assign(
+        `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`,
+      );
+      return;
+    }
+    if (res.status === 403) {
+      setSubmitNotice(COPY.accessDenied);
+      toast(COPY.accessDenied, "dang");
+      return;
+    }
+    if (res.redirect) {
+      setNoPeopleRedirect(true);
+      return;
+    }
+
+    const result = res.result;
+    if (res.ok && result?.ok === true && typeof result.ticketNumber === "number") {
+      const awaiting = ["awaiting_manager", "awaiting_owner", "awaiting_extra"].includes(result.state);
+      const message = awaiting
+        ? result.firstApprover
+          ? `Permintaan akses terkirim. Nomor #${result.ticketNumber} menunggu persetujuan ${result.firstApprover}.`
+          : `Permintaan akses terkirim. Nomor #${result.ticketNumber} menunggu persetujuan.`
+        : result.automatic
+          ? `Akses ${app.name} disiapkan otomatis.`
+          : `Akses ${app.name} menunggu penyediaan oleh IT.`;
+      toast(message, "ok");
+      void navigate({ to: "/user/desk/mine" });
+      return;
+    }
+
+    const code = result && result.ok === false ? result.error : undefined;
+    if (code === "justification") {
+      const message = "Alasan wajib diisi.";
+      setErrors({ justification: "Alasan wajib diisi (min. 10 karakter)." });
+      setSubmitNotice(message);
+      toast(message, "dang");
+      document.getElementById("sd-justification")?.focus();
+      return;
+    }
+    if (code === "blocked") {
+      const message = "Permintaan ini tidak dapat diajukan saat ini. Hubungi admin HelpDesk.";
+      setSubmitNotice(message);
+      toast(message, "dang");
+      return;
+    }
+    if (code === "not_yours") {
+      setSubmitNotice(COPY.accessDenied);
+      toast(COPY.accessDenied, "dang");
+      return;
+    }
+    setSubmitNotice("Permintaan gagal dikirim. Coba lagi.");
+    toast("Permintaan gagal dikirim. Coba lagi.", "dang");
+  }
+
+  const backLink = (
+    <Link to="/user/desk" className="sd-back-link">
+      ← Kembali ke katalog
+    </Link>
+  );
+
+  if (body && !app) {
+    return (
+      <div className="sd-rise sd-page">
+        {backLink}
+        <div className="sd-page-head">
+          <h1 className="sd-title sd-page-title">Minta akses</h1>
+        </div>
+        <p className="sd-empty" role="alert">Layanan tidak ditemukan.</p>
+      </div>
+    );
+  }
+
+  if (body && app && (!hasPerson || noPeopleRedirect)) {
+    return (
+      <div className="sd-rise sd-page">
+        {backLink}
+        <div className="sd-page-head">
+          <span className="sd-eyebrow">Minta akses</span>
+          <h1 className="sd-title sd-page-title">{app.name}</h1>
+        </div>
+        <p className="nh-error" role="alert">
+          Akun Anda belum terdaftar di direktori karyawan. Hubungi admin HelpDesk.
+        </p>
+      </div>
+    );
+  }
+
+  const badge = app ? (BADGES[Math.min(app.levels, 2)] ?? BADGES[0]) : BADGES[0];
+
+  return (
+    <div className="sd-rise sd-page">
+      {backLink}
+      <div className="sd-page-head">
+        <span className="sd-eyebrow">Minta akses</span>
+        <h1 className="sd-title sd-page-title">{app?.name ?? "Minta akses"}</h1>
+        {app ? (
+          <p className="sd-page-intro">
+            {app.category} · Pemilik: {app.ownerName ?? "—"}{" "}
+            <span className={`sd-badge sd-badge-${badge.tone}`}>{badge.label}</span>
+          </p>
+        ) : null}
+        <p className="sd-page-intro">
+          Pilih layanan, tingkat akses, dan masa pakai. Permintaan akan diperiksa penyetuju sebelum akses diberikan.
+        </p>
+      </div>
+
+      {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
+      {!body && !notice ? <p className="nh-muted">Memuat data…</p> : null}
+
+      {body && app && tiers.length === 0 ? (
+        <p className="nh-error" role="alert">
+          Layanan ini belum memiliki tingkat akses. Hubungi admin HelpDesk.
+        </p>
+      ) : null}
+
+      {body && app && tiers.length > 0 ? (
+        <form className="sd-card sd-request-card" onSubmit={submit} noValidate>
+          <div className="sd-request-field">
+            <span className="sd-request-label">Layanan</span>
+            <div className="sd-request-readonly">
+              {app.name} · {app.category}
+            </div>
+            {app.description ? <p className="sd-item-note">{app.description}</p> : null}
+          </div>
+
+          <fieldset className="sd-request-field">
+            <legend className="sd-request-label">Tingkat akses</legend>
+            <div className="sd-request-options">
+              {tiers.map((tier, i) => (
+                <label key={tier.id} className="sd-request-option">
+                  <input
+                    id={i === 0 ? "sd-tier-first" : undefined}
+                    type="radio"
+                    name="tier"
+                    value={tier.id}
+                    checked={tier.id === effectiveTierId}
+                    onChange={() => setTierId(tier.id)}
+                    aria-invalid={errors.tier ? true : undefined}
+                  />
+                  <span className="sd-request-option-name">{tier.name}</span>
+                  {monthlyLabel(tier.monthlyCostCents) ? (
+                    <span className="sd-request-option-meta">{monthlyLabel(tier.monthlyCostCents)}</span>
+                  ) : null}
+                </label>
+              ))}
+            </div>
+            {errors.tier ? (
+              <p id="sd-tier-err" className="nh-field-error" role="alert">{errors.tier}</p>
+            ) : null}
+          </fieldset>
+
+          <fieldset className="sd-request-field">
+            <legend className="sd-request-label">Masa akses</legend>
+            {preview ? (
+              <div className="sd-request-options">
+                {durations.map((d, i) => (
+                  <label key={String(d)} className="sd-request-option">
+                    <input
+                      id={i === 0 ? "sd-duration-first" : undefined}
+                      type="radio"
+                      name="duration"
+                      value={d === null ? "permanent" : String(d)}
+                      checked={d === effectiveDuration}
+                      onChange={() => {
+                        setDuration(d);
+                        setDurationTouched(true);
+                      }}
+                      aria-invalid={errors.duration ? true : undefined}
+                    />
+                    <span className="sd-request-option-name">{durationOptionLabel(d)}</span>
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <p className="nh-muted">{previewError ? "" : "Memuat masa akses…"}</p>
+            )}
+            {errors.duration ? (
+              <p id="sd-duration-err" className="nh-field-error" role="alert">{errors.duration}</p>
+            ) : null}
+          </fieldset>
+
+          <div className="sd-request-field">
+            <label htmlFor="sd-justification" className="sd-request-label">
+              Alasan permohonan
+            </label>
+            <p id="sd-justification-help" className="sd-request-help">
+              Jelaskan kebutuhan Anda (min. 10 karakter). Alasan ini dibaca penyetuju.
+            </p>
+            <textarea
+              id="sd-justification"
+              name="justification"
+              rows={4}
+              value={alasan}
+              onChange={(e) => setAlasan(e.target.value)}
+              className="pt-input sd-request-textarea"
+              aria-invalid={errors.justification ? true : undefined}
+              aria-describedby={errors.justification ? "sd-justification-err" : "sd-justification-help"}
+            />
+            {errors.justification ? (
+              <p id="sd-justification-err" className="nh-field-error" role="alert">{errors.justification}</p>
+            ) : null}
+          </div>
+
+          <div className="sd-request-field">
+            <label htmlFor="sd-notes" className="sd-request-label">
+              Catatan tambahan (opsional)
+            </label>
+            <p id="sd-notes-help" className="sd-request-help">
+              Ikut dikirim ke penyetuju sebagai catatan.
+            </p>
+            <textarea
+              id="sd-notes"
+              name="notes"
+              rows={3}
+              value={catatan}
+              onChange={(e) => setCatatan(e.target.value)}
+              className="pt-input sd-request-textarea"
+              aria-describedby="sd-notes-help"
+            />
+          </div>
+
+          <section className="sd-request-field" aria-label="Alur persetujuan">
+            <span className="sd-request-label">Alur persetujuan</span>
+            {previewLoading ? <p className="nh-muted">Memuat pratinjau…</p> : null}
+            {previewError ? (
+              <>
+                <p className="nh-error" role="alert">Pratinjau persetujuan gagal dimuat.</p>
+                <button
+                  type="button"
+                  className="sd-btn sd-btn-refuse sd-request-reload"
+                  onClick={() => setPreviewNonce((n) => n + 1)}
+                >
+                  Muat ulang
+                </button>
+              </>
+            ) : null}
+            {preview ? (
+              <>
+                {preview.preview.sodConflict ? (
+                  <p className="nh-error" role="alert">
+                    Permintaan ini bentrok dengan aturan pemisahan tugas.
+                  </p>
+                ) : budgetBlocked ? (
+                  <p className="nh-error" role="alert">
+                    Anggaran departemen tidak mencukupi untuk permintaan ini.
+                  </p>
+                ) : preview.preview.blocked ? (
+                  <p className="nh-error" role="alert">
+                    Permintaan ini tidak dapat diajukan saat ini. Hubungi admin HelpDesk.
+                  </p>
+                ) : null}
+                {preview.preview.effectiveLevels === 0 ? (
+                  <p className="sd-result" role="status">
+                    {preview.preview.autoRule?.startsWith("group:") && preview.autoGroupName
+                      ? `Disetujui otomatis untuk grup ${preview.autoGroupName}.`
+                      : "Disetujui otomatis tanpa persetujuan manual."}
+                  </p>
+                ) : null}
+                <div className="sd-request-circuit">
+                  {preview.preview.steps.map((step, i) => {
+                    const approverName = step.approverPersonId
+                      ? (preview.names[step.approverPersonId] ?? "—")
+                      : "—";
+                    const behalf = step.onBehalfOfPersonId ? preview.names[step.onBehalfOfPersonId] : null;
+                    const role = behalf ? `${previewRoleLabel(step)} (mewakili ${behalf})` : previewRoleLabel(step);
+                    return (
+                      <div className="sd-request-step" key={i}>
+                        <span className="sd-request-step-num" aria-hidden="true">{i + 1}</span>
+                        <span className="sd-request-step-id">
+                          <span className="sd-request-step-name">{approverName}</span>
+                          <span className="sd-request-step-role">{role}</span>
+                        </span>
+                      </div>
+                    );
+                  })}
+                  <div className="sd-request-step">
+                    <span className="sd-request-step-num" aria-hidden="true">→</span>
+                    <span className="sd-request-step-id">
+                      <span className="sd-request-step-name">
+                        {preview.preview.provisioning.automatic
+                          ? `Dibuat otomatis oleh ${preview.connectorName ?? "konektor"}`
+                          : "Dibuat manual oleh IT"}
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </>
+            ) : null}
+          </section>
+
+          {submitNotice ? (
+            <p className="nh-error" role="alert">{submitNotice}</p>
+          ) : null}
+
+          <div className="sd-request-foot">
+            <Link to="/user/desk" className="sd-btn sd-btn-refuse">
+              Batal
+            </Link>
+            <button
+              type="submit"
+              className="sd-btn sd-btn-approve"
+              disabled={busy || previewLoading || !preview || blocked}
+            >
+              {busy ? "Mengirim…" : "Kirim permintaan"}
+            </button>
+          </div>
+        </form>
+      ) : null}
     </div>
   );
 }
@@ -337,7 +977,7 @@ export function DeskMyAccessPage() {
         </p>
       </div>
       <div className="sd-page-cta">
-        <Link to="/user/help/requests/new" className="sd-primary-btn">Minta akses</Link>
+        <Link to="/user/desk" className="sd-primary-btn">Minta akses</Link>
         <Link to="/user/desk" className="sd-link">Jelajahi katalog akses</Link>
       </div>
       {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
