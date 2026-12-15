@@ -231,9 +231,9 @@ export function PortalSearchBar({ initial = "" }: { initial?: string }) {
           value={q}
           onChange={(e) => { setQ(e.target.value); setOpen(true); }}
           onFocus={() => setOpen(true)}
-          placeholder="Search the help centre…"
+          placeholder="Cari di pusat bantuan…"
           autoComplete="off"
-          aria-label="Search the help centre"
+          aria-label="Cari di pusat bantuan"
         />
         <kbd className="pt-kbd" aria-hidden="true">⌘K</kbd>
       </form>
@@ -252,8 +252,8 @@ export function PortalSearchBar({ initial = "" }: { initial?: string }) {
             ))
           ) : (
             <div className="pt-empty pt-empty-dropdown">
-              <p className="pt-title pt-empty-title">No results for “{q.trim()}”</p>
-              <p className="pt-empty-body">Try broader terms, or describe your situation to our team.</p>
+              <p className="pt-title pt-empty-title">Tidak ada hasil untuk “{q.trim()}”</p>
+              <p className="pt-empty-body">Coba kata kunci yang lebih umum, atau jelaskan situasi Anda kepada tim kami.</p>
               <Link to="/user/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
             </div>
           )}
@@ -331,11 +331,11 @@ export function HelpHomePage() {
     <div className="pt-rise-hero">
       <div className="pt-hero">
         <div className="pt-hero-inner">
-          <p className="pt-hero-eyebrow">Help centre</p>
+          <p className="pt-hero-eyebrow">PUSAT BANTUAN</p>
           <div className="pt-hero-copy">
-            <h1 className="pt-title pt-hero-title">How can we help?</h1>
+            <h1 className="pt-title pt-hero-title">Ada yang bisa kami bantu?</h1>
             <p className="pt-hero-subtitle">
-              Browse the guides, or contact our team Monday to Friday, 9 am to 6 pm.
+              Jelajahi panduan, atau hubungi tim kami Senin–Jumat, 09.00–18.00.
             </p>
           </div>
           <PortalSearchBar />
@@ -348,7 +348,7 @@ export function HelpHomePage() {
 
         {categories.length > 0 ? (
           <section className="pt-section">
-            <h2 className="pt-eyebrow">Categories</h2>
+            <h2 className="pt-eyebrow">KATEGORI</h2>
             <div className="pt-category-grid">
               {categories.map((c) => (
                 <Link key={c.id ?? c.slug} to="/user/help/categories/$slug" params={{ slug: c.slug }} className="pt-card-cat">
@@ -357,7 +357,7 @@ export function HelpHomePage() {
                   {c.description ? <span className="pt-card-desc">{c.description}</span> : null}
                   <span className="pt-card-count">
                     <span className="pt-card-dot" aria-hidden="true" />
-                    {c.articleCount ?? 0} {c.articleCount === 1 ? "article" : "articles"}
+                    {c.articleCount ?? 0} artikel
                   </span>
                 </Link>
               ))}
@@ -368,14 +368,14 @@ export function HelpHomePage() {
         <div className="pt-columns">
           {popular.length > 0 ? (
             <section className="pt-section pt-section-main">
-              <h2 className="pt-eyebrow">Most viewed</h2>
+              <h2 className="pt-eyebrow">PALING DILIHAT</h2>
               <div className="pt-list-card">
                 {popular.map((a, i) => (
                   <Link key={a.slug} to="/user/help/articles/$slug" params={{ slug: a.slug }} className="pt-row pt-popular-row">
                     <span className="pt-title pt-popular-rank">{i + 1}</span>
                     <span className="pt-popular-title">{a.title}</span>
                     <span className="pt-popular-views">
-                      {a.viewCount ?? 0} {a.viewCount === 1 ? "view" : "views"}
+                      {a.viewCount ?? 0} dilihat
                     </span>
                   </Link>
                 ))}

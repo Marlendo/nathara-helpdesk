@@ -13,9 +13,10 @@
  * token dan tidak mengambil keputusan auth (guard sejati ada di Hono).
  */
 import { createContext, useContext, useEffect, useState } from "react";
-import { Link, Outlet, useLocation } from "@tanstack/react-router";
+import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { fetchPortalMe } from "../lib/auth";
 import { DESK_TABS, deskActiveTab } from "../lib/desk-tabs";
+import { hasPreviousHistory } from "../lib/portal-back";
 
 export type PortalViewer = { name: string; email: string };
 
@@ -48,6 +49,32 @@ function usePortalViewer(): Viewer {
     };
   }, []);
   return viewer;
+}
+
+/**
+ * Tombol "← Kembali" bersama Help/Desk. Mundur via riwayat browser bila ada
+ * entri sebelumnya di sesi tab ini; kalau tidak (bookmark/tab baru) fallback
+ * ke /user agar pengguna tidak keluar dari aplikasi. NOL inline style —
+ * tampilan memakai kelas `.pt-back-link` / `.sd-back-link` yang sudah ada.
+ */
+function PortalBackButton({ className }: { className: string }) {
+  const navigate = useNavigate();
+  return (
+    <button
+      type="button"
+      className={className}
+      aria-label="Kembali ke halaman sebelumnya"
+      onClick={() => {
+        if (hasPreviousHistory(window.history.length)) {
+          window.history.back();
+          return;
+        }
+        void navigate({ to: "/user" });
+      }}
+    >
+      ← Kembali
+    </button>
+  );
 }
 
 function shortName(name: string, email: string): string {
@@ -154,9 +181,9 @@ export function HelpPortalShell() {
         </nav>
       </header>
       <main className="pt-main">
-        {/* Satu tautan kembali ke dashboard per layout; tidak ada fetch tambahan. */}
+        {/* Satu tombol kembali ke halaman sebelumnya; fallback /user tanpa riwayat. */}
         <div className="pt-back-bar">
-          <Link to="/user" className="pt-back-link" aria-label="Kembali ke Dashboard">← Dashboard</Link>
+          <PortalBackButton className="pt-back-link" />
         </div>
         <Outlet />
       </main>
@@ -223,9 +250,9 @@ export function DeskPortalShell() {
         <nav className="sd-mobile-nav" aria-label="Desk navigation">{tabs}</nav>
       </header>
       <main className="sd-main">
-        {/* Satu tautan kembali ke dashboard per layout; tidak ada fetch tambahan. */}
+        {/* Satu tombol kembali ke halaman sebelumnya; fallback /user tanpa riwayat. */}
         <div className="sd-back-bar">
-          <Link to="/user" className="sd-back-link" aria-label="Kembali ke Dashboard">← Dashboard</Link>
+          <PortalBackButton className="sd-back-link" />
         </div>
         <Outlet />
       </main>

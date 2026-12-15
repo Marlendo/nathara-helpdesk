@@ -991,6 +991,8 @@ details.pt-menu > summary::-webkit-details-marker { display: none; }
 .pt-back-link {
   display: inline-flex; align-items: center; gap: 7px;
   font-size: 13.5px; font-weight: 600; color: var(--ink-2); text-decoration: none;
+  /* Kini <button>: reset UA supaya identik dengan <Link> lama. */
+  padding: 0; border: 0; background: transparent; cursor: pointer; font-family: inherit;
 }
 .pt-back-link:hover, .pt-back-link:focus-visible { color: var(--acc-2); text-decoration: none; }
 .pt-back-link:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 6px; }
@@ -1127,8 +1129,13 @@ details.pt-menu > summary::-webkit-details-marker { display: none; }
   position: fixed; right: 20px; bottom: 20px; z-index: 70;
   display: flex; width: min(320px, calc(100vw - 40px)); max-height: calc(100vh - 40px);
   flex-direction: column; gap: 12px; overflow: auto;
-  padding: 18px 20px; border-radius: 16px; color: #fff;
-  background: linear-gradient(155deg, var(--cta-a) 0%, var(--cta-b) 100%);
+  padding: 18px 20px; border-radius: 16px; color: var(--on-brand);
+  /* Kartu dirender via portal ke <body>, DI LUAR `.surface-portal`. Token
+     `--cta-a/--cta-b` hanya didefinisikan di `.surface-portal` (baris ~797)
+     sehingga TIDAK diwariskan → `linear-gradient(155deg, , )` invalid →
+     background drop → kartu putih/transparan + teks `#fff` tak terbaca.
+     Pakai token `:root` yang diwariskan: `--brand` = #0b5f46 solid. */
+  background: var(--brand);
   box-shadow: var(--sh-3);
   transition: width .2s ease, padding .2s ease;
 }
@@ -1151,7 +1158,13 @@ details.pt-menu > summary::-webkit-details-marker { display: none; }
 .pt-float-card--min .pt-float-chevron { transform: rotate(180deg); }
 .pt-float-body { display: flex; flex-direction: column; gap: 2px; }
 .pt-float-body[hidden] { display: none; }
-.pt-float-body .pt-cta-button { height: 42px; margin-top: 4px; }
+/* Tombol CTA: latar putih + teks brand gelap. `color: var(--cta-a)` dari
+   `.pt-cta-button` tidak berlaku di luar `.surface-portal`, jadi override
+   di sini dengan `var(--brand)` (diwariskan dari `:root`). */
+.pt-float-body .pt-cta-button {
+  height: 42px; margin-top: 4px;
+  background: #ffffff; color: var(--brand);
+}
 @media (max-width: 640px) {
   .pt-float-card {
     right: 12px; bottom: 12px; width: min(320px, calc(100vw - 24px));
@@ -1340,6 +1353,8 @@ details.pt-menu > summary::-webkit-details-marker { display: none; }
 .sd-back-link {
   display: inline-flex; align-items: center; gap: 7px;
   font-size: 13px; font-weight: 600; color: var(--ink-2); text-decoration: none;
+  /* Kini <button>: reset UA supaya identik dengan <Link> lama. */
+  padding: 0; border: 0; background: transparent; cursor: pointer; font-family: inherit;
 }
 .sd-back-link:hover, .sd-back-link:focus-visible { color: var(--brand); text-decoration: none; }
 .sd-back-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
