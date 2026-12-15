@@ -9,7 +9,10 @@
       "@/*": ["./src/webshim/tree/*"],
       "next/cache": ["./src/webshim/next-cache.ts"],
       "next/headers": ["./src/webshim/next-headers.ts"],
-      "next/navigation": ["./src/webshim/next-navigation.ts"]
+      "next/navigation": ["./src/webshim/next-navigation.ts"],
+      // SA-0025 E1: stub typecheck-only untuk ee-desk — runtime bun tetap
+      // memuat ee asli (target .d.ts dilewati resolver runtime bun).
+      "@openhelpdesk/ee-desk": ["./src/webshim/ee-desk-stub.d.ts"]
     }
   },
   "include": ["src"],
