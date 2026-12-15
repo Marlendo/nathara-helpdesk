@@ -36,6 +36,7 @@ import {
   previewContext,
   tenantToday,
 } from "@/lib/desk/portal-data";
+import { appVisibleWithTier as catalogueAppVisibleWithTier } from "@/lib/desk/catalogue-view";
 import { requireEmployee } from "./session";
 
 export type ActionError =
@@ -75,14 +76,20 @@ async function appVisibleWithTier(
   tierId: string,
 ): Promise<boolean> {
   const catalogue = await portalCatalogue(tenantId, personId);
-  const app = catalogue.find((a) => a.id === appId);
-  return !!app && app.tiers.some((t) => t.id === tierId);
+  return catalogueAppVisibleWithTier(catalogue, appId, tierId);
 }
 
 function logFailure(what: string, err: unknown) {
   console.error(`[desk portal] ${what} failed:`, err);
 }
 
+/**
+ * `requireEmployee` (session.ts) memetakan user portal sah ke baris
+ * `app.people` secara idempoten bila belum ada — preview/submit tidak lagi
+ * gagal hanya karena provision P1 tidak menulis `people`. Identitas yang
+ * benar-benar tidak bisa dipetakan tetap redirect (FE: notice direktori);
+ * anon tetap 401 di guard bridge sebelum action ini.
+ */
 /** The drawer's circuit preview for one tier — names resolved, nothing decided. */
 export async function previewAccessAction(
   appId: string,

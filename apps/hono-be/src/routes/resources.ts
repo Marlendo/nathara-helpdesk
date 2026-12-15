@@ -334,11 +334,32 @@ async function identity(tenantId: string, email: string, agentId: string) {
   return { person, contact: rows[0] ?? null };
 }
 
-/** Desk person id for the SSO agent (or an explicit `personId` query override). */
-async function personOf(params: Params, tenantId: string, agentId: string): Promise<string> {
+/**
+ * Desk person id untuk viewer portal (atau override `personId` eksplisit).
+ * Urutan: (1) pairing `people.user_id` lama (agen IT), (2) pairing
+ * `people.contact_id` dari contact portal (email SSO asli, case-insensitive)
+ * — jalur inilah yang dipakai direktori karyawan biasa yang `userId`-nya
+ * null, dan baris hasil auto-create sesi desk. Tanpa keduanya → "" (loader
+ * menjawab data turunan-people kosong; preview/submit yang memetakan).
+ */
+async function personOf(
+  params: Params,
+  tenantId: string,
+  agentId: string,
+  email = "",
+): Promise<string> {
   if (params.personId) return params.personId;
-  const me = await identity(tenantId, "", agentId);
-  return me.person?.id ?? "";
+  const me = await identity(tenantId, email, agentId);
+  if (me.person?.id) return me.person.id;
+  const contactId = me.contact?.id ? String(me.contact.id) : "";
+  if (!contactId) return "";
+  const rows = (await withTenant(tenantId, (tx) =>
+    tx.execute(sql`
+      select id from app.people
+      where tenant_id = ${tenantId} and contact_id = ${contactId} limit 1
+    `),
+  )) as unknown as Row[];
+  return rows[0]?.id ? String(rows[0].id) : "";
 }
 
 /**
@@ -473,7 +494,7 @@ const SPECIAL: Record<string, Special> = {
     if (!ctx.email || !ctx.agentId) {
       return { catalogue: [], access: EMPTY_PORTAL_ACCESS, settings: null, personId: "" };
     }
-    const personId = await personOf(params, tenantId, ctx.agentId);
+    const personId = await personOf(params, tenantId, ctx.agentId, ctx.email);
     const pd = await import("@/lib/desk/portal-data");
     const [catalogue, access, settings] = await Promise.all([
       pd.portalCatalogue(tenantId, personId),
@@ -483,7 +504,7 @@ const SPECIAL: Record<string, Special> = {
     return { catalogue, access, settings, personId };
   },
   "portal/desk/approvals": async (tenantId, params, ctx) => {
-    const personId = await personOf(params, tenantId, ctx.agentId);
+    const personId = await personOf(params, tenantId, ctx.agentId, ctx.email);
     if (!personId) return { items: [], absence: null, settings: null };
     const pd = await import("@/lib/desk/portal-data");
     const [items, absence, settings] = await Promise.all([
@@ -494,7 +515,7 @@ const SPECIAL: Record<string, Special> = {
     return { items, absence, settings };
   },
   "portal/desk/history": async (tenantId, params, ctx) => {
-    const personId = await personOf(params, tenantId, ctx.agentId);
+    const personId = await personOf(params, tenantId, ctx.agentId, ctx.email);
     if (!personId) return { rows: [] };
     return {
       rows: await (await import("@/lib/desk/portal-data")).decisionHistory(tenantId, personId),
@@ -502,7 +523,7 @@ const SPECIAL: Record<string, Special> = {
   },
   "portal/desk/mine": async (tenantId, params, ctx) => {
     if (!ctx.email || !ctx.agentId) return { access: EMPTY_PORTAL_ACCESS, catalogue: [] };
-    const personId = await personOf(params, tenantId, ctx.agentId);
+    const personId = await personOf(params, tenantId, ctx.agentId, ctx.email);
     const pd = await import("@/lib/desk/portal-data");
     const [access, catalogue] = await Promise.all([
       personId ? pd.myAccess(tenantId, personId) : Promise.resolve(EMPTY_PORTAL_ACCESS),

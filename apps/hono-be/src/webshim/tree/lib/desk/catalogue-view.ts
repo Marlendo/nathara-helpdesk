@@ -82,6 +82,22 @@ export function visibleCatalogueApps(apps: readonly CatalogueAppRow[]): Catalogu
   return apps.filter((a) => a.visible === true && !a.deletedAt);
 }
 
+/**
+ * Gerbang preview/submit: aplikasi hanya boleh diminta bila ada di katalog
+ * TAMPIL beserta tier yang diminta. App hidden/terarsip/tier asing → false
+ * (action menjawab generik, tanpa membocorkan nama app hidden). Viewer
+ * tanpa `people` tetap lolos untuk app visible — katalog tidak bergantung
+ * pada baris `people` (lihat konteks di atas).
+ */
+export function appVisibleWithTier(
+  catalogue: readonly CatalogueApp[],
+  appId: string,
+  tierId: string,
+): boolean {
+  const app = catalogue.find((a) => a.id === appId);
+  return !!app && app.tiers.some((t) => t.id === tierId);
+}
+
 export function catalogueView(
   apps: readonly CatalogueAppRow[],
   tiers: readonly CatalogueTierRow[],

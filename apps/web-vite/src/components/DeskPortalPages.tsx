@@ -87,8 +87,8 @@ function NewToolModal({ prefillName, onClose }: { prefillName: string; onClose: 
       return;
     }
     if (res.redirect) {
-      // requireEmployee mengarahkan user tanpa baris people ke login — jangan
-      // navigasi (loop); tampilkan notice direktori (§8.2).
+      // requireEmployee mengarahkan identitas yang tidak bisa dipetakan ke
+      // people ke login — jangan navigasi (loop); tampilkan notice direktori.
       setNoPeople(true);
       return;
     }
@@ -387,8 +387,13 @@ export function DeskRequestAccessPage() {
   const [submitNotice, setSubmitNotice] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const hasPerson = !!body?.personId;
-  const readyForPreview = !!body && !!app && hasPerson && tiers.length > 0 && !!effectiveTierId;
+  // JANGAN gate pada `body.personId` loader: user portal sah bisa belum
+  // punya baris `app.people` (provision P1 hanya `app.users`+`app.contacts`).
+  // Preview action adalah otoritas pemetaan — BE memetakan identitas sesi ke
+  // `people` secara idempoten; redirect dari action berarti identitas
+  // benar-benar tidak bisa dipetakan (notice direktori di bawah). Anon tetap
+  // 401 dari loader/guard sebelum halaman ini sempat memanggil preview.
+  const readyForPreview = !!body && !!app && tiers.length > 0 && !!effectiveTierId;
 
   useEffect(() => {
     if (!readyForPreview) return;
@@ -413,8 +418,10 @@ export function DeskRequestAccessPage() {
           return;
         }
         if (res.redirect) {
-          // requireEmployee → /login untuk user tanpa baris people: JANGAN
-          // navigasi (loop) — tampilkan notice direktori (§6.5 butir 6).
+          // requireEmployee → /login hanya untuk identitas yang benar-benar
+          // tidak bisa dipetakan ke people: JANGAN navigasi (loop) —
+          // tampilkan notice direktori. User portal biasa tanpa people
+          // dipetakan BE saat preview, jadi tidak sampai ke sini.
           setNoPeopleRedirect(true);
           return;
         }
@@ -561,7 +568,7 @@ export function DeskRequestAccessPage() {
     );
   }
 
-  if (body && app && (!hasPerson || noPeopleRedirect)) {
+  if (body && app && noPeopleRedirect) {
     return (
       <div className="sd-rise sd-page">
         {backLink}
