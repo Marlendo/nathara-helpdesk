@@ -210,10 +210,10 @@ export function HelpPortalShell() {
  * `data-status="active"` SENDIRI untuk link aktif (lihat `applyLinkState` di
  * `@tanstack/react-router/dist/esm/link.js`), dan `isActive` default-nya
  * memakai pencocokan awalan. Tanpa `activeOptions={{ exact: true }}`, Katalog
- * (`/user/desk`) ikut ber-`aria-current` di `/user/desk/approvals` sehingga
+ * (`/user/desk`) ikut ber-`aria-current` di `/user/desk/mine` sehingga
  * DUA tab bergaris bawah. Dengan `exact`, status otomatis router hanya menyentuh
  * tab yang benar-benar persis (yang juga dipilih `deskActiveTab`); untuk rute
- * turunan (mis. `/user/desk/approvals/x`) garis bawah tetap berasal dari
+ * turunan (mis. `/user/desk/mine/detail`) garis bawah tetap berasal dari
  * `aria-current` manual `deskActiveTab`. Satu-satunya sumber garis bawah di CSS
  * tetap `[aria-current="page"]` — bukan `.active`/`data-status` bawaan router.
  */

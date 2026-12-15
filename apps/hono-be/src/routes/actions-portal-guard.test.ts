@@ -29,6 +29,16 @@ describe("guard action portal — anon 401", () => {
     }
   });
 
+  it("portal/decideAction TIDAK terdaftar sebagai portal action (SA-0026: kill atomik, export dicabut)", async () => {
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const { PORTAL_ACTIONS } = await import("./actions");
+      expect(PORTAL_ACTIONS.has("portal/decideAction")).toBe(false);
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
+
   it.each(PORTAL_ACCESS_ACTIONS)(
     "POST %s tanpa sesi → 401 (guard bridge)",
     async (key) => {

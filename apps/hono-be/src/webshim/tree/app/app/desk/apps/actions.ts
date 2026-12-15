@@ -21,7 +21,7 @@ export async function createAppAction(input: { name: string; category: string; t
       {
         name: input.name.trim(),
         category: input.category.trim(),
-        approvalLevels: 1,
+        approvalLevels: 0,
         visible: false,
         // SA-0024 §8.4: tautkan layanan ke tiket tool_request asal (domain memvalidasi tenant + tipe).
         sourceTicketId: input.ticketId?.trim() ? input.ticketId.trim() : null,

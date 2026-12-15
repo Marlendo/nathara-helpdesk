@@ -43,12 +43,6 @@ type DeskPayload = {
   personId?: string;
 };
 
-const BADGES = [
-  { label: "Langsung", tone: "ok" },
-  { label: "1 persetujuan", tone: "open" },
-  { label: "2 persetujuan", tone: "viol" },
-] as const;
-
 type ToolRequestResult =
   | { ok: true; ticketNumber: number }
   | { ok: false; error?: string };
@@ -249,7 +243,7 @@ export function DeskCataloguePage() {
               ? { label: "Ditunda", tone: "sunk" }
               : a.pending
                 ? { label: "Menunggu", tone: "wait" }
-                : (BADGES[Math.min(a.levels, 2)] ?? BADGES[0]);
+                : null;
             const cta = a.held ? "Lihat akses saya" : a.pending ? "Lihat permintaan" : "Minta akses";
             const card = (
               <>
@@ -262,7 +256,7 @@ export function DeskCataloguePage() {
                 </span>
                 <span className="sd-app-desc">{a.description}</span>
                 <span className="sd-app-foot">
-                  <span className={`sd-badge sd-badge-${badge.tone}`}>{badge.label}</span>
+                  {badge ? <span className={`sd-badge sd-badge-${badge.tone}`}>{badge.label}</span> : null}
                   <span className="sd-app-cta">{cta}</span>
                 </span>
               </>
@@ -346,12 +340,6 @@ type SubmitAccessResult =
 
 function durationOptionLabel(days: number | null): string {
   return days === null ? "Permanen" : `${days} hari`;
-}
-function previewRoleLabel(step: CircuitStepPreview): string {
-  if (step.mergedSteps.includes("manager") && step.mergedSteps.includes("owner")) {
-    return "Manajer + Pemilik akses";
-  }
-  return stepLabel(step.step);
 }
 function isPreviewActionResult(res: ActionResult<PreviewResult>): res is ActionResult<PreviewResult> & { result: PreviewResult } {
   return !!res.result;
@@ -501,14 +489,7 @@ export function DeskRequestAccessPage() {
 
     const result = res.result;
     if (res.ok && result?.ok === true && typeof result.ticketNumber === "number") {
-      const awaiting = ["awaiting_manager", "awaiting_owner", "awaiting_extra"].includes(result.state);
-      const message = awaiting
-        ? result.firstApprover
-          ? `Permintaan akses terkirim. Nomor #${result.ticketNumber} menunggu persetujuan ${result.firstApprover}.`
-          : `Permintaan akses terkirim. Nomor #${result.ticketNumber} menunggu persetujuan.`
-        : result.automatic
-          ? `Akses ${app.name} disiapkan otomatis.`
-          : `Akses ${app.name} menunggu penyediaan oleh IT.`;
+      const message = `Permintaan akses terkirim. Nomor #${result.ticketNumber} akan ditangani admin HelpDesk.`;
       toast(message, "ok");
       void navigate({ to: "/user/desk/mine" });
       return;
@@ -571,8 +552,6 @@ export function DeskRequestAccessPage() {
     );
   }
 
-  const badge = app ? (BADGES[Math.min(app.levels, 2)] ?? BADGES[0]) : BADGES[0];
-
   return (
     <div className="sd-rise sd-page">
       {backLink}
@@ -581,12 +560,11 @@ export function DeskRequestAccessPage() {
         <h1 className="sd-title sd-page-title">{app?.name ?? "Minta akses"}</h1>
         {app ? (
           <p className="sd-page-intro">
-            {app.category} · Pemilik: {app.ownerName ?? "—"}{" "}
-            <span className={`sd-badge sd-badge-${badge.tone}`}>{badge.label}</span>
+            {app.category} · Pemilik: {app.ownerName ?? "—"}
           </p>
         ) : null}
         <p className="sd-page-intro">
-          Pilih layanan dan masa pakai. Permintaan akan diperiksa penyetuju sebelum akses diberikan.
+          Pilih layanan dan masa pakai. Permintaan akan ditangani admin HelpDesk.
         </p>
       </div>
 
@@ -638,7 +616,7 @@ export function DeskRequestAccessPage() {
               Alasan permohonan
             </label>
             <p id="sd-justification-help" className="sd-request-help">
-              Jelaskan kebutuhan Anda (min. 10 karakter). Alasan ini dibaca penyetuju.
+              Jelaskan kebutuhan Anda (min. 10 karakter). Alasan ini dibaca admin HelpDesk.
             </p>
             <textarea
               id="sd-justification"
@@ -660,7 +638,7 @@ export function DeskRequestAccessPage() {
               Catatan tambahan (opsional)
             </label>
             <p id="sd-notes-help" className="sd-request-help">
-              Ikut dikirim ke penyetuju sebagai catatan.
+              Ikut dikirim ke admin HelpDesk sebagai catatan.
             </p>
             <textarea
               id="sd-notes"
@@ -673,12 +651,15 @@ export function DeskRequestAccessPage() {
             />
           </div>
 
-          <section className="sd-request-field" aria-label="Alur persetujuan">
-            <span className="sd-request-label">Alur persetujuan</span>
+          {/* SA-0026: tanpa alur persetujuan — permintaan ditangani admin
+              HelpDesk seperti tiket. Preview tetap dipakai untuk daftar durasi
+              dan guard defensif blocked (setelah migrasi 0033 level selalu 0). */}
+          <section className="sd-request-field" aria-label="Penanganan permintaan">
+            <span className="sd-request-label">Penanganan permintaan</span>
             {previewLoading ? <p className="nh-muted">Memuat pratinjau…</p> : null}
             {previewError ? (
               <>
-                <p className="nh-error" role="alert">Pratinjau persetujuan gagal dimuat.</p>
+                <p className="nh-error" role="alert">Pratinjau permintaan gagal dimuat.</p>
                 <button
                   type="button"
                   className="sd-btn sd-btn-refuse sd-request-reload"
@@ -688,58 +669,25 @@ export function DeskRequestAccessPage() {
                 </button>
               </>
             ) : null}
-            {preview ? (
-              <>
-                {preview.preview.sodConflict ? (
-                  <p className="nh-error" role="alert">
-                    Permintaan ini bentrok dengan aturan pemisahan tugas.
-                  </p>
-                ) : budgetBlocked ? (
-                  <p className="nh-error" role="alert">
-                    Anggaran departemen tidak mencukupi untuk permintaan ini.
-                  </p>
-                ) : preview.preview.blocked ? (
-                  <p className="nh-error" role="alert">
-                    Permintaan ini tidak dapat diajukan saat ini. Hubungi admin HelpDesk.
-                  </p>
-                ) : null}
-                {preview.preview.effectiveLevels === 0 ? (
-                  <p className="sd-result" role="status">
-                    {preview.preview.autoRule?.startsWith("group:") && preview.autoGroupName
-                      ? `Disetujui otomatis untuk grup ${preview.autoGroupName}.`
-                      : "Disetujui otomatis tanpa persetujuan manual."}
-                  </p>
-                ) : null}
-                <div className="sd-request-circuit">
-                  {preview.preview.steps.map((step, i) => {
-                    const approverName = step.approverPersonId
-                      ? (preview.names[step.approverPersonId] ?? "—")
-                      : "—";
-                    const behalf = step.onBehalfOfPersonId ? preview.names[step.onBehalfOfPersonId] : null;
-                    const role = behalf ? `${previewRoleLabel(step)} (mewakili ${behalf})` : previewRoleLabel(step);
-                    return (
-                      <div className="sd-request-step" key={i}>
-                        <span className="sd-request-step-num" aria-hidden="true">{i + 1}</span>
-                        <span className="sd-request-step-id">
-                          <span className="sd-request-step-name">{approverName}</span>
-                          <span className="sd-request-step-role">{role}</span>
-                        </span>
-                      </div>
-                    );
-                  })}
-                  <div className="sd-request-step">
-                    <span className="sd-request-step-num" aria-hidden="true">→</span>
-                    <span className="sd-request-step-id">
-                      <span className="sd-request-step-name">
-                        {preview.preview.provisioning.automatic
-                          ? `Dibuat otomatis oleh ${preview.connectorName ?? "konektor"}`
-                          : "Dibuat manual oleh IT"}
-                      </span>
-                    </span>
-                  </div>
-                </div>
-              </>
+            {preview && preview.preview.sodConflict ? (
+              <p className="nh-error" role="alert">
+                Permintaan ini bentrok dengan aturan pemisahan tugas.
+              </p>
+            ) : preview && budgetBlocked ? (
+              <p className="nh-error" role="alert">
+                Anggaran departemen tidak mencukupi untuk permintaan ini.
+              </p>
+            ) : preview?.preview.blocked ? (
+              <p className="nh-error" role="alert">
+                Permintaan ini tidak dapat diajukan saat ini. Hubungi admin HelpDesk.
+              </p>
             ) : null}
+            <p className="sd-result" role="status">
+              Permintaan akan ditangani admin HelpDesk.
+            </p>
+            <p className="sd-item-note">
+              Pantau status dan keterangan akses di Akses Saya.
+            </p>
           </section>
 
           {submitNotice ? (
@@ -765,8 +713,9 @@ export function DeskRequestAccessPage() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* SD-E2 / SD-M1 / SD-M2 — tiga halaman desktop yang SALING BERBEDA.          */
-/* Loader BE `portal/desk/{mine,approvals,history}` sudah memisahkan data;     */
+/* SD-E2 — halaman desktop Akses Saya.                                          */
+/* Loader BE `portal/desk/mine` memisahkan data; SA-0026 menghapus halaman      */
+/* Persetujuan/Riwayat (approver) dari portal user — loader BE tetap read-only. */
 /* FE hanya merender bentuknya. TANPA `ResourcePage`/`DataView`, TANPA form    */
 /* generik, dan TANPA label mentah bawaan renderer umum.                      */
 /* -------------------------------------------------------------------------- */
@@ -806,38 +755,6 @@ type MyHardware = { id: string; tag: string; model: string; type: string; status
 type MinePayload = { access: MyAccess | null; catalogue?: unknown };
 type MyAccess = { requests: MyRequest[]; grants: MyGrant[]; hardware: MyHardware[] };
 
-type ApprovalItem = {
-  approvalId: string;
-  ticketNumber: number;
-  step: StepName;
-  merged: StepName[];
-  onBehalfOfName: string | null;
-  requester: { name: string; title: string | null; department: string | null };
-  app: { name: string; provisioning: string };
-  tier: { name: string; monthlyCostCents: number; privileged: boolean } | null;
-  durationDays: number | null;
-  justification: string | null;
-  createdAt: string;
-  after: Array<{ step: StepName; name: string | null }>;
-  peers: { holding: number; total: number } | null;
-};
-type ApprovalsPayload = { items: ApprovalItem[] };
-
-type DecisionRow = {
-  approvalId: string;
-  ticketNumber: number;
-  requesterName: string;
-  appName: string;
-  tierName: string | null;
-  decision: "approved" | "refused";
-  step: StepName;
-  merged: StepName[];
-  via: string | null;
-  comment: string | null;
-  decidedAt: string | null;
-  state: RequestState;
-};
-type HistoryPayload = { rows: DecisionRow[] };
 
 /** Satu loader portal yang sama untuk ketiga halaman: 401 → login, 403 → /403. */
 function useDeskLoader<T>(key: string) {
@@ -911,6 +828,7 @@ function durationOf(days: number | null): string {
   return days === null || days === undefined ? "Tanpa batas" : `${days} hari`;
 }
 function currentStep(request: MyRequest): string {
+  if (request.state === "provisioning") return "Diproses admin HelpDesk";
   if (request.state === "refused" || request.state === "cancelled") return "Selesai";
   if (request.state === "active") return "Aktif";
   const active = request.steps.find((step) => step.state === "current" && step.kind !== "provisioning");
@@ -1047,266 +965,6 @@ export function DeskMyAccessPage() {
             )}
           </section>
         </>
-      ) : null}
-    </div>
-  );
-}
-
-/**
- * SD-M1 — antrean persetujuan milik SAYA. Kosong → pesan eksplisit.
- * SA-0024 §6.1/§7.2: `portal/decideAction` kini terbuka untuk P1 (own-check
- * tetap); Setuju lewat dialog konfirmasi, Tolak lewat modal komentar
- * opsional. Sukses HANYA bila HTTP ok DAN `result.ok === true` (§9.3).
- */
-export function DeskApprovalsPage() {
-  const { body, notice, reload } = useDeskLoader<ApprovalsPayload>("portal/desk/approvals");
-  const { toast } = useToast();
-  const items = body?.items ?? [];
-  const [busyId, setBusyId] = useState("");
-  const [result, setResult] = useState("");
-  const [confirmItem, setConfirmItem] = useState<ApprovalItem | null>(null);
-  const [rejectItem, setRejectItem] = useState<ApprovalItem | null>(null);
-  const [rejectComment, setRejectComment] = useState("");
-
-  async function decide(item: ApprovalItem, choice: "approved" | "refused", comment = "") {
-    setBusyId(item.approvalId);
-    setResult("");
-    const res = await callAction("portal", "decideAction", {
-      __args: [item.approvalId, choice, comment],
-    });
-    setBusyId("");
-    if (res.status === 401) {
-      const next = window.location.pathname + window.location.search;
-      window.location.assign(`/login?next=${encodeURIComponent(next)}`);
-      return;
-    }
-    const inner = res.result as { ok?: unknown; error?: unknown } | undefined;
-    if (res.status >= 400 || !res.ok || inner?.ok !== true) {
-      const code =
-        typeof inner?.error === "string" ? inner.error : (res.error?.code ?? "");
-      let failure: string = COPY.decisionFail;
-      if (res.status === 403 || code === "not_yours") failure = COPY.permission;
-      else if (code === "withdrawn" || code === "decided") failure = COPY.decisionDecided;
-      else if (res.status === 0) failure = COPY.networkFail;
-      setResult(failure);
-      toast(failure, "dang");
-      if (code === "withdrawn" || code === "decided") reload();
-      return;
-    }
-    const success = choice === "approved" ? COPY.approved : COPY.refused;
-    setResult(success);
-    toast(success, "ok");
-    setConfirmItem(null);
-    setRejectItem(null);
-    setRejectComment("");
-    reload();
-  }
-
-  return (
-    <div className="sd-rise sd-page">
-      <div className="sd-page-head">
-        <h1 className="sd-title sd-page-title">Persetujuan</h1>
-        <p className="sd-page-intro">
-          Permintaan akses berikut menunggu keputusan Anda. Periksa pemohon dan akses yang diminta sebelum memutus.
-        </p>
-      </div>
-      {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
-      {result ? <p className="sd-result" role="status">{result}</p> : null}
-      {!body && !notice ? <p className="nh-muted">Memuat data…</p> : null}
-
-      {body && items.length === 0 ? (
-        <p className="sd-empty">Tidak ada persetujuan menunggu.</p>
-      ) : null}
-
-      {items.length ? (
-        <div className="sd-list">
-          {items.map((item) => {
-            const steps = [item.step, ...item.merged].map(stepLabel).join(" + ");
-            return (
-              <article className="sd-item-card" key={item.approvalId}>
-                <div className="sd-item-head">
-                  <span className="sd-app-icon" aria-hidden="true">
-                    {(item.app.name[0] ?? "?").toUpperCase()}
-                  </span>
-                  <span className="sd-item-id">
-                    <h3 className="sd-item-title">{item.app.name}</h3>
-                    <span className="sd-item-meta">
-                      Tiket #{item.ticketNumber} · Diajukan {dateOf(item.createdAt)}
-                    </span>
-                  </span>
-                  <span className="sd-badge sd-badge-wait">Menunggu Anda</span>
-                </div>
-                <dl className="sd-item-details">
-                  <div><dt>Pemohon</dt><dd>{item.requester.name}{item.onBehalfOfName ? ` ( diwakili ${item.onBehalfOfName} )` : ""}</dd></div>
-                  <div><dt>Bagian</dt><dd>{item.requester.department ?? "—"}{item.requester.title ? ` · ${item.requester.title}` : ""}</dd></div>
-                  <div><dt>Tahap</dt><dd>{steps}{item.after.length ? ` · setelahnya: ${item.after.map((a) => stepLabel(a.step)).join(", ")}` : ""}</dd></div>
-                  <div><dt>Masa akses</dt><dd>{durationOf(item.durationDays)}</dd></div>
-                  {item.peers ? <div><dt>Rekan sejawat</dt><dd>{item.peers.holding} dari {item.peers.total} memiliki akses ini</dd></div> : null}
-                </dl>
-                {item.justification ? <p className="sd-item-note">Alasan: {item.justification}</p> : null}
-                <div className="sd-item-foot sd-decision-actions">
-                  {/* SA-0024 §6.1 (G2): tautan tiket sering 404 untuk approver
-                      non-pemilik — diganti catatan non-taut. */}
-                  <span className="sd-item-note">Rincian permintaan ditampilkan di kartu ini.</span>
-                  <span className="sd-decision-buttons">
-                    <button
-                      type="button"
-                      className="sd-btn sd-btn-approve"
-                      disabled={busyId === item.approvalId}
-                      onClick={() => setConfirmItem(item)}
-                    >
-                      Setuju
-                    </button>
-                    <button
-                      type="button"
-                      className="sd-btn sd-btn-refuse"
-                      disabled={busyId === item.approvalId}
-                      onClick={() => {
-                        setRejectComment("");
-                        setRejectItem(item);
-                      }}
-                    >
-                      Tolak
-                    </button>
-                  </span>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      ) : null}
-
-      {confirmItem ? (
-        <Modal title="Setujui permintaan?" onClose={() => setConfirmItem(null)}>
-          <p>
-            Setujui {confirmItem.app.name} untuk {confirmItem.requester.name}?
-          </p>
-          <div className="nh-form-foot">
-            <button
-              type="button"
-              className="nh-btn nh-btn-secondary"
-              onClick={() => setConfirmItem(null)}
-            >
-              Batal
-            </button>
-            <button
-              type="button"
-              className="nh-btn nh-btn-primary"
-              disabled={busyId === confirmItem.approvalId}
-              onClick={() => decide(confirmItem, "approved", "")}
-            >
-              Ya, setujui
-            </button>
-          </div>
-        </Modal>
-      ) : null}
-
-      {rejectItem ? (
-        <Modal title="Tolak permintaan" onClose={() => setRejectItem(null)}>
-          <form
-            className="nh-form"
-            noValidate
-            onSubmit={(e) => {
-              e.preventDefault();
-              decide(rejectItem, "refused", rejectComment.trim());
-            }}
-          >
-            <label>
-              Alasan penolakan (opsional)
-              <textarea
-                name="comment"
-                rows={3}
-                value={rejectComment}
-                onChange={(e) => setRejectComment(e.target.value)}
-                placeholder="Contoh: akses ini sudah tercakup layanan lain."
-                autoFocus
-              />
-            </label>
-            <p className="nh-muted">Alasan ini dibaca pemohon dan tercatat di riwayat.</p>
-            <div className="nh-form-foot">
-              <button
-                type="button"
-                className="nh-btn nh-btn-secondary"
-                onClick={() => setRejectItem(null)}
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                className="nh-btn nh-btn-primary"
-                disabled={busyId === rejectItem.approvalId}
-              >
-                Kirim keputusan
-              </button>
-            </div>
-          </form>
-        </Modal>
-      ) : null}
-    </div>
-  );
-}
-
-/** SD-M2 — riwayat keputusan. Read-only: TANPA tombol aksi. */
-export function DeskHistoryPage() {
-  const { body, notice } = useDeskLoader<HistoryPayload>("portal/desk/history");
-  const rows = body?.rows ?? [];
-
-  return (
-    <div className="sd-rise sd-page">
-      <div className="sd-page-head">
-        <h1 className="sd-title sd-page-title">Riwayat</h1>
-        <p className="sd-page-intro">
-          Catatan keputusan yang sudah Anda ambil, beserta status akhir permintaannya. Halaman ini hanya untuk dilihat.
-        </p>
-      </div>
-      {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
-      {!body && !notice ? <p className="nh-muted">Memuat data…</p> : null}
-
-      {body && rows.length === 0 ? (
-        <p className="sd-empty">Belum ada riwayat keputusan.</p>
-      ) : null}
-
-      {rows.length ? (
-        <div className="sd-list">
-          {rows.map((row) => {
-            const approved = row.decision === "approved";
-            const badge = stateOf(row.state);
-            return (
-              <article className="sd-item-card" key={row.approvalId}>
-                <div className="sd-item-head">
-                  <span className="sd-app-icon" aria-hidden="true">
-                    {(row.appName[0] ?? "?").toUpperCase()}
-                  </span>
-                  <span className="sd-item-id">
-                    <h3 className="sd-item-title">{row.appName}</h3>
-                    <span className="sd-item-meta">
-                      Tiket #{row.ticketNumber} · Diputus {dateOf(row.decidedAt)}
-                    </span>
-                  </span>
-                  <span className={`sd-badge sd-badge-${approved ? "ok" : "viol"}`}>
-                    {approved ? "Disetujui" : "Ditolak"}
-                  </span>
-                </div>
-                <dl className="sd-item-details">
-                  <div><dt>Pemohon</dt><dd>{row.requesterName}</dd></div>
-                  <div><dt>Tahap</dt><dd>{stepLabel(row.step)}{row.merged.length ? ` + ${row.merged.map((m) => stepLabel(m)).join(" + ")}` : ""}</dd></div>
-                  {row.via ? <div><dt>Cara</dt><dd>{row.via}</dd></div> : null}
-                  <div><dt>Status akhir</dt><dd>{badge.label}</dd></div>
-                </dl>
-                {row.comment ? <p className="sd-item-note">Catatan: {row.comment}</p> : null}
-                <div className="sd-item-foot">
-                  <Link
-                    to="/user/help/requests/$number"
-                    params={{ number: String(row.ticketNumber) }}
-                    className="sd-link"
-                  >
-                    Lihat tiket
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
-        </div>
       ) : null}
     </div>
   );

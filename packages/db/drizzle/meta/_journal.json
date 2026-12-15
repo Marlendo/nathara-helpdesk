@@ -232,6 +232,13 @@
       "when": 1797319205996,
       "tag": "0032_violet_silvermane",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797321767467,
+      "tag": "0033_pale_wild_pack",
+      "breakpoints": true
     }
   ]
 }

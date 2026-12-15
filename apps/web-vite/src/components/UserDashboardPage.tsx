@@ -96,7 +96,7 @@ export function UserDashboardPage() {
               <span className="pt-card-icon" aria-hidden="true">✳</span>
               <span className="pt-card-name">Permintaan akses layanan</span>
               <span className="pt-card-desc">
-                Katalog akses, persetujuan, dan riwayat permintaan Anda.
+                Katalog akses, permintaan akses, dan akses aktif Anda.
               </span>
             </Link>
           </div>

@@ -13,7 +13,6 @@ import { revalidatePath } from "next/cache";
 import {
   cancelAccessRequest,
   createDelegation,
-  decideApproval,
   deleteDelegation,
   previewCircuit,
   setAbsence,
@@ -25,7 +24,6 @@ import {
   type CircuitPreview,
 } from "@/lib/desk";
 import {
-  approvalStatus,
   currentDelegationIds,
   isDelegationCandidate,
   ownDelegation,
@@ -232,35 +230,6 @@ export async function requestToolAction(
     return { ok: true, ticketNumber };
   } catch (err) {
     logFailure("requestNewTool", err);
-    return { ok: false, error: "generic" };
-  }
-}
-
-export async function decideAction(
-  approvalId: string,
-  decision: "approved" | "refused",
-  comment: string,
-): Promise<{ ok: true; state: string } | { ok: false; error: ActionError }> {
-  const viewer = await requireEmployee();
-  const status = await approvalStatus(viewer.tenantId, viewer.person.id, approvalId);
-  // Withdrawn in the meantime: a clear message, not an error (spec SD-M1).
-  if (status !== "actionable") {
-    revalidatePath("/desk", "layout");
-    return { ok: false, error: status };
-  }
-  try {
-    const { state } = await decideApproval(
-      viewer.tenantId,
-      approvalId,
-      decision,
-      comment.trim() || null,
-      "portal",
-      actorOf(viewer.person.id),
-    );
-    revalidatePath("/desk", "layout");
-    return { ok: true, state };
-  } catch (err) {
-    logFailure("decideApproval", err);
     return { ok: false, error: "generic" };
   }
 }

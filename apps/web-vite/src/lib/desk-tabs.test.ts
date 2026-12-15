@@ -8,16 +8,23 @@ function activeCount(pathname: string): number {
 }
 
 describe("deskActiveTab — satu tab aktif", () => {
-  it("memetakan keempat rute ke tab yang tepat", () => {
-    expect(deskActiveTab("/user/desk")).toBe("/user/desk");
-    expect(deskActiveTab("/user/desk/mine")).toBe("/user/desk/mine");
-    expect(deskActiveTab("/user/desk/approvals")).toBe("/user/desk/approvals");
-    expect(deskActiveTab("/user/desk/history")).toBe("/user/desk/history");
+  it("SA-0026: hanya dua tab (Katalog + Akses Saya)", () => {
+    expect(DESK_TABS).toEqual([
+      { to: "/user/desk", label: "Katalog" },
+      { to: "/user/desk/mine", label: "Akses Saya" },
+    ]);
   });
 
-  it("/user/desk/approvals = Persetujuan SAJA, bukan Katalog", () => {
-    expect(deskActiveTab("/user/desk/approvals")).toBe("/user/desk/approvals");
-    expect(activeCount("/user/desk/approvals")).toBe(1);
+  it("memetakan rute yang tersisa ke tab yang tepat", () => {
+    expect(deskActiveTab("/user/desk")).toBe("/user/desk");
+    expect(deskActiveTab("/user/desk/mine")).toBe("/user/desk/mine");
+  });
+
+  it("SA-0026: /user/desk/approvals & /history tidak mengaktifkan tab apa pun (route lama di-redirect)", () => {
+    expect(deskActiveTab("/user/desk/approvals")).toBeNull();
+    expect(deskActiveTab("/user/desk/history")).toBeNull();
+    expect(activeCount("/user/desk/approvals")).toBe(0);
+    expect(activeCount("/user/desk/history")).toBe(0);
   });
 
   it("tidak pernah dua tab aktif pada path mana pun", () => {
@@ -38,8 +45,8 @@ describe("deskActiveTab — satu tab aktif", () => {
   });
 
   it("trailing slash, query dan hash tidak menggandakan aktif", () => {
-    expect(deskActiveTab("/user/desk/approvals/")).toBe("/user/desk/approvals");
-    expect(deskActiveTab("/user/desk/approvals?x=1#y")).toBe("/user/desk/approvals");
+    expect(deskActiveTab("/user/desk/mine/")).toBe("/user/desk/mine");
+    expect(deskActiveTab("/user/desk/mine?x=1#y")).toBe("/user/desk/mine");
     expect(deskActiveTab("/user/desk/")).toBe("/user/desk");
   });
 

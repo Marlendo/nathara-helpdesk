@@ -271,11 +271,12 @@ export function DeskRequestDetailPage() {
   const mePersonId = body?.me?.personId ?? null;
   const current = detail?.approvals.find((a) => a.decision === "pending") ?? null;
   const awaiting = !!detail && detail.state.startsWith("awaiting_");
+  // SA-0026: step apa pun milik person yang login boleh diputus di antrean
+  // admin (BE domain tetap menegakkan approverPersonId === aktor + bukan pemohon).
   const canDecide = !!(
     detail &&
     awaiting &&
     current &&
-    current.step === "owner" &&
     mePersonId &&
     current.approverPersonId === mePersonId &&
     detail.requester.id !== mePersonId
@@ -547,13 +548,6 @@ export function DeskRequestDetailPage() {
             !mePersonId ? (
               <p className="nh-note" role="status">
                 Akun Anda belum terdaftar di direktori person, jadi keputusan tidak tersedia.
-              </p>
-            ) : current.step !== "owner" ? (
-              <p className="nh-note" role="status">
-                Keputusan tahap Manajer dilakukan di portal Persetujuan.{" "}
-                <Link to="/user/desk/approvals" className="sd-link">
-                  Buka portal Persetujuan
-                </Link>
               </p>
             ) : (
               <p className="nh-note" role="status">

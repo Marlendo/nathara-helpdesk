@@ -43,9 +43,7 @@ import {
   HelpSearchPage,
 } from "./components/HelpPortalPages";
 import {
-  DeskApprovalsPage,
   DeskCataloguePage,
-  DeskHistoryPage,
   DeskMyAccessPage,
   DeskRequestAccessPage,
 } from "./components/DeskPortalPages";
@@ -607,7 +605,7 @@ const deskPortalLayout = createRoute({
   component: DeskPortalShell,
 });
 /*
- * SA-HelpDesk: tiga halaman ini BESPOST — bukan `ResourcePage`/`DataView`.
+ * SA-HelpDesk: halaman-halaman ini BESPOST — bukan `ResourcePage`/`DataView`.
  * Loader BE `portal/desk/*` tetap dipakai apa adanya; tiap halaman punya
  * bentuk, status, dan tombol sendiri. Form generik tidak lagi dipakai di sini.
  */
@@ -616,15 +614,22 @@ const deskRoot = createRoute({
   path: "/user/desk",
   component: DeskCataloguePage,
 });
+/* SA-0026: halaman Persetujuan/Riwayat dihapus — deep link lama di-redirect
+   ke Akses Saya (bukan halaman, bukan 404). Halaman approver tidak ada lagi
+   di portal user; keputusan hanya lewat antrean admin. */
 const deskApprovals = createRoute({
   getParentRoute: () => deskPortalLayout,
   path: "/user/desk/approvals",
-  component: DeskApprovalsPage,
+  beforeLoad: () => {
+    throw redirect({ to: "/user/desk/mine" });
+  },
 });
 const deskHistory = createRoute({
   getParentRoute: () => deskPortalLayout,
   path: "/user/desk/history",
-  component: DeskHistoryPage,
+  beforeLoad: () => {
+    throw redirect({ to: "/user/desk/mine" });
+  },
 });
 const deskMine = createRoute({
   getParentRoute: () => deskPortalLayout,

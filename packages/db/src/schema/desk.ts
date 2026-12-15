@@ -288,8 +288,8 @@ export const deskApps = app.table(
     /** Fallback tile colour, used with the initials when there is no logo. */
     color: text("color"),
     ownerPersonId: uuid("owner_person_id").references(() => people.id, { onDelete: "set null" }),
-    /** 0 = immediate, 1 = manager, 2 = manager then owner. */
-    approvalLevels: integer("approval_levels").notNull().default(1),
+    /** 0 = tanpa persetujuan (default produk), 1 = manager, 2 = manager then owner. */
+    approvalLevels: integer("approval_levels").notNull().default(0),
     /** Longest grant allowed, in days — null: unlimited (permanent allowed). */
     maxDurationDays: integer("max_duration_days"),
     visible: boolean("visible").notNull().default(true),
