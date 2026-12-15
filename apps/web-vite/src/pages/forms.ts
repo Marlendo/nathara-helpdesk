@@ -132,7 +132,9 @@ export const KB_FORMS = [
   form("kb", "saveArticle", "Artikel baru", [
     f("intent", { type: "hidden", value: "create" }),
     f("title", { label: "Judul", required: true }),
-    f("slug", { label: "Slug" }),
+    // Slug dibuat otomatis BE dari judul (`slugify(slugInput || title)` +
+    // uniqueSlug). Tidak diketik user, dan tidak perlu hidden: action fallback
+    // ke judul bila field tidak dikirim. Slug tetap tampil read-only di detail.
     // Addendum 0021 §9.1: kategori dipilih lewat NAMA, bukan ID mentah.
     f("categoryId", {
       label: "Kategori",

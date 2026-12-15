@@ -263,6 +263,62 @@ export function PortalSearchBar({ initial = "" }: { initial?: string }) {
   );
 }
 
+/**
+ * Kartu CTA "Ajukan tiket" mengambang. Dibuat lewat portal ke <body> supaya
+ * `position: fixed` benar-benar relatif ke viewport (lepas dari ancestor
+ * berttransform/overflow). Default MAXIMIZE setiap kali halaman dimuat;
+ * tombol di header men-minimize jadi bar kecil yang bisa diklik untuk buka.
+ * Semua gaya lewat kelas `.pt-float-*` — NOL inline style (CSP style-src self).
+ */
+function FloatingTicketCard() {
+  const [minimized, setMinimized] = useState(false);
+
+  return createPortal(
+    <aside
+      className={minimized ? "pt-float-card pt-float-card--min" : "pt-float-card"}
+      aria-label="Bantuan dan tiket"
+    >
+      <div
+        className="pt-float-head"
+        onClick={minimized ? () => setMinimized(false) : undefined}
+      >
+        <span className="pt-float-title">Tidak menemukan yang Anda cari?</span>
+        <button
+          type="button"
+          className="pt-float-toggle"
+          aria-expanded={!minimized}
+          aria-controls="pt-float-body"
+          aria-label={minimized ? "Buka kartu bantuan" : "Minimize kartu bantuan"}
+          onClick={(event) => {
+            event.stopPropagation();
+            setMinimized((value) => !value);
+          }}
+        >
+          <svg
+            className="pt-float-chevron"
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+      </div>
+      <div className="pt-float-body" id="pt-float-body" hidden={minimized}>
+        <p className="pt-cta-body">Tim kami rata-rata membalas dalam 34 menit pada jam kerja.</p>
+        <Link to="/user/help/requests/new" className="pt-cta-button">Ajukan Tiket</Link>
+      </div>
+    </aside>,
+    document.body,
+  );
+}
+
 /** PT-01 — home: gradient hero, typeahead, categories, top articles, CTA card. */
 export function HelpHomePage() {
   const { data, notice, reload } = useResource<HomePayload>("/resource/portal/help");
@@ -327,15 +383,11 @@ export function HelpHomePage() {
             </section>
           ) : null}
 
-          <aside className="pt-cta-card">
-            <p className="pt-title pt-cta-title">Can&apos;t find what you&apos;re looking for?</p>
-            <p className="pt-cta-body">Our team replies in 34 minutes on average during business hours.</p>
-            <Link to="/user/help/requests/new" className="pt-cta-button">Ajukan Tiket</Link>
-          </aside>
         </div>
 
         {notice ? <button type="button" className="pt-outline pt-reload" onClick={reload}>Muat ulang</button> : null}
       </div>
+      <FloatingTicketCard />
     </div>
   );
 }
@@ -397,7 +449,10 @@ export function HelpArticlePage() {
   const { data, notice } = useResource<ArticlePayload>(
     `/resource/portal/help/article?slug=${encodeURIComponent(slug)}`,
   );
-  const payload = data?.data ?? null;
+  // Envelope loader `{ key, data }` → payload SPECIAL `{ data }` → isi artikel.
+  // `data?.data` saja berhenti di `{ data }`, jadi `payload.article` selalu
+  // undefined dan halaman salah mengatakan "Artikel tidak ditemukan.".
+  const payload = unwrapResource<ArticlePayload>(data)?.data ?? null;
   const article = payload?.article ?? null;
   const body = article?.bodyHtml ?? "";
   const blocks = useMemo(() => parseArticle(body), [body]);
@@ -482,7 +537,9 @@ export function HelpCategoryPage() {
   const { data, notice } = useResource<CategoryPayload>(
     `/resource/portal/help/category?slug=${encodeURIComponent(slug)}`,
   );
-  const payload = data?.data ?? null;
+  // Sama seperti artikel: dua lapis envelope harus dibongkar (unwrapResource
+  // untuk `{ key, data }`, lalu `.data` dari SPECIAL), bukan `data?.data` saja.
+  const payload = unwrapResource<CategoryPayload>(data)?.data ?? null;
   const category = payload?.category ?? null;
   const sections = (payload?.sections ?? []).filter((s) => s.articles.length > 0);
   const direct = payload?.directArticles ?? [];

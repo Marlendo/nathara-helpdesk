@@ -1119,6 +1119,48 @@ details.pt-menu > summary::-webkit-details-marker { display: none; }
   font-size: 15px; font-weight: 600;
 }
 .pt-cta-button:hover { text-decoration: none; }
+/* Kartu CTA mengambang (defect /user/help): fixed ke viewport lewat portal
+   <body> — keluar dari flow, tidak mendorong konten. Default maximize; saat
+   minimize jadi bar kecil. z-index 70: di atas konten/toast (60), di bawah
+   lightbox (1000). */
+.pt-float-card {
+  position: fixed; right: 20px; bottom: 20px; z-index: 70;
+  display: flex; width: min(320px, calc(100vw - 40px)); max-height: calc(100vh - 40px);
+  flex-direction: column; gap: 12px; overflow: auto;
+  padding: 18px 20px; border-radius: 16px; color: #fff;
+  background: linear-gradient(155deg, var(--cta-a) 0%, var(--cta-b) 100%);
+  box-shadow: var(--sh-3);
+  transition: width .2s ease, padding .2s ease;
+}
+.pt-float-card--min { width: auto; min-width: 0; gap: 0; padding: 8px 12px; }
+.pt-float-head { display: flex; align-items: center; gap: 10px; }
+.pt-float-card--min .pt-float-head { cursor: pointer; }
+.pt-float-title {
+  flex: 1; margin: 0; font-size: 16px; font-weight: 600; line-height: 1.25;
+  letter-spacing: -0.01em; text-wrap: balance;
+}
+.pt-float-card--min .pt-float-title { font-size: 13px; white-space: nowrap; }
+.pt-float-toggle {
+  display: grid; place-items: center; flex: none;
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px;
+  background: rgb(255 255 255 / 18%); color: inherit; cursor: pointer;
+}
+.pt-float-toggle:hover { background: rgb(255 255 255 / 30%); }
+.pt-float-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pt-float-chevron { transition: transform .2s ease; }
+.pt-float-card--min .pt-float-chevron { transform: rotate(180deg); }
+.pt-float-body { display: flex; flex-direction: column; gap: 2px; }
+.pt-float-body[hidden] { display: none; }
+.pt-float-body .pt-cta-button { height: 42px; margin-top: 4px; }
+@media (max-width: 640px) {
+  .pt-float-card {
+    right: 12px; bottom: 12px; width: min(320px, calc(100vw - 24px));
+    max-height: calc(100vh - 24px); padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-float-card, .pt-float-chevron { transition: none; }
+}
 .pt-solid-btn {
   display: grid; place-items: center; height: 48px; padding: 0 24px;
   border-radius: 10px; background: var(--cta-a); color: #fff;
