@@ -60,8 +60,12 @@ const ACTION_MODULES = {
 
 /**
  * SA-HelpDesk 0013 §6.2 — allowlist action portal EKSPLISIT (R3).
- * Sengaja TIDAK termasuk `portal/decideAction` (memutus permintaan orang lain),
- * `help-organization/*`, `portal-login/*`, `invite/*`, dan semua action agen.
+ * Sengaja TIDAK termasuk `help-organization/*`, `portal-login/*`, `invite/*`,
+ * dan semua action agen.
+ *
+ * SA-0024 §6.1 (Opsi A, diputuskan PM) — `portal/decideAction` DIBUKA untuk P1:
+ * own-check dua lapis tetap berlaku (`approvalStatus` + domain `decideApproval`),
+ * sehingga approver hanya memutus approval MILIKNYA sendiri; tidak ada hak baru.
  */
 export const PORTAL_ACTIONS = new Set([
   "help/submitRequest",
@@ -74,6 +78,7 @@ export const PORTAL_ACTIONS = new Set([
   "portal/cancelRequestAction",
   "portal/reportHardwareAction",
   "portal/requestToolAction",
+  "portal/decideAction", // SA-0024 §6.1: approver memutus approval MILIKNYA (own-check)
 ]);
 
 type ActionFn = (...args: unknown[]) => unknown;

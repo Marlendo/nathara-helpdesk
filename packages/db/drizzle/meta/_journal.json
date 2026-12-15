@@ -218,6 +218,13 @@
       "when": 1795704654216,
       "tag": "0030_whole_millenium_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797307441888,
+      "tag": "0031_certain_odin",
+      "breakpoints": true
     }
   ]
 }

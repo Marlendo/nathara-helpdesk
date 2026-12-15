@@ -67,6 +67,18 @@ export const COPY = {
   approved: "Permintaan disetujui.",
   refused: "Permintaan ditolak.",
 
+  // Addendum 0024 — respon admin atas permintaan akses & alat baru (SSOT §9.2).
+  decisionDecided: "Permintaan ini sudah diputus atau ditarik. Muat ulang halaman.",
+  networkFail: "Jaringan tidak tersedia. Coba lagi.",
+  actionPermission: "Anda tidak memiliki izin untuk aksi ini.",
+  remindOk: "Pengingat terkirim.",
+  remindFail: "Pengingat gagal dikirim. Coba lagi.",
+  markOk: "Akses ditandai tersedia.",
+  markFail: "Gagal menandai akses. Coba lagi.",
+  revokeOk: "Akses dicabut.",
+  revokeFail: "Pencabutan gagal. Coba lagi.",
+  queueLoadError: "Data gagal dimuat. Coba muat ulang.",
+
   // Addendum 0021 — daftar direktori (kontak / organisasi / basis pengetahuan).
   kontakKosong: "Belum ada kontak.",
   organisasiKosong: "Belum ada organisasi.",

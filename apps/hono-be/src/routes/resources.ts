@@ -403,12 +403,20 @@ const SPECIAL: Record<string, Special> = {
       (await import("@/lib/desk/it-data")).parseQueueFilter(params.filter),
     ),
   }),
-  "desk/requests/id": async (tenantId, params) => ({
-    data: await (await import("@/lib/desk/it-data")).accessRequestDetail(
-      tenantId,
-      params.id ?? "",
-    ),
-  }),
+  // SA-0024 §10.3: sertakan `me` (person direktori admin) agar FE bisa
+  // mengkondisikan tombol Setujui/Tolak (hanya bila admin = approver owner).
+  // Payload menjadi `{ data: RequestDetail, me }`; tanpa key loader baru.
+  "desk/requests/id": async (tenantId, params, ctx) => {
+    const it = await import("@/lib/desk/it-data");
+    const [data, person] = await Promise.all([
+      it.accessRequestDetail(tenantId, params.id ?? ""),
+      ctx.agentId ? it.personOfAgent(tenantId, ctx.agentId) : Promise.resolve(null),
+    ]);
+    return {
+      data,
+      me: person ? { personId: person.id, name: person.name } : null,
+    };
+  },
   "contacts": async (tenantId, params) =>
     loadContacts(tenantId, params, await import("@/lib/directory")),
   "contacts/id": async (tenantId, params) =>

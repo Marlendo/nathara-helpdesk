@@ -260,8 +260,7 @@ export const DESK_APPS_FORMS = [
 /**
  * Addendum 0018 — tombol "+ Tambah layanan" di `/app/desk`.
  * REUSE `createAppAction` yang sudah ada (guard manage:true, visible:false).
- * Sengaja dipisah dari `DESK_REQUEST_FORMS` (3 aksi baris) agar rute
- * `/app/desk/requests` tidak ikut mendapat tombol create.
+ * Sengaja dipisah agar rute `/app/desk/requests` tidak ikut mendapat tombol create.
  */
 export const DESK_CREATE_FORMS = [
   form("desk-apps", "createAppAction", "Layanan baru", [
@@ -279,7 +278,7 @@ export const DESK_CREATE_FORMS = [
  * Addendum 0019 + 0020 — 3 aksi baris untuk tabel layanan di `/app/desk`.
  * `table: "deskApps"` membuat `ResourcePage` menyematkannya ke `rowActions`,
  * lalu `DeskDataView` menampilkan tombol mini di kolom "Aksi" (difilter per tab).
- * `DESK_REQUEST_FORMS` sengaja TIDAK diubah (tetap untuk `/app/desk/requests`).
+ * Antrean permintaan (`/app/desk/requests`) sejak SA-0024 bespoke terpisah.
  *
  * 0020: Visibilitas dilebur ke Ubah (1 modal, 1 simpan, 1 audit) dan tombol
  * Pulihkan ditambahkan untuk tab Arsip. Arsip tetap terpisah + confirm merah.
@@ -368,37 +367,12 @@ export const DESK_PEOPLE_FORMS = [
   ], { jsonArgs: true }),
 ];
 
-export const DESK_REQUEST_FORMS = [
-  form("desk-requests", "remindAction", "Ingatkan", [
-    f("requestId", { label: "ID tiket", required: true }),
-  ], {
-    jsonArgs: true,
-    table: "accessRequests",
-    rowLabel: "Ingatkan",
-    successMessage: "Pengingat terkirim.",
-    failureMessage: "Pengingat gagal dikirim. Coba lagi.",
-  }),
-  form("desk-requests", "markProvisionedAction", "Tandai tersedia", [
-    f("jobId", { label: "ID pekerjaan", required: true }),
-  ], {
-    jsonArgs: true,
-    table: "accessRequests",
-    rowLabel: "Tandai tersedia",
-    successMessage: "Akses ditandai tersedia.",
-    failureMessage: "Gagal menandai. Coba lagi.",
-  }),
-  form("desk-requests", "revokeAction", "Cabut akses", [
-    f("grantId", { label: "ID akses", required: true }),
-    f("reason", { label: "Alasan", required: true }),
-  ], {
-    jsonArgs: true,
-    table: "accessGrants",
-    rowLabel: "Cabut akses",
-    confirm: true,
-    successMessage: "Akses dicabut.",
-    failureMessage: "Pencabutan gagal. Coba lagi.",
-  }),
-];
+/**
+ * SA-0024 §10.6 — `DESK_REQUEST_FORMS` (3 form ID manual: Ingatkan / Tandai
+ * tersedia / Cabut akses) DIHAPUS: antrean `/app/desk/requests` kini bespoke
+ * (`DeskRequestsPage`) dan ketiga action dipanggil tombol detail dengan ID
+ * dari payload — bukan diketik manual. Action BE tetap hidup apa adanya.
+ */
 
 export const SETTINGS_API_FORMS = [
   form("settings-api", "createApiKey", "Kunci API baru", [

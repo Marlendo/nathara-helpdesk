@@ -695,7 +695,9 @@ export async function approvalStatus(
       .select({ approver: accessApprovals.approverPersonId, decision: accessApprovals.decision, state: accessRequests.state })
       .from(accessApprovals)
       .innerJoin(accessRequests, eq(accessRequests.id, accessApprovals.requestId))
-      .where(eq(accessApprovals.id, approvalId));
+      // SA-0024 §6.1 hardening: filter tenant (defense-in-depth) — approval dari
+      // tenant lain tidak pernah actionable walau approverPersonId cocok.
+      .where(and(eq(accessApprovals.id, approvalId), eq(accessApprovals.tenantId, tenantId)));
     if (!row || row.approver !== personId) return "not_yours";
     if (row.state === "cancelled") return "withdrawn";
     if (row.decision !== "pending" || !AWAITING.includes(row.state as RequestState)) return "decided";

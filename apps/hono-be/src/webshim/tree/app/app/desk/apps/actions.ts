@@ -13,12 +13,19 @@ function refresh() {
   revalidatePath("/app/desk", "layout");
 }
 
-export async function createAppAction(input: { name: string; category: string }): Promise<DeskActionResult<string>> {
+export async function createAppAction(input: { name: string; category: string; ticketId?: string }): Promise<DeskActionResult<string>> {
   return attempt(async () => {
     const { tenant, actor } = await requireDeskAgent({ manage: true });
     const id = await createApp(
       tenant.id,
-      { name: input.name.trim(), category: input.category.trim(), approvalLevels: 1, visible: false },
+      {
+        name: input.name.trim(),
+        category: input.category.trim(),
+        approvalLevels: 1,
+        visible: false,
+        // SA-0024 §8.4: tautkan layanan ke tiket tool_request asal (domain memvalidasi tenant + tipe).
+        sourceTicketId: input.ticketId?.trim() ? input.ticketId.trim() : null,
+      },
       actor,
     );
     refresh();

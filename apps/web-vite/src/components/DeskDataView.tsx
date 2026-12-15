@@ -14,6 +14,7 @@
  * kosong: jaga lewat acceptance butir 2.
  */
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import type { Row, RowAction } from "./DataView";
 import { COPY } from "../lib/form-copy";
 import {
@@ -60,6 +61,12 @@ export function DeskDataView({
 
   return (
     <>
+      {/* SA-0024 §9.1 (GAP-6): /app/desk/requests dulu rute yatim tanpa tautan UI. */}
+      <p>
+        <Link to="/app/desk/requests" className="nh-btn nh-btn-secondary">
+          Antrean permintaan →
+        </Link>
+      </p>
       <div className="nh-desk-tabs" role="tablist" aria-label="Status layanan">
         <button
           type="button"

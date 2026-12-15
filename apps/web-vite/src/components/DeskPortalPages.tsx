@@ -1081,30 +1081,53 @@ export function DeskMyAccessPage() {
   );
 }
 
-/** SD-M1 — antrean persetujuan milik SAYA. Kosong → pesan eksplisit. */
+/**
+ * SD-M1 — antrean persetujuan milik SAYA. Kosong → pesan eksplisit.
+ * SA-0024 §6.1/§7.2: `portal/decideAction` kini terbuka untuk P1 (own-check
+ * tetap); Setuju lewat dialog konfirmasi, Tolak lewat modal komentar
+ * opsional. Sukses HANYA bila HTTP ok DAN `result.ok === true` (§9.3).
+ */
 export function DeskApprovalsPage() {
   const { body, notice, reload } = useDeskLoader<ApprovalsPayload>("portal/desk/approvals");
   const { toast } = useToast();
   const items = body?.items ?? [];
   const [busyId, setBusyId] = useState("");
   const [result, setResult] = useState("");
+  const [confirmItem, setConfirmItem] = useState<ApprovalItem | null>(null);
+  const [rejectItem, setRejectItem] = useState<ApprovalItem | null>(null);
+  const [rejectComment, setRejectComment] = useState("");
 
-  async function decide(item: ApprovalItem, choice: "approved" | "refused") {
+  async function decide(item: ApprovalItem, choice: "approved" | "refused", comment = "") {
     setBusyId(item.approvalId);
     setResult("");
     const res = await callAction("portal", "decideAction", {
-      __args: [item.approvalId, choice, ""],
+      __args: [item.approvalId, choice, comment],
     });
     setBusyId("");
-    if (!res.ok) {
-      const failure = res.status === 403 ? COPY.permission : COPY.decisionFail;
+    if (res.status === 401) {
+      const next = window.location.pathname + window.location.search;
+      window.location.assign(`/login?next=${encodeURIComponent(next)}`);
+      return;
+    }
+    const inner = res.result as { ok?: unknown; error?: unknown } | undefined;
+    if (res.status >= 400 || !res.ok || inner?.ok !== true) {
+      const code =
+        typeof inner?.error === "string" ? inner.error : (res.error?.code ?? "");
+      let failure: string = COPY.decisionFail;
+      if (res.status === 403 || code === "not_yours") failure = COPY.permission;
+      else if (code === "withdrawn" || code === "decided") failure = COPY.decisionDecided;
+      else if (res.status === 0) failure = COPY.networkFail;
       setResult(failure);
       toast(failure, "dang");
+      if (code === "withdrawn" || code === "decided") reload();
       return;
     }
     const success = choice === "approved" ? COPY.approved : COPY.refused;
     setResult(success);
     toast(success, "ok");
+    setConfirmItem(null);
+    setRejectItem(null);
+    setRejectComment("");
     reload();
   }
 
@@ -1151,19 +1174,15 @@ export function DeskApprovalsPage() {
                 </dl>
                 {item.justification ? <p className="sd-item-note">Alasan: {item.justification}</p> : null}
                 <div className="sd-item-foot sd-decision-actions">
-                  <Link
-                    to="/user/help/requests/$number"
-                    params={{ number: String(item.ticketNumber) }}
-                    className="sd-link"
-                  >
-                    Lihat tiket
-                  </Link>
+                  {/* SA-0024 §6.1 (G2): tautan tiket sering 404 untuk approver
+                      non-pemilik — diganti catatan non-taut. */}
+                  <span className="sd-item-note">Rincian permintaan ditampilkan di kartu ini.</span>
                   <span className="sd-decision-buttons">
                     <button
                       type="button"
                       className="sd-btn sd-btn-approve"
                       disabled={busyId === item.approvalId}
-                      onClick={() => decide(item, "approved")}
+                      onClick={() => setConfirmItem(item)}
                     >
                       Setuju
                     </button>
@@ -1171,7 +1190,10 @@ export function DeskApprovalsPage() {
                       type="button"
                       className="sd-btn sd-btn-refuse"
                       disabled={busyId === item.approvalId}
-                      onClick={() => decide(item, "refused")}
+                      onClick={() => {
+                        setRejectComment("");
+                        setRejectItem(item);
+                      }}
                     >
                       Tolak
                     </button>
@@ -1181,6 +1203,74 @@ export function DeskApprovalsPage() {
             );
           })}
         </div>
+      ) : null}
+
+      {confirmItem ? (
+        <Modal title="Setujui permintaan?" onClose={() => setConfirmItem(null)}>
+          <p>
+            Setujui {confirmItem.app.name} — {confirmItem.tier.name} untuk{" "}
+            {confirmItem.requester.name}?
+          </p>
+          <div className="nh-form-foot">
+            <button
+              type="button"
+              className="nh-btn nh-btn-secondary"
+              onClick={() => setConfirmItem(null)}
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              className="nh-btn nh-btn-primary"
+              disabled={busyId === confirmItem.approvalId}
+              onClick={() => decide(confirmItem, "approved", "")}
+            >
+              Ya, setujui
+            </button>
+          </div>
+        </Modal>
+      ) : null}
+
+      {rejectItem ? (
+        <Modal title="Tolak permintaan" onClose={() => setRejectItem(null)}>
+          <form
+            className="nh-form"
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              decide(rejectItem, "refused", rejectComment.trim());
+            }}
+          >
+            <label>
+              Alasan penolakan (opsional)
+              <textarea
+                name="comment"
+                rows={3}
+                value={rejectComment}
+                onChange={(e) => setRejectComment(e.target.value)}
+                placeholder="Contoh: akses ini sudah tercakup layanan lain."
+                autoFocus
+              />
+            </label>
+            <p className="nh-muted">Alasan ini dibaca pemohon dan tercatat di riwayat.</p>
+            <div className="nh-form-foot">
+              <button
+                type="button"
+                className="nh-btn nh-btn-secondary"
+                onClick={() => setRejectItem(null)}
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                className="nh-btn nh-btn-primary"
+                disabled={busyId === rejectItem.approvalId}
+              >
+                Kirim keputusan
+              </button>
+            </div>
+          </form>
+        </Modal>
       ) : null}
     </div>
   );

@@ -49,6 +49,7 @@ import {
   DeskMyAccessPage,
   DeskRequestAccessPage,
 } from "./components/DeskPortalPages";
+import { DeskRequestDetailPage, DeskRequestsPage } from "./components/DeskRequestsPage";
 import { fetchMe, fetchPortalMe } from "./lib/auth";
 import { legacyPortalTarget } from "./lib/portal-paths";
 import type { FormSpec } from "./components/ActionForm";
@@ -59,7 +60,6 @@ import {
   DESK_CREATE_FORMS,
   DESK_HARDWARE_FORMS,
   DESK_PEOPLE_FORMS,
-  DESK_REQUEST_FORMS,
   DESK_ROW_FORMS,
   KB_ARTICLE_FORMS,
   KB_FORMS,
@@ -360,15 +360,18 @@ const appDeskPeopleId = createRoute({
   path: "/app/desk/people/$id",
   component: page("Detail Orang", "desk/people/id", "Desk", DESK_PEOPLE_FORMS),
 });
+/* SA-0024 §7.3–7.4 — antrean + detail BESPOKE (bukan ResourcePage/DataView
+   + form ID manual). Loader BE `desk/requests*` + guard A1 tidak berubah;
+   judul halaman kini "Permintaan akses" / "Detail permintaan" (§9.1). */
 const appDeskRequests = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/desk/requests",
-  component: page("Tiket", "desk/requests", "Desk", DESK_REQUEST_FORMS),
+  component: DeskRequestsPage,
 });
 const appDeskRequestId = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/desk/requests/$id",
-  component: page("Detail Tiket", "desk/requests/id", "Desk", DESK_REQUEST_FORMS),
+  component: DeskRequestDetailPage,
 });
 const appDeskReviews = createRoute({
   getParentRoute: () => appLayout,

@@ -303,11 +303,19 @@ export const deskApps = app.table(
     renewsOn: date("renews_on"),
     /** A seat with no sign-in for this many days is inactive (A3). */
     inactiveAfterDays: integer("inactive_after_days").notNull().default(30),
+    /**
+     * SA-0024 §8.4/§10.4 — tiket `tool_request` asal layanan ini (diwujudkan
+     * dari tiket alat baru). Aditif, nullable; `set null` bila tiket dihapus.
+     */
+    sourceTicketId: uuid("source_ticket_id").references(() => tickets.id, { onDelete: "set null" }),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [uniqueIndex("desk_apps_tenant_slug").on(t.tenantId, t.slug)],
+  (t) => [
+    uniqueIndex("desk_apps_tenant_slug").on(t.tenantId, t.slug),
+    index("desk_apps_source_ticket").on(t.sourceTicketId),
+  ],
 );
 
 /** A licence tier: "Viewer — free", "Editor — €15/month". */

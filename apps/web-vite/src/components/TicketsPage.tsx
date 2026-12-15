@@ -9,6 +9,8 @@ type InboxRow = {
   id: string;
   number: number;
   subject: string;
+  /** SA-0024 §8.1: tipe tiket untuk badge inbox. */
+  type?: string | null;
   excerpt?: string | null;
   priority: string;
   status: string;
@@ -67,6 +69,13 @@ const PRIORITY_LABEL: Record<string, string> = {
   urgent: "Mendesak",
 };
 const PRIORITY_FLAGGED = new Set(["high", "urgent"]);
+
+/** SA-0024 §8.1 — badge tipe di inbox; tipe lain/null tanpa badge. */
+const TYPE_BADGE: Record<string, string> = {
+  tool_request: "Alat baru",
+  access_request: "Permintaan akses",
+  hardware_problem: "Masalah perangkat",
+};
 
 function initials(name: string): string {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0] ?? "").join("").toUpperCase();
@@ -282,6 +291,9 @@ export function TicketsPage() {
                       {[row.contactName, row.orgName, row.excerpt].filter(Boolean).join(" · ")}
                     </span>
                   </span>
+                  {row.type && TYPE_BADGE[row.type] ? (
+                    <span className="nh-pill nh-tone-open">{TYPE_BADGE[row.type]}</span>
+                  ) : null}
                   {PRIORITY_FLAGGED.has(row.priority) ? (
                     <span className={`nh-pill nh-tone-${PRIORITY_TONE[row.priority] ?? "wait"}`}>
                       <span className="nh-pill-dot" />{PRIORITY_LABEL[row.priority] ?? row.priority}

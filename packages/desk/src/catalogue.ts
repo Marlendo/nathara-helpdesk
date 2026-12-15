@@ -13,6 +13,7 @@ import {
   deskConnectors,
   people,
   peopleGroups,
+  tickets,
   type Tx,
 } from "@openhelpdesk/db";
 import type { AppInput, TierInput } from "./api";
@@ -60,6 +61,13 @@ async function validate(tx: Tx, tenantId: string, input: Partial<AppInput>): Pro
     const [c] = await tx.select({ id: deskConnectors.id }).from(deskConnectors).where(and(eq(deskConnectors.tenantId, tenantId), eq(deskConnectors.id, input.connectorId)));
     if (!c) throw new DeskNotFoundError("connector");
   }
+  // SA-0024 §8.4/§12.8: link tiket hanya boleh menunjuk tiket `tool_request`
+  // di tenant yang sama — tanpa ini link bisa menunjuk tiket tenant/tipe lain.
+  if (input.sourceTicketId) {
+    const [t] = await tx.select({ id: tickets.id, type: tickets.type }).from(tickets).where(and(eq(tickets.tenantId, tenantId), eq(tickets.id, input.sourceTicketId)));
+    if (!t) throw new DeskNotFoundError("source_ticket");
+    if (t.type !== "tool_request") throw new DeskValidationError("invalid_input", "sourceTicketId");
+  }
 }
 
 /** Columns written from an AppInput patch. The SCIM token is stored encrypted, never in clear. */
@@ -79,6 +87,7 @@ function columns(input: Partial<AppInput>): Partial<typeof deskApps.$inferInsert
   if (input.scimToken !== undefined) out.scimToken = input.scimToken ? encryptSecret(input.scimToken) : null;
   if (input.seatsPurchased !== undefined) out.seatsPurchased = input.seatsPurchased;
   if (input.renewsOn !== undefined) out.renewsOn = input.renewsOn;
+  if (input.sourceTicketId !== undefined) out.sourceTicketId = input.sourceTicketId;
   return out;
 }
 

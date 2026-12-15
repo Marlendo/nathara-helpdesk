@@ -87,6 +87,8 @@ export type AppInput = {
   scimToken?: string | null;
   seatsPurchased?: number | null;
   renewsOn?: string | null;
+  /** SA-0024 §8.4 — tiket `tool_request` asal layanan ini (bila diwujudkan dari tiket alat baru). */
+  sourceTicketId?: string | null;
 };
 
 export async function createApp(tenantId: string, input: AppInput, actor: Actor): Promise<string> {
