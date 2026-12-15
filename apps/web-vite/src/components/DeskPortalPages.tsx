@@ -751,9 +751,9 @@ type MyGrant = {
   grantedAt: string;
   expiresOn: string | null;
 };
-type MyHardware = { id: string; tag: string; model: string; type: string; status: string };
 type MinePayload = { access: MyAccess | null; catalogue?: unknown };
-type MyAccess = { requests: MyRequest[]; grants: MyGrant[]; hardware: MyHardware[] };
+/** 0027 D2: field `hardware` dari loader BE tidak lagi ditampilkan di portal user (data/route admin tetap ada). */
+type MyAccess = { requests: MyRequest[]; grants: MyGrant[] };
 
 
 /** Satu loader portal yang sama untuk ketiga halaman: 401 → login, 403 → /403. */
@@ -835,7 +835,7 @@ function currentStep(request: MyRequest): string {
   return active ? stepLabel(active.kind as StepName) : "Menunggu";
 }
 
-/** SD-E2 — daftar akses SAYA: permintaan, akses aktif, perangkat. Tanpa form persetujuan. */
+/** SD-E2 — daftar akses SAYA: permintaan dan akses aktif. Tanpa form persetujuan. */
 export function DeskMyAccessPage() {
   const { body, notice } = useDeskLoader<MinePayload>("portal/desk/mine");
   const { toast } = useToast();
@@ -849,14 +849,13 @@ export function DeskMyAccessPage() {
   const access = body?.access ?? null;
   const requests = access?.requests ?? [];
   const grants = access?.grants ?? [];
-  const hardware = access?.hardware ?? [];
 
   return (
     <div className="sd-rise sd-page">
       <div className="sd-page-head">
         <h1 className="sd-title sd-page-title">Akses Saya</h1>
         <p className="sd-page-intro">
-          Pantau permintaan, akses yang sedang Anda gunakan, dan perangkat yang terdaftar atas nama Anda.
+          Pantau permintaan dan akses yang sedang Anda gunakan.
         </p>
       </div>
       <div className="sd-page-cta">
@@ -942,28 +941,6 @@ export function DeskMyAccessPage() {
             )}
           </section>
 
-          <section className="sd-section">
-            <h2 className="sd-section-title">Perangkat saya</h2>
-            {hardware.length ? (
-              <div className="sd-list">
-                {hardware.map((device) => (
-                  <article className="sd-item-card" key={device.id}>
-                    <div className="sd-item-head">
-                      <span className="sd-item-id">
-                        <h3 className="sd-item-title">{device.model}</h3>
-                        <span className="sd-item-meta">
-                          {device.type} · {device.tag}
-                        </span>
-                      </span>
-                      <span className="sd-badge sd-badge-open">{device.status}</span>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <p className="sd-empty">Belum ada perangkat yang terdaftar.</p>
-            )}
-          </section>
         </>
       ) : null}
     </div>

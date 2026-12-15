@@ -35,6 +35,7 @@ import {
 } from "@openhelpdesk/db";
 import { getDeskConfig, type DeskConfig } from "@/lib/desk";
 import { catalogueView, type CatalogueApp, type CatalogueTier } from "./catalogue-view";
+import { isShownAsActiveGrant } from "./my-access-grants";
 
 /** Dipakai komponen portal; tetap diekspor dari modul ini untuk kompatibilitas. */
 export type { CatalogueApp, CatalogueTier } from "./catalogue-view";
@@ -480,20 +481,36 @@ export async function myAccess(tenantId: string, personId: string): Promise<MyAc
       .leftJoin(deskAppTiers, eq(deskAppTiers.id, accessGrants.tierId))
       .where(and(eq(accessGrants.personId, personId), isNull(accessGrants.revokedAt)))
       .orderBy(asc(accessGrants.grantedAt));
-    const grants: MyGrant[] = grantRows.map(({ g, app, tierName }) => ({
-      id: g.id,
-      appId: app.id,
-      appName: app.name,
-      iconKey: app.iconKey,
-      logoUrl: logoUrlOf(app.id, app.logoAttachmentId),
-      color: app.color,
-      tierId: g.tierId,
-      tierName,
-      deliveryNote: g.deliveryNote ?? null,
-      grantedAt: iso(g.grantedAt)!,
-      expiresOn: g.expiresOn,
-      canExtend: g.expiresOn != null && !openApps.has(app.id),
-    }));
+    // 0027 D1: grant untuk request yang masih diproses admin sudah dibuat
+    // saat submit (approval_levels = 0), tetapi BELUM boleh tampil sebagai
+    // "Akses aktif" — hanya bila request.state = 'active'. Direct grant
+    // admin (requestId null) tetap selalu tampil. Lihat my-access-grants.ts.
+    const grantRequestIds = [
+      ...new Set(grantRows.map((x) => x.g.requestId).filter((x): x is string => !!x)),
+    ];
+    const grantRequestStates = grantRequestIds.length
+      ? await tx
+          .select({ id: accessRequests.id, state: accessRequests.state })
+          .from(accessRequests)
+          .where(inArray(accessRequests.id, grantRequestIds))
+      : [];
+    const stateByRequestId = new Map(grantRequestStates.map((r) => [r.id, r.state]));
+    const grants: MyGrant[] = grantRows
+      .filter((row) => isShownAsActiveGrant(row.g, stateByRequestId))
+      .map(({ g, app, tierName }) => ({
+        id: g.id,
+        appId: app.id,
+        appName: app.name,
+        iconKey: app.iconKey,
+        logoUrl: logoUrlOf(app.id, app.logoAttachmentId),
+        color: app.color,
+        tierId: g.tierId,
+        tierName,
+        deliveryNote: g.deliveryNote ?? null,
+        grantedAt: iso(g.grantedAt)!,
+        expiresOn: g.expiresOn,
+        canExtend: g.expiresOn != null && !openApps.has(app.id),
+      }));
 
     const hardware = await tx
       .select({
