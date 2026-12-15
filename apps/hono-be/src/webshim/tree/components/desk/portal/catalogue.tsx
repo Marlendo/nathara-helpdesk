@@ -104,7 +104,7 @@ export function Catalogue({
                 : { label: t("desk.portal.catalogue.ctaRequest"), c: "var(--brand-2)" };
             const onClick = () => {
               if (a.held || a.pending) router.push("/desk/mine");
-              else if (a.tiers.length > 0) setOpen(a);
+              else if ((a.tiers?.length ?? 0) > 0) setOpen(a);
             };
             return (
               <button

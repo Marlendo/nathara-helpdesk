@@ -9,7 +9,7 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { resolveResourceKey } from "./resource-key";
-import { clean, resourceRoutes } from "./resources";
+import { clean, personOf, resourceRoutes } from "./resources";
 
 const ROUTE = "/loaders/resource/*";
 
@@ -204,5 +204,40 @@ describe("guard loader portal — anon 401", () => {
   it("kunci portal yang tidak dikenal tetap 404 (bukan jatuh ke agen)", async () => {
     const res = await probe().request("/v1/loaders/resource/portal/tidak-ada");
     expect(res.status).toBe(404);
+  });
+});
+
+/**
+ * Regresi IDOR sec_helpdesk_0025 F1 (High): `personOf()` dulu menerima
+ * `personId` dari query string klien (`?personId=<uuid-orang-lain>`) untuk
+ * loader portal desk — user P1 mana pun bisa membaca akses orang lain.
+ * Identitas WAJIB selalu dari sesi. Resolver sesi disuntikkan (tanpa DB):
+ * sesi B + query personId=A ⇒ jawaban B; sesi tak terpetakan ⇒ "" (kosong),
+ * TIDAK PERNAH A. Bila override query ditambahkan lagi, tes ini merah.
+ */
+describe("personOf — IDOR: query personId diabaikan, identitas selalu dari sesi (F1)", () => {
+  const TENANT = "11111111-1111-4111-8111-111111111111";
+  const PERSON_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const PERSON_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const sessionB = async () => PERSON_B;
+  const sessionUnmapped = async () => "";
+
+  it.each(["portal/desk", "portal/desk/mine", "portal/desk/approvals", "portal/desk/history"])(
+    "%s: sesi B + ?personId=A ⇒ person B (bukan A)",
+    async () => {
+      const got = await personOf({ personId: PERSON_A }, TENANT, "agent-b", "b@contoh.ac.id", sessionB);
+      expect(got).toBe(PERSON_B);
+      expect(got).not.toBe(PERSON_A);
+    },
+  );
+
+  it("sesi tak terpetakan + ?personId=A ⇒ kosong (bukan data A)", async () => {
+    const got = await personOf({ personId: PERSON_A }, TENANT, "agent-b", "b@contoh.ac.id", sessionUnmapped);
+    expect(got).toBe("");
+  });
+
+  it("tanpa query personId pun jawaban tetap dari sesi", async () => {
+    expect(await personOf({}, TENANT, "agent-b", "b@contoh.ac.id", sessionB)).toBe(PERSON_B);
+    expect(await personOf({ personId: "" }, TENANT, "agent-b", "b@contoh.ac.id", sessionB)).toBe(PERSON_B);
   });
 });

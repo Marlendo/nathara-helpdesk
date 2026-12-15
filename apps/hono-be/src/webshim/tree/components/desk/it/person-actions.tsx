@@ -26,7 +26,7 @@ export function PersonActions({ personId, personName, apps, heldAppIds }: { pers
       <Link href={`/app/desk/lifecycle?person=${personId}`} className="ohd-hover" style={btnStyle("danger")}>
         {t("desk.it.people.offboard")}
       </Link>
-      <AssignDialog open={open} onClose={() => setOpen(false)} personId={personId} personName={personName} apps={apps.filter((a) => !heldAppIds.includes(a.id) && a.tiers.length > 0)} />
+      <AssignDialog open={open} onClose={() => setOpen(false)} personId={personId} personName={personName} apps={apps.filter((a) => !heldAppIds.includes(a.id))} />
     </div>
   );
 }
@@ -53,9 +53,9 @@ function AssignDialog({ open, onClose, personId, personName, apps }: { open: boo
         onSubmit={(e) => {
           e.preventDefault();
           if (!app) return;
-          const tier = app.tiers.find((x) => x.id === tierId) ?? app.tiers[0]!;
           start(async () => {
-            const res = await directGrantAction(personId, app.id, tier.id, durationValue === "none" ? null : Number(durationValue));
+            // SA-0025: directGrantAction tanpa tier — (personId, appId, durationDays, deliveryNote).
+            const res = await directGrantAction(personId, app.id, durationValue === "none" ? null : Number(durationValue), "");
             if (res.ok) {
               toast(t("desk.it.people.assigned", { app: app.name }));
               setAppId("");
@@ -92,8 +92,9 @@ function AssignDialog({ open, onClose, personId, personName, apps }: { open: boo
             </Field>
             {app && (
               <>
+                {app.tiers.length > 0 && (
                 <Field label={t("desk.it.people.assignTier")}>
-                  <select value={tierId || app.tiers[0]!.id} onChange={(e) => setTierId(e.target.value)} style={inputStyle}>
+                  <select value={tierId || app.tiers[0]?.id || ""} onChange={(e) => setTierId(e.target.value)} style={inputStyle}>
                     {app.tiers.map((x) => (
                       <option key={x.id} value={x.id}>
                         {x.monthlyCostCents ? t("desk.it.facts.tierCost", { tier: x.name, cost: money(x.monthlyCostCents) }) : t("desk.it.facts.tierFree", { tier: x.name })}
@@ -101,6 +102,7 @@ function AssignDialog({ open, onClose, personId, personName, apps }: { open: boo
                     ))}
                   </select>
                 </Field>
+                )}
                 <Field label={t("desk.it.people.assignDuration")}>
                   <select value={durationValue} onChange={(e) => setDuration(e.target.value)} style={inputStyle}>
                     {durations.map((d) => (

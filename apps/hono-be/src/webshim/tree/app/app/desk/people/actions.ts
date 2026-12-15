@@ -15,12 +15,22 @@ function refresh() {
 export async function directGrantAction(
   personId: string,
   appId: string,
-  tierId: string,
-  durationDays: number | null,
+  durationDays: number | string | null,
+  deliveryNote?: string | null,
 ): Promise<DeskActionResult<string>> {
   return attempt(async () => {
     const { tenant, actor } = await requireDeskAgent();
-    const id = await directGrant(tenant.id, personId, appId, tierId, durationDays, actor);
+    // SA-0025: tanpa tier (domain menerima tierId null). Form `jsonArgs`
+    // mengirim semua nilai sebagai string — koersi durasi di sini (bug lama:
+    // durasi string ditolak domain). Domain tetap memvalidasi ulang.
+    const raw = durationDays;
+    const days = raw === "" || raw == null ? null : Number(raw);
+    if (days !== null && !(Number.isInteger(days) && days > 0)) {
+      throw new Error("invalid_input: durationDays");
+    }
+    const id = await directGrant(tenant.id, personId, appId, null, days, actor, {
+      deliveryNote: deliveryNote ?? null,
+    });
     refresh();
     return id;
   });

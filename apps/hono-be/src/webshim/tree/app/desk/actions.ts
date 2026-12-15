@@ -73,7 +73,7 @@ async function appVisibleWithTier(
   tenantId: string,
   personId: string,
   appId: string,
-  tierId: string,
+  tierId: string | null,
 ): Promise<boolean> {
   const catalogue = await portalCatalogue(tenantId, personId);
   return catalogueAppVisibleWithTier(catalogue, appId, tierId);
@@ -93,7 +93,7 @@ function logFailure(what: string, err: unknown) {
 /** The drawer's circuit preview for one tier — names resolved, nothing decided. */
 export async function previewAccessAction(
   appId: string,
-  tierId: string,
+  tierId: string | null,
 ): Promise<{ ok: true; data: DrawerPreview } | { ok: false; error: ActionError }> {
   const viewer = await requireEmployee();
   try {
@@ -123,7 +123,7 @@ export async function previewAccessAction(
 
 export async function submitAccessAction(input: {
   appId: string;
-  tierId: string;
+  tierId?: string | null;
   durationDays: number | null;
   justification: string;
   extendsGrantId?: string | null;
@@ -134,8 +134,10 @@ export async function submitAccessAction(input: {
   const viewer = await requireEmployee();
   const { tenantId, person } = viewer;
   const justification = input.justification.trim();
+  // SA-0025: tier opsional — string kosong dari klien lama diperlakukan null.
+  const tierId = input.tierId || null;
   try {
-    if (!(await appVisibleWithTier(tenantId, person.id, input.appId, input.tierId))) {
+    if (!(await appVisibleWithTier(tenantId, person.id, input.appId, tierId))) {
       return { ok: false, error: "generic" };
     }
     if (input.extendsGrantId && !(await ownsGrant(tenantId, person.id, input.extendsGrantId))) {
@@ -143,7 +145,7 @@ export async function submitAccessAction(input: {
     }
     // The server recomputes the circuit: what the drawer showed is advice,
     // this is the rule.
-    const preview = await previewCircuit(tenantId, person.id, input.appId, input.tierId);
+    const preview = await previewCircuit(tenantId, person.id, input.appId, tierId);
     if (preview.blocked) return { ok: false, error: "blocked" };
     if (preview.justificationRequired && !justification) return { ok: false, error: "justification" };
     if (!preview.durations.includes(input.durationDays)) return { ok: false, error: "generic" };
@@ -152,7 +154,7 @@ export async function submitAccessAction(input: {
       {
         personId: person.id,
         appId: input.appId,
-        tierId: input.tierId,
+        tierId,
         durationDays: input.durationDays,
         justification: justification || null,
         source: "portal",

@@ -80,7 +80,7 @@ export function MyAccessView({
                   <div className="min-w-[160px] flex-1">
                     <div className="text-[14px] font-semibold">{g.appName}</div>
                     <div className="text-[12.5px]" style={{ color: "var(--ink-3)" }}>
-                      {t("desk.portal.mine.since", { tier: g.tierName, date: monthYear(t, new Date(g.grantedAt)) })}
+                      {t("desk.portal.mine.since", { tier: g.tierName ?? "Akses", date: monthYear(t, new Date(g.grantedAt)) })}
                     </div>
                   </div>
                   {g.expiresOn && (
@@ -144,7 +144,7 @@ export function MyAccessView({
           onClose={() => setExtending(null)}
           extend={{
             grantId: extending.grant.id,
-            tierId: extending.grant.tierId,
+            tierId: extending.grant.tierId ?? "",
             justification: t("desk.portal.mine.extendWhy", {
               date: t.fmt.dateShort(day(extending.grant.expiresOn ?? new Date().toISOString())),
             }),
@@ -184,7 +184,7 @@ function RequestCard({ r }: { r: MyRequest }) {
       <div className="flex flex-wrap items-center gap-3">
         <AppIcon name={r.appName} iconKey={r.iconKey} logoUrl={r.logoUrl} color={r.color} size={36} />
         <div className="min-w-[200px] flex-1">
-          <div className="text-[15px] font-semibold">{t("desk.portal.appTier", { app: r.appName, tier: r.tierName })}</div>
+          <div className="text-[15px] font-semibold">{t("desk.portal.appTier", { app: r.appName, tier: r.tierName ?? "Akses" })}</div>
           <div className="text-[12.5px]" style={{ color: "var(--ink-3)" }}>
             <span className="sd-mono">#{r.ticketNumber}</span> · {when} · {durationLabel(t, r.durationDays)}
           </div>

@@ -160,7 +160,7 @@ export type TemporaryGrant = {
   app: string;
   iconKey: string | null;
   color: string | null;
-  tier: string;
+  tier: string | null;
   expiresOn: string;
 };
 
@@ -179,7 +179,7 @@ export async function loadTemporaryGrants(tenantId: string, limit = 50): Promise
       .from(accessGrants)
       .innerJoin(people, eq(people.id, accessGrants.personId))
       .innerJoin(deskApps, eq(deskApps.id, accessGrants.appId))
-      .innerJoin(deskAppTiers, eq(deskAppTiers.id, accessGrants.tierId))
+      .leftJoin(deskAppTiers, eq(deskAppTiers.id, accessGrants.tierId))
       .where(and(eq(accessGrants.tenantId, tenantId), isNull(accessGrants.revokedAt), isNotNull(accessGrants.expiresOn)))
       .orderBy(asc(accessGrants.expiresOn))
       .limit(limit),

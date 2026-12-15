@@ -28,7 +28,6 @@ type QueueRow = {
   id: string;
   ticketNumber: number;
   appName: string;
-  tierName: string;
   requesterName: string;
   department: string | null;
   createdAt: string;
@@ -67,10 +66,9 @@ type RequestDetail = {
     seatsPurchased: number | null;
     seatsUsed: number;
   };
-  tier: { name: string; monthlyCostCents: number; privileged: boolean };
   approvals: ApprovalRow[];
   job: { id: string; state: string; action: string; connectorKind: string; lastError: string | null } | null;
-  grant: { id: string; grantedAt: string; expiresOn: string | null; revokedAt: string | null } | null;
+  grant: { id: string; grantedAt: string; expiresOn: string | null; revokedAt: string | null; deliveryNote: string | null } | null;
   journal: Array<{ id: string; at: string; action: string; actorLabel: string | null }>;
 };
 type DetailPayload = { data: RequestDetail | null; me: { personId: string; name: string } | null };
@@ -120,10 +118,6 @@ function dateTimeOf(value: string | null | undefined): string {
     day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
   }).format(time);
 }
-function moneyOf(cents: number): string {
-  return `Rp${new Intl.NumberFormat("id-ID").format(cents / 100)}`;
-}
-
 /** §9.3: desk-requests membungkus hasil bisnis di HTTP 200 — `result.ok` yang menentukan. */
 function deskOk(res: ActionResult): boolean {
   return res.status < 400 && (res.result as { ok?: unknown } | undefined)?.ok === true;
@@ -240,9 +234,7 @@ export function DeskRequestsPage() {
                 <span className="nh-card-body">
                   <span className="nh-card-line">
                     <span className="nh-card-num">#{row.ticketNumber}</span>
-                    <span className="nh-card-subject">
-                      {row.appName} — {row.tierName}
-                    </span>
+                    <span className="nh-card-subject">{row.appName}</span>
                   </span>
                   <span className="nh-card-excerpt">
                     {[row.requesterName, row.department].filter(Boolean).join(" · ")}
@@ -268,10 +260,12 @@ export function DeskRequestDetailPage() {
   );
   const { toast } = useToast();
   const [busy, setBusy] = useState("");
-  const [modal, setModal] = useState<"none" | "refuse" | "revoke">("none");
+  const [modal, setModal] = useState<"none" | "refuse" | "revoke" | "mark">("none");
   const [comment, setComment] = useState("");
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<FieldErrors>({});
+  const [deliveryNote, setDeliveryNote] = useState("");
+  const [deliveryNoteError, setDeliveryNoteError] = useState("");
 
   const detail = body?.data ?? null;
   const mePersonId = body?.me?.personId ?? null;
@@ -332,6 +326,28 @@ export function DeskRequestDetailPage() {
     );
   }
 
+  function submitMark(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!manualJob) return;
+    const note = deliveryNote.trim();
+    if (note.length > 500) {
+      setDeliveryNoteError(COPY.deliveryNoteTooLong);
+      return;
+    }
+    setDeliveryNoteError("");
+    const jobId = manualJob.id;
+    void run(
+      "mark",
+      () => callAction("desk-requests", "markProvisionedAction", { __args: [jobId, note] }),
+      COPY.markOk,
+      COPY.markFail,
+      () => {
+        setModal("none");
+        setDeliveryNote("");
+      },
+    );
+  }
+
   function submitRevoke(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!detail?.grant) return;
@@ -371,9 +387,7 @@ export function DeskRequestDetailPage() {
       {detail ? (
         <>
           <p className="nh-eyebrow">Nathara HelpDesk · Permintaan akses</p>
-          <h1 className="nh-title">
-            {detail.app.name} — {detail.tier.name}
-          </h1>
+          <h1 className="nh-title">{detail.app.name}</h1>
           <p className="nh-muted">
             #{detail.ticketNumber} ·{" "}
             <span className={`nh-pill nh-tone-${stateOf(detail.state).tone}`}>
@@ -387,7 +401,6 @@ export function DeskRequestDetailPage() {
             <div><dt>Pemohon</dt><dd>{detail.requester.name}{detail.requester.managerName ? ` (manajer: ${detail.requester.managerName})` : ""}</dd></div>
             <div><dt>Bagian</dt><dd>{detail.requester.department ?? "—"}{detail.requester.title ? ` · ${detail.requester.title}` : ""}</dd></div>
             <div><dt>Layanan</dt><dd>{detail.app.name}</dd></div>
-            <div><dt>Tingkat akses</dt><dd>{detail.tier.name}{detail.tier.monthlyCostCents > 0 ? ` · ${moneyOf(detail.tier.monthlyCostCents)}/bulan` : ""}</dd></div>
             <div><dt>Masa akses</dt><dd>{detail.durationDays == null ? "Permanen" : `${detail.durationDays} hari`}</dd></div>
             <div><dt>Penyediaan</dt><dd>{detail.app.connector ? detail.app.connector.name : "Manual"}</dd></div>
             <div><dt>Pemilik akses</dt><dd>{detail.app.ownerName ?? "—"}</dd></div>
@@ -428,6 +441,9 @@ export function DeskRequestDetailPage() {
               {detail.grant.expiresOn ? `, berlaku sampai ${detail.grant.expiresOn}` : ""}
               {detail.grant.revokedAt ? `, dicabut ${dateTimeOf(detail.grant.revokedAt)}` : ""}.
             </p>
+          ) : null}
+          {detail.grant?.deliveryNote ? (
+            <p className="nh-muted">Keterangan akses: {detail.grant.deliveryNote}</p>
           ) : null}
 
           <h2>Jurnal</h2>
@@ -498,14 +514,11 @@ export function DeskRequestDetailPage() {
                 type="button"
                 className="nh-btn nh-btn-primary"
                 disabled={!!busy}
-                onClick={() =>
-                  void run(
-                    "mark",
-                    () => callAction("desk-requests", "markProvisionedAction", { __args: [manualJob.id] }),
-                    COPY.markOk,
-                    COPY.markFail,
-                  )
-                }
+                onClick={() => {
+                  setDeliveryNote("");
+                  setDeliveryNoteError("");
+                  setModal("mark");
+                }}
               >
                 Tandai tersedia
               </button>
@@ -579,6 +592,43 @@ export function DeskRequestDetailPage() {
                 </div>
               </form>
           </Modal>
+          ) : null}
+
+          {manualJob && modal === "mark" ? (
+            <Modal title="Tandai akses tersedia" onClose={() => setModal("none")}>
+              <form className="nh-form" noValidate onSubmit={submitMark}>
+                <label>
+                  Keterangan akses (dibaca pemohon)
+                  <textarea
+                    name="deliveryNote"
+                    rows={4}
+                    value={deliveryNote}
+                    onChange={(e) => setDeliveryNote(e.target.value)}
+                    placeholder="Contoh: Akun sudah dibuat. Username: budi. Password diambil di IT Support."
+                    aria-invalid={deliveryNoteError ? true : undefined}
+                    aria-describedby={deliveryNoteError ? "nh-delivery-note-err" : "nh-delivery-note-hint"}
+                    autoFocus
+                  />
+                  {deliveryNoteError ? (
+                    <p id="nh-delivery-note-err" className="nh-field-error" role="alert">
+                      {deliveryNoteError}
+                    </p>
+                  ) : (
+                    <p id="nh-delivery-note-hint" className="nh-muted">
+                      Tulis cara mengambil akses (mis. akun dibuat, username, ambil password di IT Support). JANGAN tulis password di sini.
+                    </p>
+                  )}
+                </label>
+                <div className="nh-form-foot">
+                  <button type="button" className="nh-btn nh-btn-secondary" onClick={() => setModal("none")}>
+                    Batal
+                  </button>
+                  <button type="submit" className="nh-btn nh-btn-primary" disabled={!!busy}>
+                    Tandai tersedia
+                  </button>
+                </div>
+              </form>
+            </Modal>
           ) : null}
 
           {holdsAccess && modal === "revoke" ? (

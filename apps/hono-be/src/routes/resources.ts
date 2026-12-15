@@ -229,9 +229,9 @@ const TABLE_SETS: Record<string, Record<string, unknown>> = {
   "desk": {
     deskSettings,
     deskApps,
-    // Modal Ubah /app/desk mengedit tier dari payload yang sama (tanpa loader
-    // baru): baris `deskAppTiers` difilter per appId di FE (desk-tiers.ts).
-    deskAppTiers,
+    // SA-0025: `deskAppTiers` TIDAK lagi dikirim di bundle `desk` — editor tier
+    // dihapus dari modal Ubah layanan, tidak ada konsumennya. Tetap ada di
+    // bundle `desk/apps` dan `desk/licences`.
     accessRequests,
     accessGrants,
     hardwareAssets,
@@ -338,20 +338,14 @@ async function identity(tenantId: string, email: string, agentId: string) {
 }
 
 /**
- * Desk person id untuk viewer portal (atau override `personId` eksplisit).
+ * Desk person id untuk viewer portal — SELALU diturunkan dari sesi SSO.
  * Urutan: (1) pairing `people.user_id` lama (agen IT), (2) pairing
  * `people.contact_id` dari contact portal (email SSO asli, case-insensitive)
  * — jalur inilah yang dipakai direktori karyawan biasa yang `userId`-nya
  * null, dan baris hasil auto-create sesi desk. Tanpa keduanya → "" (loader
  * menjawab data turunan-people kosong; preview/submit yang memetakan).
  */
-async function personOf(
-  params: Params,
-  tenantId: string,
-  agentId: string,
-  email = "",
-): Promise<string> {
-  if (params.personId) return params.personId;
+async function sessionPersonId(tenantId: string, agentId: string, email = ""): Promise<string> {
   const me = await identity(tenantId, email, agentId);
   if (me.person?.id) return me.person.id;
   const contactId = me.contact?.id ? String(me.contact.id) : "";
@@ -363,6 +357,27 @@ async function personOf(
     `),
   )) as unknown as Row[];
   return rows[0]?.id ? String(rows[0].id) : "";
+}
+
+/**
+ * SECURITY (sec_helpdesk_0025 F1, IDOR High): `params` adalah seluruh query
+ * string klien dan TIDAK PERNAH menjadi identitas. Override `personId` dari
+ * query dihapus — loader portal desk (`portal/desk`, `/mine`, `/approvals`,
+ * `/history`) SELALU memakai person dari sesi (`sessionPersonId`), sehingga
+ * `?personId=<uuid-orang-lain>` diabaikan. Parameter `params` dipertahankan
+ * hanya sebagai posisi argumen lama pemanggil + titik uji regresi
+ * (`resources.test.ts`): resolver sesi disuntikkan, query penyerang
+ * diteruskan, jawaban wajib milik sesi. Diekspor khusus untuk tes itu.
+ */
+export async function personOf(
+  _params: Params,
+  tenantId: string,
+  agentId: string,
+  email = "",
+  resolveSession: (tenantId: string, agentId: string, email: string) => Promise<string> = sessionPersonId,
+): Promise<string> {
+  void _params;
+  return resolveSession(tenantId, agentId, email);
 }
 
 /**
@@ -649,7 +664,8 @@ resourceRoutes.get("/loaders/resource/*", resourceGuard, async (c: Ctx) => {
     if (typeof value === "string") params[name] = value;
   }
   // Route params from the client are sent as query too (never in the URL path
-  // of the API): `id`, `number`, `slug`, `personId`, `filter`, `scope`.
+  // of the API): `id`, `number`, `slug`, `filter`, `scope`. BUKAN `personId`:
+  // identitas loader portal selalu dari sesi (fix IDOR sec-0025 F1 di `personOf`).
   const headers = new Headers(c.req.raw.headers);
   headers.set("x-tenant-slug", c.get("tenantSlug"));
   try {

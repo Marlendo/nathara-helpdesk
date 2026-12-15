@@ -144,7 +144,7 @@ export type QueueRow = {
   appIconKey: string | null;
   appColor: string | null;
   appLogoUrl: string | null;
-  tierName: string;
+  tierName: string | null;
   requesterName: string;
   department: string | null;
   createdAt: string;
@@ -176,7 +176,7 @@ export async function accessQueue(tenantId: string, filter: QueueFilter): Promis
       .from(accessRequests)
       .innerJoin(tickets, eq(tickets.id, accessRequests.ticketId))
       .innerJoin(deskApps, eq(deskApps.id, accessRequests.appId))
-      .innerJoin(deskAppTiers, eq(deskAppTiers.id, accessRequests.tierId))
+      .leftJoin(deskAppTiers, eq(deskAppTiers.id, accessRequests.tierId))
       .innerJoin(people, eq(people.id, accessRequests.personId))
       .where(
         and(
@@ -260,7 +260,7 @@ export type RequestDetail = {
     seatsPurchased: number | null;
     seatsUsed: number;
   };
-  tier: { id: string; name: string; monthlyCostCents: number; privileged: boolean };
+  tier: { id: string; name: string; monthlyCostCents: number; privileged: boolean } | null;
   approvals: Array<{
     id: string;
     step: "manager" | "owner" | "privileged" | "finance";
@@ -279,7 +279,7 @@ export type RequestDetail = {
   /** The latest provisioning job of the request — the one a manual task ticks. */
   job: { id: string; state: string; action: string; connectorKind: ConnectorKindName; lastError: string | null } | null;
   /** The access the request produced, while it is held. */
-  grant: { id: string; grantedAt: string; expiresOn: string | null; revokedAt: string | null } | null;
+  grant: { id: string; grantedAt: string; expiresOn: string | null; revokedAt: string | null; deliveryNote: string | null } | null;
   journal: JournalLine[];
 };
 
@@ -346,7 +346,7 @@ export async function accessRequestDetail(tenantId: string, requestId: string): 
       .from(accessRequests)
       .innerJoin(tickets, eq(tickets.id, accessRequests.ticketId))
       .innerJoin(deskApps, eq(deskApps.id, accessRequests.appId))
-      .innerJoin(deskAppTiers, eq(deskAppTiers.id, accessRequests.tierId))
+      .leftJoin(deskAppTiers, eq(deskAppTiers.id, accessRequests.tierId))
       .innerJoin(people, eq(people.id, accessRequests.personId))
       .where(and(eq(accessRequests.tenantId, tenantId), eq(accessRequests.id, requestId)));
     if (!r) return null;
@@ -451,12 +451,14 @@ export async function accessRequestDetail(tenantId: string, requestId: string): 
         seatsPurchased: r.app.seatsPurchased,
         seatsUsed: used.get(r.app.id) ?? 0,
       },
-      tier: {
-        id: r.tier.id,
-        name: r.tier.name,
-        monthlyCostCents: r.tier.monthlyCostCents,
-        privileged: r.tier.privileged,
-      },
+      tier: r.tier?.id
+        ? {
+            id: r.tier.id,
+            name: r.tier.name,
+            monthlyCostCents: r.tier.monthlyCostCents,
+            privileged: r.tier.privileged,
+          }
+        : null,
       approvals: approvalRows.map((a) => ({
         id: a.id,
         step: a.step,
@@ -481,6 +483,7 @@ export async function accessRequestDetail(tenantId: string, requestId: string): 
             grantedAt: grant.grantedAt.toISOString(),
             expiresOn: grant.expiresOn,
             revokedAt: iso(grant.revokedAt),
+            deliveryNote: grant.deliveryNote ?? null,
           }
         : null,
       journal: events.map((e) => ({
@@ -665,8 +668,8 @@ export type PersonProfile = {
     appIconKey: string | null;
     appColor: string | null;
     appLogoUrl: string | null;
-    tierName: string;
-    monthlyCostCents: number;
+    tierName: string | null;
+    monthlyCostCents: number | null;
     grantedAt: string;
     expiresOn: string | null;
     lastSeenAt: string | null;
@@ -674,7 +677,7 @@ export type PersonProfile = {
     source: string;
   }>;
   hardware: Array<{ id: string; tag: string; model: string; type: string; status: HardwareStatus; warrantyEndsOn: string | null }>;
-  requests: Array<{ id: string; ticketNumber: number; appName: string; tierName: string; state: RequestState; createdAt: string }>;
+  requests: Array<{ id: string; ticketNumber: number; appName: string; tierName: string | null; state: RequestState; createdAt: string }>;
 };
 
 export async function personProfile(tenantId: string, personId: string): Promise<PersonProfile | null> {
@@ -711,7 +714,7 @@ export async function personProfile(tenantId: string, personId: string): Promise
         })
         .from(accessGrants)
         .innerJoin(deskApps, eq(deskApps.id, accessGrants.appId))
-        .innerJoin(deskAppTiers, eq(deskAppTiers.id, accessGrants.tierId))
+        .leftJoin(deskAppTiers, eq(deskAppTiers.id, accessGrants.tierId))
         .leftJoin(deskConnectors, eq(deskConnectors.id, deskApps.connectorId))
         .where(
           and(eq(accessGrants.tenantId, tenantId), eq(accessGrants.personId, personId), isNull(accessGrants.revokedAt)),
@@ -741,7 +744,7 @@ export async function personProfile(tenantId: string, personId: string): Promise
         .from(accessRequests)
         .innerJoin(tickets, eq(tickets.id, accessRequests.ticketId))
         .innerJoin(deskApps, eq(deskApps.id, accessRequests.appId))
-        .innerJoin(deskAppTiers, eq(deskAppTiers.id, accessRequests.tierId))
+        .leftJoin(deskAppTiers, eq(deskAppTiers.id, accessRequests.tierId))
         .where(and(eq(accessRequests.tenantId, tenantId), eq(accessRequests.personId, personId)))
         .orderBy(desc(accessRequests.createdAt))
         .limit(30),

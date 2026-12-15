@@ -52,11 +52,11 @@ const replyCreated = (name: string) =>
 const replyRejected = (reason: string) =>
   `Permintaan alat baru Anda belum dapat kami wujudkan. Alasan: ${reason} Bila kebutuhan ini mendesak, balas tiket ini dengan detail tambahan. Terima kasih.`;
 
-type CreatedState = { appId: string; name: string; stage: "partial-tier" | "partial-visible" | "done" };
+type CreatedState = { appId: string; name: string; stage: "partial-visible" | "done" };
 
 /**
  * Panel khusus tiket `tool_request` (§8.2–8.6): triage properti, Wujudkan
- * jadi layanan (create → tier → visibilitas, berhenti di kegagalan pertama
+ * jadi layanan (create → visibilitas, berhenti di kegagalan pertama
  * dengan copy jujur), atau Tolak dengan alasan. Balasan tiket TIDAK pernah
  * dikirim otomatis oleh wizard — admin meninjau template-nya dulu.
  */
@@ -67,7 +67,6 @@ function ToolRequestPanel({ detail, reload }: { detail: Detail; reload: () => vo
   const [busy, setBusy] = useState("");
   const [name, setName] = useState(ticket.subject);
   const [category, setCategory] = useState("");
-  const [tierName, setTierName] = useState("Standar");
   const [showVisible, setShowVisible] = useState(true);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [rejectReason, setRejectReason] = useState("");
@@ -125,7 +124,6 @@ function ToolRequestPanel({ detail, reload }: { detail: Detail; reload: () => vo
     const nextErrors: FieldErrors = {};
     if (!name.trim()) nextErrors.name = "Nama layanan wajib diisi.";
     if (!category.trim()) nextErrors.category = "Kategori wajib diisi.";
-    if (!tierName.trim()) nextErrors.tierName = "Nama tingkat akses wajib diisi.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       focusFirstError(nextErrors, event.currentTarget);
@@ -156,24 +154,8 @@ function ToolRequestPanel({ detail, reload }: { detail: Detail; reload: () => vo
       return;
     }
 
-    // 2) setTiersAction — tier pertama wajib ada agar layanan bisa diminta.
-    const r2 = await callAction("desk-apps", "setTiersAction", {
-      __args: [appId, [{ name: tierName.trim(), monthlyCostCents: 0, privileged: false }]],
-    });
-    if (redirectLoginIf401(r2)) return;
-    if (r2.status >= 400 || deskInner(r2)?.ok !== true) {
-      setBusy("");
-      setModal("none");
-      setCreated({ appId, name: appName, stage: "partial-tier" });
-      setNotice({
-        text: `Layanan ${appName} dibuat, tetapi tingkat akses gagal disimpan. Lengkapi dari katalog.`,
-        partial: true,
-      });
-      reload();
-      return;
-    }
-
-    // 3) updateAppAction(visible) — hanya bila checkbox dicentang.
+    // 2) updateAppAction(visible) — hanya bila checkbox dicentang.
+    // SA-0025: tanpa langkah tier; layanan 0 tier tetap bisa diminta.
     if (showVisible) {
       const r3 = await callAction("desk-apps", "updateAppAction", {
         __args: [appId, { visible: true }],
@@ -399,20 +381,6 @@ function ToolRequestPanel({ detail, reload }: { detail: Detail; reload: () => vo
               />
               {errors.category ? (
                 <p id="nh-tool-category-err" className="nh-field-error" role="alert">{errors.category}</p>
-              ) : null}
-            </label>
-            <label>
-              Nama tingkat akses
-              <input
-                name="tierName"
-                type="text"
-                value={tierName}
-                onChange={(e) => setTierName(e.target.value)}
-                aria-invalid={errors.tierName ? true : undefined}
-                aria-describedby={errors.tierName ? "nh-tool-tier-err" : undefined}
-              />
-              {errors.tierName ? (
-                <p id="nh-tool-tier-err" className="nh-field-error" role="alert">{errors.tierName}</p>
               ) : null}
             </label>
             <label className="nh-check">

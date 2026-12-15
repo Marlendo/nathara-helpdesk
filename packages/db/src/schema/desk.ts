@@ -412,9 +412,7 @@ export const accessRequests = app.table(
     appId: uuid("app_id")
       .notNull()
       .references(() => deskApps.id, { onDelete: "cascade" }),
-    tierId: uuid("tier_id")
-      .notNull()
-      .references(() => deskAppTiers.id),
+    tierId: uuid("tier_id").references(() => deskAppTiers.id),
     /** null = permanent. */
     durationDays: integer("duration_days"),
     justification: text("justification"),
@@ -484,9 +482,9 @@ export const accessGrants = app.table(
     appId: uuid("app_id")
       .notNull()
       .references(() => deskApps.id, { onDelete: "cascade" }),
-    tierId: uuid("tier_id")
-      .notNull()
-      .references(() => deskAppTiers.id),
+    tierId: uuid("tier_id").references(() => deskAppTiers.id),
+    /** Keterangan penyerahan akses (cara ambil kredensial). BUKAN password. */
+    deliveryNote: text("delivery_note"),
     requestId: uuid("request_id"),
     source: grantSource("source").notNull(),
     grantedAt: timestamp("granted_at", { withTimezone: true }).notNull().defaultNow(),

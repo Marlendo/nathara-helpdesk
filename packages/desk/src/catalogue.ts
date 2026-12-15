@@ -108,24 +108,15 @@ export async function createApp(tenantId: string, input: AppInput, actor: Actor)
       .insert(deskApps)
       .values({ tenantId, slug, name: input.name.trim(), category: input.category.trim(), ...cols })
       .returning({ id: deskApps.id });
-    // Layanan baru langsung bisa diminta: satu tier default permanen,
-    // non-privileged. Admin dapat mengubahnya lewat setTiers (modal Ubah).
-    await tx.insert(deskAppTiers).values({
-      tenantId,
-      appId: row!.id,
-      name: "Standar",
-      monthlyCostCents: 0,
-      privileged: false,
-      externalGroup: null,
-      position: 0,
-    });
+    // SA-0025 (keputusan PM): layanan baru 0 tier dan tetap bisa diminta —
+    // tier default "Standar" tidak lagi dibuat.
     await writeDeskAudit(
       tx,
       tenantId,
       actor,
       "desk.app.created",
       { type: "desk_app", id: row!.id },
-      { app: input.name.trim(), slug, defaultTier: "Standar", ...auditable(cols) },
+      { app: input.name.trim(), slug, ...auditable(cols) },
     );
     return row!.id;
   });

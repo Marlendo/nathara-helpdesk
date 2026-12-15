@@ -112,7 +112,7 @@ export async function RequestsScreen({ filter, selectedId }: { filter: QueueFilt
                 <div className="flex min-w-0 flex-1 flex-col" style={{ gap: 2 }}>
                   <div className="flex items-baseline" style={{ gap: 8 }}>
                     <span className="min-w-0 flex-1 truncate" style={{ fontSize: 13.5, fontWeight: 600, color: "var(--ink)" }}>
-                      {t("desk.it.queue.rowTitle", { app: r.appName, tier: r.tierName })}
+                      {t("desk.it.queue.rowTitle", { app: r.appName, tier: r.tierName ?? "Akses" })}
                     </span>
                     <span className="whitespace-nowrap" style={{ fontSize: 11, color: "var(--ink-3)" }}>
                       {t.fmt.messageTime(new Date(r.createdAt))}
@@ -236,9 +236,9 @@ function RequestDetailView({ d, t, myPersonId }: { d: RequestDetail; t: Translat
   const holdsAccess = d.state === "active" && d.grant && !d.grant.revokedAt;
   const steps = circuitSteps(d, t);
 
-  const cost = d.tier.monthlyCostCents
+  const cost = d.tier?.monthlyCostCents
     ? t("desk.it.facts.tierCost", { tier: d.tier.name, cost: money(d.tier.monthlyCostCents, t) })
-    : t("desk.it.facts.tierFree", { tier: d.tier.name });
+    : t("desk.it.facts.tierFree", { tier: d.tier?.name ?? "Akses" });
   const facts: Array<[MessageKey, string]> = [
     ["desk.it.facts.requester", d.requester.name],
     ["desk.it.facts.manager", d.requester.managerName ?? t("desk.it.common.none")],
@@ -272,7 +272,7 @@ function RequestDetailView({ d, t, myPersonId }: { d: RequestDetail; t: Translat
             </Link>
           </div>
           <h2 style={{ fontFamily: "var(--font-title)", fontSize: 22, fontWeight: 600, letterSpacing: "-.015em", marginTop: 6 }}>
-            {t("desk.it.detail.title", { app: d.app.name, tier: d.tier.name })}
+            {t("desk.it.detail.title", { app: d.app.name, tier: d.tier?.name ?? "Akses" })}
           </h2>
           <p style={{ fontSize: 13, color: "var(--ink-2)", marginTop: 2 }}>
             {d.requester.department
@@ -375,7 +375,7 @@ function RequestDetailView({ d, t, myPersonId }: { d: RequestDetail; t: Translat
                 </span>
               </div>
             ))}
-            {d.tier.privileged && (
+            {d.tier?.privileged && (
               <div className="border-b" style={{ padding: "8px 16px", borderColor: "var(--line-2)", fontSize: 12.5, fontWeight: 600, color: "var(--wait)" }}>
                 {t("desk.it.facts.privileged")}
               </div>

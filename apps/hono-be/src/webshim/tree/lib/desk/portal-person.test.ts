@@ -231,6 +231,9 @@ describe("alur preview/submit — portal tanpa people", () => {
     expect(appVisibleWithTier(catalogue, "app-hidden", "tier-hidden")).toBe(false);
     expect(appVisibleWithTier(catalogue, "app-wifi", "tier-hidden")).toBe(false);
     expect(appVisibleWithTier(catalogue, "app-wifi", "tier-tidak-ada")).toBe(false);
+    // SA-0025: tanpa tier pun app hidden tetap ditolak; app visible lolos.
+    expect(appVisibleWithTier(catalogue, "app-hidden", null)).toBe(false);
+    expect(appVisibleWithTier(catalogue, "app-wifi", null)).toBe(true);
   });
 
   it("identitas tak terpetakan tidak pernah menghasilkan personId (anon/gagal)", () => {

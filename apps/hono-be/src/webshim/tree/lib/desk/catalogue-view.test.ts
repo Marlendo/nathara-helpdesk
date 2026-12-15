@@ -8,6 +8,7 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  appVisibleWithTier,
   catalogueView,
   visibleCatalogueApps,
   type CatalogueAppRow,
@@ -98,5 +99,37 @@ describe("katalog portal — layanan Tampil", () => {
       context({ autoRules: [{ appId: "app-wifi", groupId: "grp-it", kind: "department:IT" }] }),
     );
     expect(cards[0].levels).toBe(1);
+  });
+});
+
+describe("appVisibleWithTier — SA-0025 tanpa tier", () => {
+  it("app visible 0 tier + tierId null → boleh diminta", () => {
+    const cards = catalogueView([app()], [], context());
+    expect(cards).toHaveLength(1);
+    expect(cards[0].tiers).toEqual([]);
+    expect(appVisibleWithTier(cards, "app-wifi", null)).toBe(true);
+  });
+
+  it("app visible bertier + tierId null → boleh (alur baru tanpa tier)", () => {
+    const cards = catalogueView([app()], TIERS, context());
+    expect(appVisibleWithTier(cards, "app-wifi", null)).toBe(true);
+  });
+
+  it("backward-compat: tier dikenal tetap boleh, tier asing tetap ditolak", () => {
+    const cards = catalogueView([app()], TIERS, context());
+    expect(appVisibleWithTier(cards, "app-wifi", "tier-1")).toBe(true);
+    expect(appVisibleWithTier(cards, "app-wifi", "tier-asing")).toBe(false);
+  });
+
+  it("app hidden/arsip tetap ditolak walau tierId null (lookup dari katalog visible)", () => {
+    const cards = catalogueView(
+      [app(), app({ id: "app-hidden", name: "Hidden", visible: false }), app({ id: "app-old", name: "Old", deletedAt: new Date() })],
+      TIERS,
+      context(),
+    );
+    expect(cards.map((c) => c.id)).toEqual(["app-wifi"]);
+    expect(appVisibleWithTier(cards, "app-hidden", null)).toBe(false);
+    expect(appVisibleWithTier(cards, "app-old", null)).toBe(false);
+    expect(appVisibleWithTier(cards, "app-tidak-ada", null)).toBe(false);
   });
 });

@@ -54,13 +54,10 @@ export const COPY = {
   serviceArchived: "Layanan diarsipkan.",
   catalogEditPermission: "Anda tidak memiliki izin untuk mengubah layanan.",
 
-  // Editor tier layanan (modal Ubah /app/desk) — validator planner desk-tiers.
-  tierNeedOne: "Layanan yang Tampil minimal memiliki 1 tingkat akses.",
-  tierNameRequired: "Nama tingkat akses wajib diisi.",
-  tierDuplicate: "Nama tingkat akses tidak boleh duplikat.",
-  tierCostInvalid: "Biaya bulanan tidak valid (minimal 0).",
-  tierSaveFail: "Tingkat akses gagal disimpan. Coba lagi.",
-  tiersSavedAppFail: "Tingkat akses tersimpan, tetapi data layanan gagal disimpan. Coba lagi.",
+  // SA-0025 — keterangan penyerahan akses (maks 500; BUKAN password) + direct grant.
+  deliveryNoteTooLong: "Keterangan akses maksimal 500 karakter.",
+  directGrantOk: "Akses langsung diberikan.",
+  directGrantFail: "Akses gagal diberikan. Coba lagi.",
 
   // Addendum 0020 — tab Aktif | Arsip + pemulihan layanan.
   serviceRestored: "Layanan dipulihkan.",
@@ -143,13 +140,13 @@ export type FieldErrors = Record<string, string>;
 export type ValidatableField = {
   name: string;
   label?: string;
-  type?: "text" | "email" | "textarea" | "select" | "number" | "checkbox" | "file" | "hidden" | "tiers";
+  type?: "text" | "email" | "textarea" | "select" | "number" | "checkbox" | "file" | "hidden";
   required?: boolean;
 };
 
 /** Pesan per field untuk form generik admin (exact §5 addendum 0017). */
 export function actionFieldError(field: ValidatableField, raw: string): string {
-  if (field.type === "checkbox" || field.type === "file" || field.type === "hidden" || field.type === "tiers") return "";
+  if (field.type === "checkbox" || field.type === "file" || field.type === "hidden") return "";
   const value = raw.trim();
   if (field.required && !value) {
     switch (field.name) {
@@ -167,6 +164,8 @@ export function actionFieldError(field: ValidatableField, raw: string): string {
     }
   }
   if (!value) return "";
+  // SA-0025: keterangan akses maks 500 karakter (domain memvalidasi ulang).
+  if (field.name === "deliveryNote" && value.length > 500) return COPY.deliveryNoteTooLong;
   if (field.type === "email" && !validEmail(value)) return COPY.emailInvalid;
   if (field.name === "domain" && !/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/i.test(value)) {
     return COPY.domainInvalid;

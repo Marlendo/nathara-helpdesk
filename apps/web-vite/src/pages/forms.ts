@@ -283,11 +283,9 @@ export const DESK_CREATE_FORMS = [
  * 0020: Visibilitas dilebur ke Ubah (1 modal, 1 simpan, 1 audit) dan tombol
  * Pulihkan ditambahkan untuk tab Arsip. Arsip tetap terpisah + confirm merah.
  *
- * Editor tier: field `tiers` (type khusus ActionForm) menambahkan pengelolaan
- * tingkat akses multi-baris ke modal Ubah yang sama — ActionForm memvalidasi
- * via planner `desk-tiers.ts`, lalu memanggil `setTiersAction` yang sudah ada
- * (domain desk-apps) sebelum `updateAppAction`. Layanan yang Tampil wajib
- * minimal 1 tier; layanan baru mendapat tier default "Standar" dari BE.
+ * SA-0025: editor tier dihapus dari modal Ubah — menyimpan layanan cukup
+ * satu panggilan `updateAppAction(id, patch)`; layanan 0 tier tetap bisa
+ * diminta. Action tiers di BE tetap hidup (tanpa UI).
  */
 export const DESK_ROW_FORMS = [
   form("desk-apps", "updateAppAction", "Ubah layanan", [
@@ -302,7 +300,6 @@ export const DESK_ROW_FORMS = [
       boolean: true,
       value: "false",
     }),
-    f("tiers", { label: "Tingkat akses", type: "tiers" }),
   ], {
     table: "deskApps",
     rowLabel: "Ubah",
@@ -366,12 +363,18 @@ export const DESK_PEOPLE_FORMS = [
   form("desk-people", "importPeopleAction", "Impor CSV", [
     f("csv", { label: "CSV", type: "textarea", required: true }),
   ], { jsonArgs: true }),
+  // SA-0025: tanpa ID tier; keterangan akses opsional (maks 500, BUKAN password).
+  // Urutan field = urutan argumen directGrantAction(personId, appId, durationDays, deliveryNote).
   form("desk-people", "directGrantAction", "Berikan akses", [
     f("personId", { label: "ID orang", required: true }),
     f("appId", { label: "ID aplikasi", required: true }),
-    f("tierId", { label: "ID tier", required: true }),
     f("durationDays", { label: "Durasi (hari)", type: "number" }),
-  ], { jsonArgs: true }),
+    f("deliveryNote", { label: "Keterangan akses", type: "textarea" }),
+  ], {
+    jsonArgs: true,
+    successMessage: COPY.directGrantOk,
+    failureMessage: COPY.directGrantFail,
+  }),
 ];
 
 /**

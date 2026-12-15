@@ -6,7 +6,7 @@ import { and, eq } from "drizzle-orm";
 import { CORE_ENTITLEMENTS, isSelfHosted, type Entitlements } from "@openhelpdesk/config";
 import { deskSettings, people, tenants, users, withTenant, type Tx } from "@openhelpdesk/db";
 import { resolveDeskConfig, type DeskConfig } from "./config";
-import { DeskEntitlementError, DeskForbiddenError, DeskNotFoundError } from "./errors";
+import { DeskEntitlementError, DeskForbiddenError, DeskNotFoundError, DeskValidationError } from "./errors";
 import type { Actor } from "./types";
 
 export type TenantInfo = { id: string; slug: string; name: string; locale: string; timezone: string };
@@ -161,4 +161,18 @@ export function normEmail(email: string): string {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function isEmail(s: string): boolean {
   return EMAIL.test(s);
+}
+
+/**
+ * SA-0025 §6.3 — keterangan penyerahan akses (`access_grants.delivery_note`):
+ * teks biasa (cara mengambil akses, BUKAN password), divalidasi di domain —
+ * bukan hanya FE — agar pemanggil non-FE (`callAction` langsung) ikut tunduk.
+ * `trim`, kosong → `null`, maks 500 karakter sesudah trim.
+ */
+export function normalizeDeliveryNote(raw: string | null | undefined): string | null {
+  if (raw == null) return null;
+  const trimmed = String(raw).trim();
+  if (!trimmed) return null;
+  if (trimmed.length > 500) throw new DeskValidationError("invalid_input", "deliveryNote");
+  return trimmed;
 }

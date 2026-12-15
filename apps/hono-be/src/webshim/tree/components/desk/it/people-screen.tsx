@@ -96,7 +96,7 @@ function Profile({ p, t, apps }: { p: PersonProfile; t: Translate; apps: Awaited
               <span className="truncate" style={{ fontWeight: 600 }}>{g.appName}</span>
             </span>
             <span style={{ color: "var(--ink-2)" }}>
-              {g.expiresOn ? `${g.tierName} · ${t("desk.it.people.expires", { date: t.fmt.dateShort(dateOnly(g.expiresOn)) })}` : g.tierName}
+              {g.expiresOn ? `${g.tierName ?? "Akses"} · ${t("desk.it.people.expires", { date: t.fmt.dateShort(dateOnly(g.expiresOn)) })}` : (g.tierName ?? "Akses")}
             </span>
             <span style={{ color: "var(--ink-3)" }}>{t("desk.it.people.since", { date: sinceDate(g.grantedAt, t) })}</span>
             <span style={{ color: g.lastSeenAt ? "var(--ink-2)" : "var(--ink-3)" }} title={g.lastSeenAt ? undefined : t("desk.it.people.lastUsedHint")}>
@@ -131,7 +131,7 @@ function Profile({ p, t, apps }: { p: PersonProfile; t: Translate; apps: Awaited
           {p.requests.map((r) => (
             <Link key={r.id} href={`/app/desk/requests/${r.id}`} className="ohd-row flex items-center border-b" style={{ gap: 10, padding: "11px 16px", borderColor: "var(--line-2)" }}>
               <div className="min-w-0 flex-1">
-                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--ink)" }}>{t("desk.it.queue.rowTitle", { app: r.appName, tier: r.tierName })}</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--ink)" }}>{t("desk.it.queue.rowTitle", { app: r.appName, tier: r.tierName ?? "Akses" })}</div>
                 <div style={{ fontSize: 12, color: "var(--ink-3)" }}>
                   <span style={{ fontFamily: "var(--font-mono)" }}>{t("desk.it.ref", { number: String(r.ticketNumber) })}</span> · {t.fmt.messageTime(new Date(r.createdAt))}
                 </div>

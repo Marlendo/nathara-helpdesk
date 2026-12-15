@@ -53,10 +53,12 @@ export async function decideAsOwnerAction(
   });
 }
 
-export async function markProvisionedAction(jobId: string): Promise<DeskActionResult> {
+export async function markProvisionedAction(jobId: string, deliveryNote?: string): Promise<DeskActionResult> {
   return attempt(async () => {
     const { tenant, actor } = await requireDeskAgent();
-    await markProvisioned(tenant.id, jobId, actor);
+    // SA-0025: keterangan akses (opsional) — domain memvalidasi trim/maks 500
+    // dan hanya menulis boolean ke audit. BUKAN password.
+    await markProvisioned(tenant.id, jobId, actor, deliveryNote ?? null);
     refresh();
     return undefined;
   });

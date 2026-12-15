@@ -13,7 +13,7 @@ import { writeDeskAudit } from "./audit";
 import { loadApp, loadPerson, loadTier, type AppRow } from "./circuit-db";
 import type { DeskConfig } from "./config";
 import { DeskForbiddenError, DeskNotFoundError, DeskValidationError } from "./errors";
-import { addDays, dateIn, inTenant, loadConfig, requireAgent, requireEntitlement, requireNotPerson, tenantInfo } from "./internal";
+import { addDays, dateIn, inTenant, loadConfig, normalizeDeliveryNote, requireAgent, requireEntitlement, requireNotPerson, tenantInfo } from "./internal";
 import { queueJob } from "./provisioning";
 import type { Actor } from "./types";
 
@@ -30,7 +30,9 @@ export async function createGrantTx(
   opts: {
     personId: string;
     app: AppRow;
-    tierId: string;
+    tierId: string | null;
+    /** SA-0025: keterangan penyerahan akses (BUKAN password); sudah ternormalisasi pemanggil. */
+    deliveryNote?: string | null;
     requestId: string | null;
     source: "request" | "direct" | "onboarding" | "import" | "scim";
     expiresOn: string | null;
@@ -46,6 +48,7 @@ export async function createGrantTx(
       personId: opts.personId,
       appId: opts.app.id,
       tierId: opts.tierId,
+      deliveryNote: opts.deliveryNote ?? null,
       requestId: opts.requestId,
       source: opts.source,
       expiresOn: opts.expiresOn,
@@ -118,7 +121,9 @@ async function loadActiveGrant(tx: Tx, tenantId: string, grantId: string): Promi
 
 async function grantNames(tx: Tx, grant: GrantRow) {
   const [app] = await tx.select({ name: deskApps.name }).from(deskApps).where(eq(deskApps.id, grant.appId));
-  const [tier] = await tx.select({ name: deskAppTiers.name }).from(deskAppTiers).where(eq(deskAppTiers.id, grant.tierId));
+  const [tier] = grant.tierId
+    ? await tx.select({ name: deskAppTiers.name }).from(deskAppTiers).where(eq(deskAppTiers.id, grant.tierId))
+    : [];
   const [person] = await tx.select({ name: people.name }).from(people).where(eq(people.id, grant.personId));
   return { app: app?.name ?? "—", tier: tier?.name ?? "—", person: person?.name ?? "—" };
 }
@@ -155,18 +160,20 @@ export async function directGrant(
   tenantId: string,
   personId: string,
   appId: string,
-  tierId: string,
+  tierId: string | null,
   durationDays: number | null,
   actor: Actor,
-  opts: { source?: "direct" | "onboarding" } = {},
+  opts: { source?: "direct" | "onboarding"; deliveryNote?: string | null } = {},
 ): Promise<string> {
   const source = opts.source ?? "direct";
   return inTenant(tenantId, async (tx) => {
     await requireEntitlement(tx, tenantId, "serviceDesk");
     await requireAgent(tx, tenantId, actor);
     if (durationDays !== null && !(Number.isInteger(durationDays) && durationDays > 0)) throw new DeskValidationError("invalid_input", "durationDays");
+    // Server-side (bypass FE pun tunduk): trim, kosong → null, maks 500.
+    const deliveryNote = normalizeDeliveryNote(opts.deliveryNote);
     const [app, person, tenant] = await Promise.all([loadApp(tx, tenantId, appId), loadPerson(tx, tenantId, personId), tenantInfo(tx, tenantId)]);
-    const tier = await loadTier(tx, tenantId, appId, tierId);
+    const tier = tierId ? await loadTier(tx, tenantId, appId, tierId) : null;
     if (person.status === "departed") throw new DeskValidationError("invalid_state");
     const [active] = await tx
       .select({ id: accessGrants.id })
@@ -177,14 +184,17 @@ export async function directGrant(
     const { grantId } = await createGrantTx(tx, tenantId, {
       personId,
       app,
-      tierId: tier.id,
+      tierId: tier?.id ?? null,
+      deliveryNote,
       requestId: null,
       source,
       expiresOn,
       actor,
       // Doctrine rule 1: the bypass is written, and before the provisioning line.
+      // SA-0025 §8.4: audit hanya BOOLEAN deliveryNote — isi keterangan tidak
+      // pernah masuk jurnal (paparan bila admin keliru menulis kredensial).
       beforeJob: (id) =>
-        writeDeskAudit(tx, tenantId, actor, "desk.grant.direct", { type: "access_grant", id }, { person: person.name, app: app.name, tier: tier.name, durationDays, expiresOn, source }),
+        writeDeskAudit(tx, tenantId, actor, "desk.grant.direct", { type: "access_grant", id }, { person: person.name, app: app.name, tier: tier?.name ?? "Akses", durationDays, expiresOn, source, deliveryNote: !!deliveryNote }),
     });
     return grantId;
   });

@@ -344,11 +344,6 @@ type SubmitAccessResult =
   | { ok: true; ticketNumber: number; state: string; firstApprover: string | null; automatic: boolean }
   | { ok: false; error?: string };
 
-function monthlyLabel(cents: number): string {
-  if (!cents) return "";
-  const amount = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(cents / 100);
-  return `Rp${amount}/bulan`;
-}
 function durationOptionLabel(days: number | null): string {
   return days === null ? "Permanen" : `${days} hari`;
 }
@@ -369,9 +364,7 @@ export function DeskRequestAccessPage() {
   const navigate = useNavigate();
 
   const app = body?.catalogue?.find((a) => a.id === appId) ?? null;
-  const tiers = app?.tiers ?? [];
-  const [tierId, setTierId] = useState("");
-  const effectiveTierId = tiers.some((t) => t.id === tierId) ? tierId : (tiers[0]?.id ?? "");
+  // SA-0025: tanpa tier — layanan 0 tier pun bisa diminta; kirim tierId null.
 
   const [preview, setPreview] = useState<DrawerPreviewData | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -393,7 +386,7 @@ export function DeskRequestAccessPage() {
   // `people` secara idempoten; redirect dari action berarti identitas
   // benar-benar tidak bisa dipetakan (notice direktori di bawah). Anon tetap
   // 401 dari loader/guard sebelum halaman ini sempat memanggil preview.
-  const readyForPreview = !!body && !!app && tiers.length > 0 && !!effectiveTierId;
+  const readyForPreview = !!body && !!app;
 
   useEffect(() => {
     if (!readyForPreview) return;
@@ -402,7 +395,7 @@ export function DeskRequestAccessPage() {
     setPreviewError(false);
     setPreviewLoading(true);
     callAction<PreviewResult>("portal", "previewAccessAction", {
-      __args: [appId, effectiveTierId],
+      __args: [appId, null],
     })
       .then((res) => {
         if (!live) return;
@@ -440,9 +433,9 @@ export function DeskRequestAccessPage() {
     return () => {
       live = false;
     };
-    // effectiveTierId diturunkan dari tierId+tiers; appId dari URL.
+    // appId dari URL.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [readyForPreview, appId, effectiveTierId, previewNonce]);
+  }, [readyForPreview, appId, previewNonce]);
 
   const durations = preview?.preview.durations ?? [];
   const defaultTemporaryDays = body?.settings?.defaultTemporaryDays;
@@ -461,9 +454,6 @@ export function DeskRequestAccessPage() {
     event.preventDefault();
     if (busy || !app) return;
     const nextErrors: FieldErrors = {};
-    if (!effectiveTierId || !tiers.some((t) => t.id === effectiveTierId)) {
-      nextErrors.tier = "Pilih tingkat akses.";
-    }
     if (!preview || effectiveDuration === undefined || !preview.preview.durations.includes(effectiveDuration)) {
       nextErrors.duration = "Pilih masa akses.";
     }
@@ -473,11 +463,9 @@ export function DeskRequestAccessPage() {
     setErrors(nextErrors);
     setSubmitNotice("");
     if (Object.keys(nextErrors).length > 0) {
-      const targetId = nextErrors.tier
-        ? "sd-tier-first"
-        : nextErrors.duration
-          ? "sd-duration-first"
-          : "sd-justification";
+      const targetId = nextErrors.duration
+        ? "sd-duration-first"
+        : "sd-justification";
       document.getElementById(targetId)?.focus();
       return;
     }
@@ -488,7 +476,7 @@ export function DeskRequestAccessPage() {
     setBusy(true);
     const res = await callAction<SubmitAccessResult>("portal", "submitAccessAction", {
       appId,
-      tierId: effectiveTierId,
+      tierId: null,
       durationDays: effectiveDuration ?? null,
       justification,
       extendsGrantId: null,
@@ -598,20 +586,14 @@ export function DeskRequestAccessPage() {
           </p>
         ) : null}
         <p className="sd-page-intro">
-          Pilih layanan, tingkat akses, dan masa pakai. Permintaan akan diperiksa penyetuju sebelum akses diberikan.
+          Pilih layanan dan masa pakai. Permintaan akan diperiksa penyetuju sebelum akses diberikan.
         </p>
       </div>
 
       {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
       {!body && !notice ? <p className="nh-muted">Memuat data…</p> : null}
 
-      {body && app && tiers.length === 0 ? (
-        <p className="nh-error" role="alert">
-          Layanan ini belum memiliki tingkat akses. Hubungi admin HelpDesk.
-        </p>
-      ) : null}
-
-      {body && app && tiers.length > 0 ? (
+      {body && app ? (
         <form className="sd-card sd-request-card" onSubmit={submit} noValidate>
           <div className="sd-request-field">
             <span className="sd-request-label">Layanan</span>
@@ -620,32 +602,6 @@ export function DeskRequestAccessPage() {
             </div>
             {app.description ? <p className="sd-item-note">{app.description}</p> : null}
           </div>
-
-          <fieldset className="sd-request-field">
-            <legend className="sd-request-label">Tingkat akses</legend>
-            <div className="sd-request-options">
-              {tiers.map((tier, i) => (
-                <label key={tier.id} className="sd-request-option">
-                  <input
-                    id={i === 0 ? "sd-tier-first" : undefined}
-                    type="radio"
-                    name="tier"
-                    value={tier.id}
-                    checked={tier.id === effectiveTierId}
-                    onChange={() => setTierId(tier.id)}
-                    aria-invalid={errors.tier ? true : undefined}
-                  />
-                  <span className="sd-request-option-name">{tier.name}</span>
-                  {monthlyLabel(tier.monthlyCostCents) ? (
-                    <span className="sd-request-option-meta">{monthlyLabel(tier.monthlyCostCents)}</span>
-                  ) : null}
-                </label>
-              ))}
-            </div>
-            {errors.tier ? (
-              <p id="sd-tier-err" className="nh-field-error" role="alert">{errors.tier}</p>
-            ) : null}
-          </fieldset>
 
           <fieldset className="sd-request-field">
             <legend className="sd-request-label">Masa akses</legend>
@@ -831,7 +787,8 @@ type MyRequest = {
   id: string;
   ticketNumber: number;
   appName: string;
-  tierName: string;
+  tierName: string | null;
+  deliveryNote: string | null;
   state: RequestState;
   durationDays: number | null;
   createdAt: string;
@@ -840,7 +797,8 @@ type MyRequest = {
 type MyGrant = {
   id: string;
   appName: string;
-  tierName: string;
+  tierName: string | null;
+  deliveryNote: string | null;
   grantedAt: string;
   expiresOn: string | null;
 };
@@ -856,7 +814,7 @@ type ApprovalItem = {
   onBehalfOfName: string | null;
   requester: { name: string; title: string | null; department: string | null };
   app: { name: string; provisioning: string };
-  tier: { name: string; monthlyCostCents: number; privileged: boolean };
+  tier: { name: string; monthlyCostCents: number; privileged: boolean } | null;
   durationDays: number | null;
   justification: string | null;
   createdAt: string;
@@ -870,7 +828,7 @@ type DecisionRow = {
   ticketNumber: number;
   requesterName: string;
   appName: string;
-  tierName: string;
+  tierName: string | null;
   decision: "approved" | "refused";
   step: StepName;
   merged: StepName[];
@@ -1007,7 +965,7 @@ export function DeskMyAccessPage() {
                         <span className="sd-item-id">
                           <h3 className="sd-item-title">{request.appName}</h3>
                           <span className="sd-item-meta">
-                            {request.tierName} · Tiket #{request.ticketNumber} · Diajukan {dateOf(request.createdAt)}
+                            Tiket #{request.ticketNumber} · Diajukan {dateOf(request.createdAt)}
                           </span>
                         </span>
                         <span className={`sd-badge sd-badge-${badge.tone}`}>{badge.label}</span>
@@ -1015,6 +973,9 @@ export function DeskMyAccessPage() {
                       <p className="sd-item-note">
                         Tahap saat ini: {currentStep(request)} · {durationOf(request.durationDays)}
                       </p>
+                      {request.deliveryNote ? (
+                        <p className="sd-item-note">Keterangan akses: {request.deliveryNote}</p>
+                      ) : null}
                       <div className="sd-item-foot">
                         <Link
                           to="/user/help/requests/$number"
@@ -1045,13 +1006,16 @@ export function DeskMyAccessPage() {
                       </span>
                       <span className="sd-item-id">
                         <h3 className="sd-item-title">{grant.appName}</h3>
-                        <span className="sd-item-meta">{grant.tierName} · Diberikan {dateOf(grant.grantedAt)}</span>
+                        <span className="sd-item-meta">Diberikan {dateOf(grant.grantedAt)}</span>
                       </span>
                       <span className="sd-badge sd-badge-ok">Aktif</span>
                     </div>
                     <p className="sd-item-note">
                       Berlaku sampai {dateOf(grant.expiresOn)}
                     </p>
+                    {grant.deliveryNote ? (
+                      <p className="sd-item-note">Keterangan akses: {grant.deliveryNote}</p>
+                    ) : null}
                   </article>
                 ))}
               </div>
@@ -1167,7 +1131,7 @@ export function DeskApprovalsPage() {
                   <span className="sd-item-id">
                     <h3 className="sd-item-title">{item.app.name}</h3>
                     <span className="sd-item-meta">
-                      {item.tier.name} · Tiket #{item.ticketNumber} · Diajukan {dateOf(item.createdAt)}
+                      Tiket #{item.ticketNumber} · Diajukan {dateOf(item.createdAt)}
                     </span>
                   </span>
                   <span className="sd-badge sd-badge-wait">Menunggu Anda</span>
@@ -1215,8 +1179,7 @@ export function DeskApprovalsPage() {
       {confirmItem ? (
         <Modal title="Setujui permintaan?" onClose={() => setConfirmItem(null)}>
           <p>
-            Setujui {confirmItem.app.name} — {confirmItem.tier.name} untuk{" "}
-            {confirmItem.requester.name}?
+            Setujui {confirmItem.app.name} untuk {confirmItem.requester.name}?
           </p>
           <div className="nh-form-foot">
             <button
@@ -1317,7 +1280,7 @@ export function DeskHistoryPage() {
                   <span className="sd-item-id">
                     <h3 className="sd-item-title">{row.appName}</h3>
                     <span className="sd-item-meta">
-                      {row.tierName} · Tiket #{row.ticketNumber} · Diputus {dateOf(row.decidedAt)}
+                      Tiket #{row.ticketNumber} · Diputus {dateOf(row.decidedAt)}
                     </span>
                   </span>
                   <span className={`sd-badge sd-badge-${approved ? "ok" : "viol"}`}>

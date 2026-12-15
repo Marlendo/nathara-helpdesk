@@ -23,7 +23,7 @@ type ApprovalRow = typeof accessApprovals.$inferSelect;
 export const OPEN_REQUEST_STATES = ["awaiting_manager", "awaiting_owner", "awaiting_extra", "provisioning", "provisioning_failed"] as const;
 export const AWAITING_STATES = ["awaiting_manager", "awaiting_owner", "awaiting_extra"] as const;
 
-export async function previewCircuit(tenantId: string, personId: string, appId: string, tierId: string): Promise<CircuitPreview> {
+export async function previewCircuit(tenantId: string, personId: string, appId: string, tierId: string | null): Promise<CircuitPreview> {
   return inTenant(tenantId, async (tx) => (await loadCircuit(tx, tenantId, personId, appId, tierId)).preview);
 }
 
@@ -34,8 +34,10 @@ type RequestContext = { request: RequestRow; appName: string; tierName: string; 
 async function requestContext(tx: Tx, tenantId: string, request: RequestRow): Promise<RequestContext> {
   const app = await loadApp(tx, tenantId, request.appId, { includeArchived: true });
   const names = await namesOf(tx, tenantId, [request.personId]);
-  const [tier] = await tx.select({ name: deskAppTiers.name }).from(deskAppTiers).where(eq(deskAppTiers.id, request.tierId));
-  return { request, appName: app.name, tierName: tier?.name ?? "—", requesterName: names.get(request.personId)?.name ?? "—" };
+  const [tier] = request.tierId
+    ? await tx.select({ name: deskAppTiers.name }).from(deskAppTiers).where(eq(deskAppTiers.id, request.tierId))
+    : [];
+  return { request, appName: app.name, tierName: tier?.name ?? "Akses", requesterName: names.get(request.personId)?.name ?? "—" };
 }
 
 /** Tells the approver of `approval` there is something to decide; journaled whatever the channels. */
@@ -123,14 +125,16 @@ export async function submitAccessRequest(tenantId: string, input: SubmitInput, 
     }
 
     const t = domainT(tenant.locale);
+    // SA-0025 fallback label tier "Akses" (tanpa key i18n baru) bila tanpa tier.
+    const tierName = tier?.name ?? "Akses";
     const ticket = await createDeskTicket(tx, fx, {
       tenantId,
       type: "access_request",
       requesterContactId: person.contactId,
-      subject: t(extending ? "desk.domain.ticket.extensionSubject" : "desk.domain.ticket.accessSubject", { app: app.name, tier: tier.name }),
+      subject: t(extending ? "desk.domain.ticket.extensionSubject" : "desk.domain.ticket.accessSubject", { app: app.name, tier: tierName }),
       body: t("desk.domain.ticket.accessBody", {
         app: app.name,
-        tier: tier.name,
+        tier: tierName,
         duration: durationLabel(t, input.durationDays),
         justification: justification ?? "—",
       }),
@@ -146,7 +150,7 @@ export async function submitAccessRequest(tenantId: string, input: SubmitInput, 
         ticketId: ticket.id,
         personId: person.id,
         appId: app.id,
-        tierId: tier.id,
+        tierId: tier?.id ?? null,
         durationDays: input.durationDays,
         justification,
         state,
@@ -176,7 +180,7 @@ export async function submitAccessRequest(tenantId: string, input: SubmitInput, 
 
     await writeDeskAudit(tx, tenantId, actor, "desk.request.submitted", { type: "access_request", id: req.id }, {
       app: app.name,
-      tier: tier.name,
+      tier: tierName,
       person: person.name,
       durationDays: input.durationDays,
       ticketNumber: ticket.number,
@@ -193,10 +197,10 @@ export async function submitAccessRequest(tenantId: string, input: SubmitInput, 
       }
       const rule: Actor = { kind: "rule", rule: preview.autoRule ?? "level0" };
       await writeDeskAudit(tx, tenantId, rule, "desk.request.auto_approved", { type: "access_request", id: req.id }, { rule: preview.autoRule, group, actor: null });
-      await createGrantTx(tx, tenantId, { personId: person.id, app, tierId: tier.id, requestId: req.id, source: "request", expiresOn: expiryFor(today, input.durationDays), actor: rule });
+      await createGrantTx(tx, tenantId, { personId: person.id, app, tierId: tier?.id ?? null, requestId: req.id, source: "request", expiresOn: expiryFor(today, input.durationDays), actor: rule });
     } else {
       const ctx = { tenant, config, actor };
-      const rc: RequestContext = { request: req, appName: app.name, tierName: tier.name, requesterName: person.name };
+      const rc: RequestContext = { request: req, appName: app.name, tierName, requesterName: person.name };
       await notifyApprover(tx, fx, ctx, rc, firstStep!, "new");
     }
     return { requestId: req.id, ticketNumber: ticket.number, state };

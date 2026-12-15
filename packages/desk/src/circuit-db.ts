@@ -28,7 +28,7 @@ export type PersonRow = typeof people.$inferSelect;
 export type LoadedCircuit = {
   preview: CircuitPreview;
   app: AppRow;
-  tier: TierRow;
+  tier: TierRow | null;
   person: PersonRow;
   config: DeskConfig;
   tenant: TenantInfo;
@@ -90,7 +90,7 @@ export async function loadCircuit(
   tenantId: string,
   personId: string,
   appId: string,
-  tierId: string,
+  tierId: string | null,
   opts: { minLevels?: number } = {},
 ): Promise<LoadedCircuit> {
   const [tenant, config, app, person] = await Promise.all([
@@ -99,7 +99,9 @@ export async function loadCircuit(
     loadApp(tx, tenantId, appId),
     loadPerson(tx, tenantId, personId),
   ]);
-  const tier = await loadTier(tx, tenantId, appId, tierId);
+  // SA-0025: tier opsional — layanan 0 tier (mis. Wifi) tetap bisa diminta.
+  // Bila tier dikirim (klien lama), ia tetap wajib milik app itu (loadTier).
+  const tier = tierId ? await loadTier(tx, tenantId, appId, tierId) : null;
   const today = dateIn(tenant.timezone);
 
   const [autoGroups, memberships, everyone, delegations] = await Promise.all([
@@ -145,7 +147,9 @@ export async function loadCircuit(
       config,
       person: { id: person.id, department: person.department, managerId: person.managerId },
       app: { id: app.id, ownerPersonId: app.ownerPersonId, approvalLevels: app.approvalLevels },
-      tier: { id: tier.id, privileged: tier.privileged, monthlyCostCents: tier.monthlyCostCents },
+      // Sentinel bila tier null: tipe extension (dipakai ee/) tidak boleh
+      // diubah dari addendum ini; ee/ tidak aktif di deployment ini.
+      tier: tier ? { id: tier.id, privileged: tier.privileged, monthlyCostCents: tier.monthlyCostCents } : { id: "", privileged: false, monthlyCostCents: 0 },
       steps: core.steps,
     });
     // Rule 3 holds for extension steps too: the requester never approves.

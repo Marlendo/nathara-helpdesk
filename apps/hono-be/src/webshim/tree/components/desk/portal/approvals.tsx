@@ -84,7 +84,7 @@ export function ApprovalsView({
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14px] font-semibold">{r.requester.name}</span>
                   <span className="block truncate text-[12.5px]" style={{ color: "var(--ink-2)" }}>
-                    {r.app.name} · {r.tier.name}
+                    {r.app.name} · {r.tier?.name ?? "Akses"}
                   </span>
                   {r.onBehalfOfName && (
                     <span className="block truncate text-[12px] font-medium" style={{ color: "var(--open)" }}>
@@ -132,7 +132,7 @@ function Detail({ item, budgetPeriod }: { item: ApprovalWithBudget; budgetPeriod
   const who = item.requester;
   const tone = avatarTone(who.name);
   const first = firstName(who.name);
-  const cost = item.tier.monthlyCostCents;
+  const cost = item.tier?.monthlyCostCents ?? 0;
   const b = item.budget;
 
   const roleLine = [
@@ -214,7 +214,7 @@ function Detail({ item, budgetPeriod }: { item: ApprovalWithBudget; budgetPeriod
         <div className="flex items-center gap-3.5 rounded-xl p-4" style={{ background: "var(--sunk)" }}>
           <AppIcon name={item.app.name} iconKey={item.app.iconKey} logoUrl={item.app.logoUrl} color={item.app.color} size={46} />
           <div className="min-w-0">
-            <div className="sd-title text-[19px] leading-tight">{t("desk.portal.appTier", { app: item.app.name, tier: item.tier.name })}</div>
+            <div className="sd-title text-[19px] leading-tight">{t("desk.portal.appTier", { app: item.app.name, tier: item.tier?.name ?? "Akses" })}</div>
             <div className="text-[12.5px]" style={{ color: "var(--ink-3)" }}>
               <span className="sd-mono">#{item.ticketNumber}</span> · {t.fmt.messageTime(new Date(item.createdAt))} ·{" "}
               {t("desk.portal.approvals.duration", { duration: durationLabel(t, item.durationDays) })}
@@ -260,7 +260,7 @@ function Detail({ item, budgetPeriod }: { item: ApprovalWithBudget; budgetPeriod
           </div>
         </div>
 
-        {item.tier.privileged && (
+        {item.tier?.privileged && (
           <div className="rounded-[10px] px-3.5 py-[11px] text-[13px] font-medium" style={{ background: "var(--dang-t)", color: "var(--dang)" }}>
             {t("desk.portal.approvals.privileged")}
           </div>

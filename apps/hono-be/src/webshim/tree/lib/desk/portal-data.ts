@@ -315,7 +315,9 @@ export type MyRequest = {
   iconKey: string | null;
   logoUrl: string | null;
   color: string | null;
-  tierName: string;
+  tierName: string | null;
+  /** SA-0025: keterangan penyerahan dari grant aktif milik request ini (milik sesi). */
+  deliveryNote: string | null;
   state: RequestState;
   durationDays: number | null;
   createdAt: string;
@@ -331,8 +333,10 @@ export type MyGrant = {
   iconKey: string | null;
   logoUrl: string | null;
   color: string | null;
-  tierId: string;
-  tierName: string;
+  tierId: string | null;
+  tierName: string | null;
+  /** SA-0025: keterangan penyerahan akses grant ini (hanya pemilik yang membaca). */
+  deliveryNote: string | null;
   grantedAt: string;
   expiresOn: string | null;
   canExtend: boolean;
@@ -367,12 +371,17 @@ export async function myAccess(tenantId: string, personId: string): Promise<MyAc
           color: deskApps.color,
         },
         tierName: deskAppTiers.name,
+        // SA-0025: keterangan dari grant AKTIF request ini (request_id cocok,
+        // belum dicabut) — satu-satunya jalur baca portal, milik sesi (P1).
+        deliveryNote: accessGrants.deliveryNote,
         connector: { kind: deskConnectors.kind, status: deskConnectors.status },
       })
       .from(accessRequests)
       .innerJoin(tickets, eq(tickets.id, accessRequests.ticketId))
       .innerJoin(deskApps, eq(deskApps.id, accessRequests.appId))
-      .innerJoin(deskAppTiers, eq(deskAppTiers.id, accessRequests.tierId))
+      // SA-0025: LEFT JOIN — request tanpa tier TIDAK boleh hilang dari daftar.
+      .leftJoin(deskAppTiers, eq(deskAppTiers.id, accessRequests.tierId))
+      .leftJoin(accessGrants, and(eq(accessGrants.requestId, accessRequests.id), isNull(accessGrants.revokedAt)))
       .leftJoin(deskConnectors, eq(deskConnectors.id, deskApps.connectorId))
       .where(
         and(
@@ -403,7 +412,7 @@ export async function myAccess(tenantId: string, personId: string): Promise<MyAc
           .orderBy(asc(accessApprovals.position))
       : [];
 
-    const requests: MyRequest[] = reqRows.map(({ r, number, app, tierName, connector }) => {
+    const requests: MyRequest[] = reqRows.map(({ r, number, app, tierName, deliveryNote, connector }) => {
       const state = r.state as RequestState;
       const mine = approvals.filter((a) => a.requestId === r.id);
       const steps: TimelineStep[] = [
@@ -443,6 +452,7 @@ export async function myAccess(tenantId: string, personId: string): Promise<MyAc
         logoUrl: logoUrlOf(app.id, app.logoAttachmentId),
         color: app.color,
         tierName,
+        deliveryNote: deliveryNote ?? null,
         state,
         durationDays: r.durationDays,
         createdAt: iso(r.createdAt)!,
@@ -467,7 +477,7 @@ export async function myAccess(tenantId: string, personId: string): Promise<MyAc
       })
       .from(accessGrants)
       .innerJoin(deskApps, eq(deskApps.id, accessGrants.appId))
-      .innerJoin(deskAppTiers, eq(deskAppTiers.id, accessGrants.tierId))
+      .leftJoin(deskAppTiers, eq(deskAppTiers.id, accessGrants.tierId))
       .where(and(eq(accessGrants.personId, personId), isNull(accessGrants.revokedAt)))
       .orderBy(asc(accessGrants.grantedAt));
     const grants: MyGrant[] = grantRows.map(({ g, app, tierName }) => ({
@@ -479,6 +489,7 @@ export async function myAccess(tenantId: string, personId: string): Promise<MyAc
       color: app.color,
       tierId: g.tierId,
       tierName,
+      deliveryNote: g.deliveryNote ?? null,
       grantedAt: iso(g.grantedAt)!,
       expiresOn: g.expiresOn,
       canExtend: g.expiresOn != null && !openApps.has(app.id),
@@ -537,7 +548,7 @@ export type ApprovalItem = {
     color: string | null;
     provisioning: ConnectorKindName;
   };
-  tier: { id: string; name: string; monthlyCostCents: number; privileged: boolean };
+  tier: { id: string; name: string; monthlyCostCents: number; privileged: boolean } | null;
   durationDays: number | null;
   justification: string | null;
   createdAt: string;
@@ -583,7 +594,7 @@ export async function pendingApprovals(tenantId: string, personId: string): Prom
       .innerJoin(tickets, eq(tickets.id, accessRequests.ticketId))
       .innerJoin(people, eq(people.id, accessRequests.personId))
       .innerJoin(deskApps, eq(deskApps.id, accessRequests.appId))
-      .innerJoin(deskAppTiers, eq(deskAppTiers.id, accessRequests.tierId))
+      .leftJoin(deskAppTiers, eq(deskAppTiers.id, accessRequests.tierId))
       .leftJoin(deskConnectors, eq(deskConnectors.id, deskApps.connectorId))
       .where(inArray(accessApprovals.id, ids))
       .orderBy(desc(accessRequests.createdAt));
@@ -650,7 +661,7 @@ export async function pendingApprovals(tenantId: string, personId: string): Prom
           color: app.color,
           provisioning: effectiveKind(connector?.kind ? (connector as { kind: ConnectorKindName; status: string }) : null),
         },
-        tier,
+        tier: tier?.id ? tier : null,
         durationDays: r.durationDays,
         justification: r.justification,
         createdAt: iso(r.createdAt)!,
@@ -712,7 +723,7 @@ export type DecisionRow = {
   ticketNumber: number;
   requesterName: string;
   appName: string;
-  tierName: string;
+  tierName: string | null;
   decision: "approved" | "refused";
   step: StepName;
   merged: StepName[];
@@ -738,7 +749,7 @@ export async function decisionHistory(tenantId: string, personId: string, limit 
       .innerJoin(tickets, eq(tickets.id, accessRequests.ticketId))
       .innerJoin(people, eq(people.id, accessRequests.personId))
       .innerJoin(deskApps, eq(deskApps.id, accessRequests.appId))
-      .innerJoin(deskAppTiers, eq(deskAppTiers.id, accessRequests.tierId))
+      .leftJoin(deskAppTiers, eq(deskAppTiers.id, accessRequests.tierId))
       .where(
         and(
           eq(accessApprovals.approverPersonId, personId),

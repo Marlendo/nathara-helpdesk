@@ -125,14 +125,15 @@ export async function ensureComputedGroups(tenantId: string): Promise<void> {
 
 /* ---------------- Requests ---------------- */
 
-export async function previewCircuit(tenantId: string, personId: string, appId: string, tierId: string): Promise<CircuitPreview> {
+export async function previewCircuit(tenantId: string, personId: string, appId: string, tierId: string | null): Promise<CircuitPreview> {
   return requests.previewCircuit(tenantId, personId, appId, tierId);
 }
 
 export type SubmitInput = {
   personId: string;
   appId: string;
-  tierId: string;
+  /** SA-0025: null = tanpa tier (layanan 0 tier tetap bisa diminta). */
+  tierId: string | null;
   durationDays: number | null;
   justification: string | null;
   source?: "portal" | "slack" | "teams" | "api";
@@ -164,9 +165,9 @@ export async function remindApprover(tenantId: string, requestId: string, actor:
   return requests.remindApprover(tenantId, requestId, actor);
 }
 
-/** IT ticks a manual provisioning task: the grant becomes active. */
-export async function markProvisioned(tenantId: string, jobId: string, actor: Actor): Promise<void> {
-  return provisioning.markProvisioned(tenantId, jobId, actor);
+/** IT ticks a manual provisioning task: the grant becomes active. `deliveryNote` = keterangan penyerahan akses (BUKAN password). */
+export async function markProvisioned(tenantId: string, jobId: string, actor: Actor, deliveryNote?: string | null): Promise<void> {
+  return provisioning.markProvisioned(tenantId, jobId, actor, deliveryNote);
 }
 
 /* ---------------- Grants ---------------- */
@@ -185,11 +186,11 @@ export async function directGrant(
   tenantId: string,
   personId: string,
   appId: string,
-  tierId: string,
+  tierId: string | null,
   durationDays: number | null,
   actor: Actor,
-  /** Additive: `onboarding` when an arrival plan grants its pack (ee lifecycle). */
-  opts?: { source?: "direct" | "onboarding" },
+  /** Additive: `onboarding` when an arrival plan grants its pack (ee lifecycle); `deliveryNote` = keterangan penyerahan akses (BUKAN password). */
+  opts?: { source?: "direct" | "onboarding"; deliveryNote?: string | null },
 ): Promise<string> {
   return grants.directGrant(tenantId, personId, appId, tierId, durationDays, actor, opts);
 }

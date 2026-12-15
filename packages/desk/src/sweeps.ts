@@ -141,7 +141,9 @@ export async function sweepGrantExpiries(now: Date = new Date(), opts: { tenantI
         const today = dateIn(tenant.timezone, now);
         const daysLeft = daysBetween(today, grant.expiresOn);
         const [app] = await tx.select({ name: deskApps.name }).from(deskApps).where(eq(deskApps.id, grant.appId));
-        const [tier] = await tx.select({ name: deskAppTiers.name }).from(deskAppTiers).where(eq(deskAppTiers.id, grant.tierId));
+        const [tier] = grant.tierId
+          ? await tx.select({ name: deskAppTiers.name }).from(deskAppTiers).where(eq(deskAppTiers.id, grant.tierId))
+          : [];
         const [person] = await tx.select({ name: people.name, email: people.email }).from(people).where(eq(people.id, grant.personId));
         const names = { app: app?.name ?? "—", tier: tier?.name ?? "—", person: person?.name ?? "—" };
 

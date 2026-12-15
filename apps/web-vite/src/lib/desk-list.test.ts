@@ -6,7 +6,7 @@ import {
   deskStripText,
   deskVisibleApps,
 } from "./desk-list";
-import { DESK_ROW_FORMS } from "../pages/forms";
+import { DESK_PEOPLE_FORMS, DESK_ROW_FORMS } from "../pages/forms";
 
 const apps = [
   { id: "b", name: "B", category: "SaaS", slug: "b-2", visible: true },
@@ -105,9 +105,9 @@ describe("DESK_ROW_FORMS — 3 aksi menarget deskApps (0020)", () => {
     }
   });
 
-  it("Ubah = 1 modal Nama + Kategori + Status boolean + TIER multi-baris (NOL form Visibilitas)", () => {
+  it("Ubah = 1 modal Nama + Kategori + Status boolean TANPA tiers (SA-0025, NOL form Visibilitas)", () => {
     const edit = DESK_ROW_FORMS[0]!;
-    expect(edit.fields.map((field) => field.name)).toEqual(["appId", "name", "category", "visible", "tiers"]);
+    expect(edit.fields.map((field) => field.name)).toEqual(["appId", "name", "category", "visible"]);
     expect(edit.fields.find((f) => f.name === "name")?.required).toBe(true);
     expect(edit.fields.find((f) => f.name === "category")?.required).toBe(true);
     const status = edit.fields.find((f) => f.name === "visible");
@@ -115,15 +115,26 @@ describe("DESK_ROW_FORMS — 3 aksi menarget deskApps (0020)", () => {
     expect(status?.options).toEqual(["Tampil", "Tersembunyi"]);
     expect(status?.values).toEqual(["true", "false"]);
     expect(status?.boolean).toBe(true);
-    // Editor tier satu modal dengan Ubah; ActionForm memvalidasinya via
-    // planner desk-tiers lalu memanggil setTiersAction (domain yang sama).
-    const tiers = edit.fields.find((f) => f.name === "tiers");
-    expect(tiers?.type).toBe("tiers");
-    expect(tiers?.label).toBe("Tingkat akses");
+    // SA-0025: editor tier dihapus — tidak ada field `tiers` dan tidak ada
+    // panggilan action tiers dari ActionForm untuk modal ini.
+    expect(edit.fields.some((f) => f.name === "tiers")).toBe(false);
     expect(edit.domain).toBe("desk-apps");
     expect(edit.idPatchArgs).toBe(true);
     expect(edit.confirm).toBeFalsy();
     expect(DESK_ROW_FORMS.some((f) => f.rowLabel === "Visibilitas")).toBe(false);
+  });
+
+  it("Berikan akses (SA-0025) = personId + appId + durasi + keterangan, TANPA tierId", () => {
+    const grant = DESK_PEOPLE_FORMS.find((f) => f.name === "directGrantAction");
+    expect(grant).toBeTruthy();
+    expect(grant!.domain).toBe("desk-people");
+    expect(grant!.jsonArgs).toBe(true);
+    expect(grant!.fields.map((field) => field.name)).toEqual(["personId", "appId", "durationDays", "deliveryNote"]);
+    expect(grant!.fields.some((field) => field.name === "tierId")).toBe(false);
+    const note = grant!.fields.find((f) => f.name === "deliveryNote");
+    expect(note?.label).toBe("Keterangan akses");
+    expect(note?.type).toBe("textarea");
+    expect(note?.required).toBeFalsy();
   });
 
   it("Arsip = satu-satunya confirm:true; Pulihkan aman + copy restorasi", () => {

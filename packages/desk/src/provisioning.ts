@@ -26,7 +26,7 @@ import { provisioningModeFor, type AppRow } from "./circuit-db";
 import type { DeskConfig } from "./config";
 import { DeskNotFoundError, DeskValidationError } from "./errors";
 import { deskExtensions } from "./extensions";
-import { inTenant, loadConfig, requireAgent, tenantInfo, type Effects, type TenantInfo } from "./internal";
+import { inTenant, loadConfig, normalizeDeliveryNote, requireAgent, tenantInfo, type Effects, type TenantInfo } from "./internal";
 import { queueNotification } from "./notify";
 import { finishTicket } from "./tickets";
 import type { Actor, ConnectorKind, ProvisionInput } from "./types";
@@ -83,10 +83,12 @@ async function personRecipient(tx: Tx, tenantId: string, personId: string) {
   return p ?? null;
 }
 
-async function appAndTierNames(tx: Tx, grant: { appId: string; tierId: string }) {
+async function appAndTierNames(tx: Tx, grant: { appId: string; tierId: string | null }) {
   const [app] = await tx.select({ name: deskApps.name }).from(deskApps).where(eq(deskApps.id, grant.appId));
-  const [tier] = await tx.select({ name: deskAppTiers.name }).from(deskAppTiers).where(eq(deskAppTiers.id, grant.tierId));
-  return { app: app?.name ?? "—", tier: tier?.name ?? "—" };
+  const [tier] = grant.tierId
+    ? await tx.select({ name: deskAppTiers.name }).from(deskAppTiers).where(eq(deskAppTiers.id, grant.tierId))
+    : [];
+  return { app: app?.name ?? "—", tier: tier?.name ?? "Akses" };
 }
 
 /**
@@ -99,10 +101,13 @@ export async function completeJob(
   fx: Effects,
   ctx: { tenant: TenantInfo; config: DeskConfig },
   job: JobRow,
-  opts: { actor: Actor; manual: boolean; externalAccountId?: string | null },
+  opts: { actor: Actor; manual: boolean; externalAccountId?: string | null; deliveryNote?: string | null },
 ): Promise<void> {
   const tenantId = ctx.tenant.id;
   const now = new Date();
+  // SA-0025: keterangan penyerahan ditulis ke grant; divalidasi di sini juga
+  // (trim/kosong→null/maks 500) agar jalur mana pun tidak melewatkannya.
+  const deliveryNote = opts.deliveryNote !== undefined ? normalizeDeliveryNote(opts.deliveryNote) : undefined;
   await tx
     .update(provisioningJobs)
     .set({ state: "done", updatedAt: now, lastError: opts.manual ? job.lastError : null, doneByUserId: opts.actor.kind === "agent" ? opts.actor.userId : null })
@@ -123,13 +128,20 @@ export async function completeJob(
       }
     }
   }
+  // SA-0025 §8.2: keterangan hanya ditulis bila pemanggil menyediakannya
+  // (jalur "Tandai tersedia"); jalur connector otomatis tidak menyentuhnya.
+  if (deliveryNote !== undefined) {
+    await tx.update(accessGrants).set({ deliveryNote }).where(eq(accessGrants.id, grant.id));
+  }
   await writeDeskAudit(
     tx,
     tenantId,
     opts.actor,
     opts.manual ? "desk.provisioning.done_manually" : "desk.provisioning.done",
     jobTarget(job),
-    { action: job.action, connector: job.connectorKind, app: names.app, jobId: job.id, grantId: grant.id },
+    // Audit hanya BOOLEAN — isi keterangan tidak pernah masuk jurnal (§8.4).
+    // Email access_ready di bawah juga tidak diubah (tidak memuat isi note).
+    { action: job.action, connector: job.connectorKind, app: names.app, jobId: job.id, grantId: grant.id, deliveryNote: !!deliveryNote },
   );
   if (job.action === "create") {
     const to = await personRecipient(tx, tenantId, grant.personId);
@@ -146,14 +158,16 @@ export async function completeJob(
 }
 
 /** IT ticks a manual task (or a job a connector gave up on). */
-export async function markProvisioned(tenantId: string, jobId: string, actor: Actor): Promise<void> {
+export async function markProvisioned(tenantId: string, jobId: string, actor: Actor, deliveryNote?: string | null): Promise<void> {
   await inTenant(tenantId, async (tx, fx) => {
     await requireAgent(tx, tenantId, actor);
     const [job] = await tx.select().from(provisioningJobs).where(and(eq(provisioningJobs.tenantId, tenantId), eq(provisioningJobs.id, jobId)));
     if (!job) throw new DeskNotFoundError("provisioning job");
     if (job.state !== "manual" && job.state !== "failed") throw new DeskValidationError("invalid_state");
+    // Validasi SEBELUM ada perubahan state: note >500 ditolak utuh (tx batal).
+    const note = normalizeDeliveryNote(deliveryNote);
     const [tenant, config] = await Promise.all([tenantInfo(tx, tenantId), loadConfig(tx, tenantId)]);
-    await completeJob(tx, fx, { tenant, config }, job, { actor, manual: true });
+    await completeJob(tx, fx, { tenant, config }, job, { actor, manual: true, deliveryNote: note });
   });
 }
 
@@ -163,7 +177,10 @@ async function buildInput(tx: Tx, tenantId: string, job: JobRow): Promise<{ inpu
   const [grant] = await tx.select().from(accessGrants).where(eq(accessGrants.id, job.grantId));
   if (!grant) return null;
   const [app] = await tx.select().from(deskApps).where(eq(deskApps.id, grant.appId));
-  const [tier] = await tx.select().from(deskAppTiers).where(eq(deskAppTiers.id, grant.tierId));
+  // SA-0025 KEEP: tanpa tier → null (job jadi manual; connector memang berbasis tier).
+  const [tier] = grant.tierId
+    ? await tx.select().from(deskAppTiers).where(eq(deskAppTiers.id, grant.tierId))
+    : [];
   const [person] = await tx.select().from(people).where(eq(people.id, grant.personId));
   if (!app || !tier || !person) return null;
   return {

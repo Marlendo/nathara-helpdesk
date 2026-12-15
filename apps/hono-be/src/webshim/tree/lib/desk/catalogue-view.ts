@@ -84,18 +84,22 @@ export function visibleCatalogueApps(apps: readonly CatalogueAppRow[]): Catalogu
 
 /**
  * Gerbang preview/submit: aplikasi hanya boleh diminta bila ada di katalog
- * TAMPIL beserta tier yang diminta. App hidden/terarsip/tier asing → false
- * (action menjawab generik, tanpa membocorkan nama app hidden). Viewer
- * tanpa `people` tetap lolos untuk app visible — katalog tidak bergantung
- * pada baris `people` (lihat konteks di atas).
+ * TAMPIL. SA-0025: tier TIDAK lagi disyaratkan — `tierId` null/kosong berarti
+ * minta akses tanpa tier (layanan 0 tier tetap boleh, asal app-nya visible
+ * di katalog hasil filter `visible=true && !deletedAt`). Bila tier dikirim
+ * (klien lama), tier tetap harus milik app itu. App hidden/terarsip/tier
+ * asing → false (action menjawab generik, tanpa membocorkan nama app
+ * hidden). Viewer tanpa `people` tetap lolos untuk app visible — katalog
+ * tidak bergantung pada baris `people` (lihat konteks di atas).
  */
 export function appVisibleWithTier(
   catalogue: readonly CatalogueApp[],
   appId: string,
-  tierId: string,
+  tierId: string | null,
 ): boolean {
   const app = catalogue.find((a) => a.id === appId);
-  return !!app && app.tiers.some((t) => t.id === tierId);
+  if (!app) return false;
+  return tierId ? app.tiers.some((t) => t.id === tierId) : true;
 }
 
 export function catalogueView(
