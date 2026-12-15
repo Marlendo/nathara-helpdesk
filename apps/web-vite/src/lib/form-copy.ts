@@ -54,6 +54,14 @@ export const COPY = {
   serviceArchived: "Layanan diarsipkan.",
   catalogEditPermission: "Anda tidak memiliki izin untuk mengubah layanan.",
 
+  // Editor tier layanan (modal Ubah /app/desk) — validator planner desk-tiers.
+  tierNeedOne: "Layanan yang Tampil minimal memiliki 1 tingkat akses.",
+  tierNameRequired: "Nama tingkat akses wajib diisi.",
+  tierDuplicate: "Nama tingkat akses tidak boleh duplikat.",
+  tierCostInvalid: "Biaya bulanan tidak valid (minimal 0).",
+  tierSaveFail: "Tingkat akses gagal disimpan. Coba lagi.",
+  tiersSavedAppFail: "Tingkat akses tersimpan, tetapi data layanan gagal disimpan. Coba lagi.",
+
   // Addendum 0020 — tab Aktif | Arsip + pemulihan layanan.
   serviceRestored: "Layanan dipulihkan.",
   deskTabActive: "Aktif",
@@ -135,13 +143,13 @@ export type FieldErrors = Record<string, string>;
 export type ValidatableField = {
   name: string;
   label?: string;
-  type?: "text" | "email" | "textarea" | "select" | "number" | "checkbox" | "file" | "hidden";
+  type?: "text" | "email" | "textarea" | "select" | "number" | "checkbox" | "file" | "hidden" | "tiers";
   required?: boolean;
 };
 
 /** Pesan per field untuk form generik admin (exact §5 addendum 0017). */
 export function actionFieldError(field: ValidatableField, raw: string): string {
-  if (field.type === "checkbox" || field.type === "file" || field.type === "hidden") return "";
+  if (field.type === "checkbox" || field.type === "file" || field.type === "hidden" || field.type === "tiers") return "";
   const value = raw.trim();
   if (field.required && !value) {
     switch (field.name) {

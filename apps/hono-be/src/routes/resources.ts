@@ -229,6 +229,9 @@ const TABLE_SETS: Record<string, Record<string, unknown>> = {
   "desk": {
     deskSettings,
     deskApps,
+    // Modal Ubah /app/desk mengedit tier dari payload yang sama (tanpa loader
+    // baru): baris `deskAppTiers` difilter per appId di FE (desk-tiers.ts).
+    deskAppTiers,
     accessRequests,
     accessGrants,
     hardwareAssets,

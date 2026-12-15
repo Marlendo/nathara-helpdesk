@@ -108,7 +108,25 @@ export async function createApp(tenantId: string, input: AppInput, actor: Actor)
       .insert(deskApps)
       .values({ tenantId, slug, name: input.name.trim(), category: input.category.trim(), ...cols })
       .returning({ id: deskApps.id });
-    await writeDeskAudit(tx, tenantId, actor, "desk.app.created", { type: "desk_app", id: row!.id }, { app: input.name.trim(), slug, ...auditable(cols) });
+    // Layanan baru langsung bisa diminta: satu tier default permanen,
+    // non-privileged. Admin dapat mengubahnya lewat setTiers (modal Ubah).
+    await tx.insert(deskAppTiers).values({
+      tenantId,
+      appId: row!.id,
+      name: "Standar",
+      monthlyCostCents: 0,
+      privileged: false,
+      externalGroup: null,
+      position: 0,
+    });
+    await writeDeskAudit(
+      tx,
+      tenantId,
+      actor,
+      "desk.app.created",
+      { type: "desk_app", id: row!.id },
+      { app: input.name.trim(), slug, defaultTier: "Standar", ...auditable(cols) },
+    );
     return row!.id;
   });
 }
@@ -134,8 +152,12 @@ export async function setTiers(tenantId: string, appId: string, tiers: TierInput
     await requireEntitlement(tx, tenantId, "serviceDesk");
     const app = await loadApp(tx, tenantId, appId);
     if (tiers.length === 0) throw new DeskValidationError("invalid_input", "an app needs at least one tier");
+    const seenTierNames = new Set<string>();
     for (const t of tiers) {
       if (!t.name?.trim() || !Number.isInteger(t.monthlyCostCents) || t.monthlyCostCents < 0) throw new DeskValidationError("invalid_input", "tier");
+      const key = t.name.trim().toLowerCase();
+      if (seenTierNames.has(key)) throw new DeskValidationError("invalid_input", "tier");
+      seenTierNames.add(key);
     }
     const current = await tx.select().from(deskAppTiers).where(and(eq(deskAppTiers.tenantId, tenantId), eq(deskAppTiers.appId, appId)));
     const currentIds = new Set(current.map((c) => c.id));

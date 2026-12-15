@@ -644,6 +644,26 @@ h1, h2, h3, p { margin-top: 0; }
 .nh-action-form input[aria-invalid="true"],
 .nh-action-form textarea[aria-invalid="true"] { border-color: var(--dang); }
 
+/* Editor tier multi-baris (modal Ubah layanan /app/desk) */
+.nh-tiers-field {
+  border: 1px solid var(--line); border-radius: 10px; margin: 0;
+  padding: 10px 12px 12px; display: grid; gap: 10px; min-width: 0;
+}
+.nh-tiers-field legend { font-size: 12px; color: var(--ink-2); padding: 0 4px; }
+.nh-tier-row {
+  display: grid; align-items: end; gap: 8px; min-width: 0;
+  grid-template-columns: 22px minmax(110px, 1fr) minmax(100px, 0.8fr) auto minmax(100px, 1fr) auto;
+}
+.nh-tier-row .nh-field-error { grid-column: 1 / -1; }
+.nh-tier-pos { font-size: 12px; font-weight: 600; color: var(--ink-3); text-align: center; padding-bottom: 10px; }
+.nh-tier-actions { display: flex; gap: 4px; padding-bottom: 2px; }
+.nh-tier-actions .nh-btn-mini:disabled { opacity: 0.45; cursor: default; }
+.nh-tiers-field > .nh-btn { justify-self: start; }
+@media (max-width: 640px) {
+  .nh-tier-row { grid-template-columns: 22px 1fr 1fr; }
+  .nh-tier-actions { grid-column: 2 / -1; }
+}
+
 .nh-widget-form { max-width: 420px; }
 
 /* ---------- Laporan (/app/reports) — format 1:1 Next lama, tanpa JSON ---------- */

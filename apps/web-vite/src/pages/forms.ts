@@ -282,6 +282,12 @@ export const DESK_CREATE_FORMS = [
  *
  * 0020: Visibilitas dilebur ke Ubah (1 modal, 1 simpan, 1 audit) dan tombol
  * Pulihkan ditambahkan untuk tab Arsip. Arsip tetap terpisah + confirm merah.
+ *
+ * Editor tier: field `tiers` (type khusus ActionForm) menambahkan pengelolaan
+ * tingkat akses multi-baris ke modal Ubah yang sama — ActionForm memvalidasi
+ * via planner `desk-tiers.ts`, lalu memanggil `setTiersAction` yang sudah ada
+ * (domain desk-apps) sebelum `updateAppAction`. Layanan yang Tampil wajib
+ * minimal 1 tier; layanan baru mendapat tier default "Standar" dari BE.
  */
 export const DESK_ROW_FORMS = [
   form("desk-apps", "updateAppAction", "Ubah layanan", [
@@ -296,6 +302,7 @@ export const DESK_ROW_FORMS = [
       boolean: true,
       value: "false",
     }),
+    f("tiers", { label: "Tingkat akses", type: "tiers" }),
   ], {
     table: "deskApps",
     rowLabel: "Ubah",

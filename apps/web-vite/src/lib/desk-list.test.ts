@@ -105,9 +105,9 @@ describe("DESK_ROW_FORMS — 3 aksi menarget deskApps (0020)", () => {
     }
   });
 
-  it("Ubah = 1 modal Nama + Kategori + Status boolean (NOL form Visibilitas)", () => {
+  it("Ubah = 1 modal Nama + Kategori + Status boolean + TIER multi-baris (NOL form Visibilitas)", () => {
     const edit = DESK_ROW_FORMS[0]!;
-    expect(edit.fields.map((field) => field.name)).toEqual(["appId", "name", "category", "visible"]);
+    expect(edit.fields.map((field) => field.name)).toEqual(["appId", "name", "category", "visible", "tiers"]);
     expect(edit.fields.find((f) => f.name === "name")?.required).toBe(true);
     expect(edit.fields.find((f) => f.name === "category")?.required).toBe(true);
     const status = edit.fields.find((f) => f.name === "visible");
@@ -115,6 +115,12 @@ describe("DESK_ROW_FORMS — 3 aksi menarget deskApps (0020)", () => {
     expect(status?.options).toEqual(["Tampil", "Tersembunyi"]);
     expect(status?.values).toEqual(["true", "false"]);
     expect(status?.boolean).toBe(true);
+    // Editor tier satu modal dengan Ubah; ActionForm memvalidasinya via
+    // planner desk-tiers lalu memanggil setTiersAction (domain yang sama).
+    const tiers = edit.fields.find((f) => f.name === "tiers");
+    expect(tiers?.type).toBe("tiers");
+    expect(tiers?.label).toBe("Tingkat akses");
+    expect(edit.domain).toBe("desk-apps");
     expect(edit.idPatchArgs).toBe(true);
     expect(edit.confirm).toBeFalsy();
     expect(DESK_ROW_FORMS.some((f) => f.rowLabel === "Visibilitas")).toBe(false);
