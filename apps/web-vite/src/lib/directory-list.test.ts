@@ -181,9 +181,17 @@ describe("Form 0022 — Terbitkan / Nonaktifkan (status-only, anti truncasi)", (
     expect(unpublish.confirm).toBe(true);
   });
 
-  it("detail: bind article.id/article.status, tombol sama seperti baris", () => {
+  it("detail: bind article.id/article.status, hanya Terbitkan — Nonaktifkan dihapus dari detail", () => {
     const forms = statusForms(KB_ARTICLE_FORMS);
-    expect(forms).toHaveLength(2);
+    // Keputusan human: card "Nonaktifkan artikel" redundan di detail karena
+    // sudah ada sebagai row action di daftar (`KB_FORMS`, diuji di atas).
+    expect(forms).toHaveLength(1);
+    expect(forms.some((f) => f.title === "Nonaktifkan artikel")).toBe(false);
+    expect(
+      forms.some(
+        (f) => f.fields.find((fld) => fld.name === "targetStatus")?.value === "draft",
+      ),
+    ).toBe(false);
     for (const form of forms) {
       expect(form.fields.find((f) => f.name === "articleId")).toMatchObject({
         type: "hidden",
@@ -200,7 +208,16 @@ describe("Form 0022 — Terbitkan / Nonaktifkan (status-only, anti truncasi)", (
       path: "article.status",
       equals: "draft",
     });
-    expect(forms.find((f) => f.visibleWhen?.equals === "published")?.confirm).toBe(true);
+    expect(forms.find((f) => f.visibleWhen?.equals === "draft")?.confirm).toBeUndefined();
+    // Regresi: daftar artikel tetap punya Nonaktifkan (row action published).
+    const baris = statusForms(KB_FORMS);
+    expect(baris).toHaveLength(2);
+    expect(baris.find((f) => f.visibleWhen?.equals === "published")?.confirm).toBe(true);
+    expect(
+      baris.find((f) => f.visibleWhen?.equals === "published")?.fields.find(
+        (f) => f.name === "targetStatus",
+      )?.value,
+    ).toBe("draft");
   });
 });
 
@@ -242,10 +259,10 @@ describe("Form ubah artikel detail KB — modal via tombol Ubah (keputusan human
     expect(ubah.failureMessage).toBe("Artikel gagal disimpan. Coba lagi.");
   });
 
-  it("form status tetap inline: Terbitkan/Nonaktifkan bukan form modal", () => {
+  it("form status tetap inline: Terbitkan bukan form modal, Nonaktifkan tidak ada di detail", () => {
     for (const form of KB_ARTICLE_FORMS.filter((f) => f.name === "setArticleStatus")) {
       expect(form.modal).toBeFalsy();
     }
-    expect(KB_ARTICLE_FORMS.filter((f) => f.name === "setArticleStatus")).toHaveLength(2);
+    expect(KB_ARTICLE_FORMS.filter((f) => f.name === "setArticleStatus")).toHaveLength(1);
   });
 });

@@ -108,7 +108,7 @@ export const COPY = {
   artikelDraftHint:
     "Artikel berstatus Draf tidak tampil di portal publik. Klik Terbitkan untuk menerbitkannya.",
   artikelPublishedHint:
-    "Artikel ini tampil di portal publik. Klik Nonaktifkan untuk menariknya.",
+    "Artikel ini tampil di portal publik. Untuk menariknya, nonaktifkan dari daftar artikel.",
 
   // Fallback / loader
   loaderFail: "Data gagal dimuat. Coba muat ulang.",

@@ -183,8 +183,10 @@ export const KB_FORMS = [
  *
  * Keputusan human: form ubah artikel ini dibuka sebagai modal lewat tombol
  * "Ubah" (state di `ArticleDetailView`), bukan tampil inline — flag `modal`
- * membuat ResourcePage melewatkannya dari render inline. Form status di
- * bawah tetap inline apa adanya.
+ * membuat ResourcePage melewatkannya dari render inline. Form Terbitkan di
+ * bawah tetap inline apa adanya. Nonaktifkan SENGAJA tidak ada di detail
+ * (redundan — aksi itu tetap ada sebagai row action di daftar artikel,
+ * `KB_FORMS`); action BE `setArticleStatus` tidak berubah.
  */
 export const KB_ARTICLE_FORMS = [
   form("kb", "saveArticle", "Simpan artikel", [
@@ -207,6 +209,8 @@ export const KB_ARTICLE_FORMS = [
   }),
   // Addendum 0022 — tombol sama di halaman detail. Status dibaca dari payload
   // loader (`article.status`), ID dari `article.id`; NOL body dikirim ulang.
+  // Card/form "Nonaktifkan artikel" di detail DIHAPUS (keputusan human:
+  // redundan dengan row action Nonaktifkan di daftar artikel `KB_FORMS`).
   form("kb", "setArticleStatus", "Terbitkan artikel", [
     f("articleId", { type: "hidden", bind: "article.id" }),
     f("targetStatus", { type: "hidden", value: "published" }),
@@ -215,16 +219,6 @@ export const KB_ARTICLE_FORMS = [
     visibleWhen: { path: "article.status", equals: "draft" },
     successMessage: "Artikel diterbitkan.",
     failureMessage: "Artikel gagal diterbitkan. Coba lagi.",
-  }),
-  form("kb", "setArticleStatus", "Nonaktifkan artikel", [
-    f("articleId", { type: "hidden", bind: "article.id" }),
-    f("targetStatus", { type: "hidden", value: "draft" }),
-  ], {
-    submit: "Nonaktifkan",
-    confirm: true,
-    visibleWhen: { path: "article.status", equals: "published" },
-    successMessage: "Artikel dinonaktifkan.",
-    failureMessage: "Artikel gagal dinonaktifkan. Coba lagi.",
   }),
 ];
 
