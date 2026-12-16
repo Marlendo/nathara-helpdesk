@@ -3,6 +3,7 @@ import {
   contacts,
   db,
   organizations,
+  people,
   teams,
   tickets,
   ticketFields,
@@ -33,6 +34,7 @@ import type { MessageKey } from "@/i18n/dictionaries/en";
 // creates no local binding, and reading X here would be a runtime
 // "INBOX_SORTS is not defined" that the typecheck never sees.
 import { INBOX_SORTS } from "./format";
+import { resolveAgentAuthorName, resolveContactAuthorName } from "./message-author";
 /** Default inbox views (AG-03) — 6×6 dot colored by status token. */
 /** Views shipped with the product. `key` is stable (URL, filters); the label
  *  belongs to the interface, hence it follows the tenant's language. */
@@ -620,48 +622,68 @@ export async function getTicketByNumber(tenantId: string, number: number) {
     .where(and(eq(ticketMessages.tenantId, tenantId), eq(ticketMessages.ticketId, ticket.id)))
     .orderBy(asc(ticketMessages.createdAt));
 
-  // Nama penulis pesan untuk header thread (cukup name — tanpa email/field
-  // sensitif): agent → users.name, contact → contacts.name, system → "Sistem".
-  // Keduanya tenant-scoped; tak ditemukan → null (FE memakai fallback).
-  // Khusus contact: pesan bisa tanpa authorId (mis. jalur portal-write) atau
-  // authorId tak ditemukan di tenant ini → nama requester tiket (sudah
-  // diambil di atas, hanya `name`) dipakai sebagai penulisnya.
+  // Nama penulis pesan untuk header thread — resolusi di `./message-author`
+  // (murni, teruji): agent → users.name → users.email; contact →
+  // contacts.name → people.name → contacts.email → rantai requester tiket;
+  // system → "Sistem". Semua query tenant-scoped; hanya satu string
+  // authorName yang dikirim ke FE (null → fallback FE "Agen"/"Peminta").
+  // Pesan contact bisa tanpa authorId (mis. jalur portal-write): rantai
+  // penulis kosong lalu jatuh ke requester yang sudah diambil di atas.
   const agentAuthorIds = [
     ...new Set(messages.flatMap((m) => (m.authorType === "agent" && m.authorId ? [m.authorId] : []))),
   ];
   const contactAuthorIds = [
     ...new Set(messages.flatMap((m) => (m.authorType === "contact" && m.authorId ? [m.authorId] : []))),
   ];
-  const [agentAuthors, contactAuthors] = await Promise.all([
+  const peopleContactIds = [...new Set([...contactAuthorIds, ticket.requesterId])];
+  const [agentAuthors, contactAuthors, peopleRows] = await Promise.all([
     agentAuthorIds.length > 0
       ? db
-          .select({ id: users.id, name: users.name })
+          .select({ id: users.id, name: users.name, email: users.email })
           .from(users)
           .where(and(eq(users.tenantId, tenantId), inArray(users.id, agentAuthorIds)))
-      : Promise.resolve<{ id: string; name: string | null }[]>([]),
+      : Promise.resolve<{ id: string; name: string; email: string }[]>([]),
     contactAuthorIds.length > 0
       ? db
-          .select({ id: contacts.id, name: contacts.name })
+          .select({ id: contacts.id, name: contacts.name, email: contacts.email })
           .from(contacts)
           .where(and(eq(contacts.tenantId, tenantId), inArray(contacts.id, contactAuthorIds)))
-      : Promise.resolve<{ id: string; name: string | null }[]>([]),
+      : Promise.resolve<{ id: string; name: string | null; email: string }[]>([]),
+    peopleContactIds.length > 0
+      ? db
+          .select({ contactId: people.contactId, name: people.name })
+          .from(people)
+          .where(and(eq(people.tenantId, tenantId), inArray(people.contactId, peopleContactIds)))
+      : Promise.resolve<{ contactId: string; name: string }[]>([]),
   ]);
-  const agentNameById = new Map(agentAuthors.map((a) => [a.id, a.name]));
-  const contactNameById = new Map(contactAuthors.map((c) => [c.id, c.name]));
-  const requesterName = requester?.name ?? null;
-  const messagesWithAuthor = messages.map((message) => ({
-    ...message,
-    authorName:
-      message.authorType === "system"
-        ? "Sistem"
-        : message.authorType === "agent"
-          ? (message.authorId ? (agentNameById.get(message.authorId) ?? null) : null)
-          : message.authorType === "contact"
-            ? // Ada authorId → nama contact penulis asli; tanpa authorId / tak
-              // ditemukan → nama requester tiket (null → fallback FE "Peminta").
-            (message.authorId ? (contactNameById.get(message.authorId) ?? requesterName) : requesterName)
-            : null,
-  }));
+  const agentById = new Map(agentAuthors.map((a) => [a.id, a]));
+  const contactById = new Map(contactAuthors.map((c) => [c.id, c]));
+  const peopleNameByContactId = new Map(peopleRows.map((p) => [p.contactId, p.name]));
+  const messagesWithAuthor = messages.map((message) => {
+    if (message.authorType === "system") return { ...message, authorName: "Sistem" };
+    if (message.authorType === "agent") {
+      const agent = message.authorId ? agentById.get(message.authorId) : undefined;
+      return {
+        ...message,
+        authorName: agent ? resolveAgentAuthorName(agent.name, agent.email) : null,
+      };
+    }
+    if (message.authorType === "contact") {
+      const author = message.authorId ? contactById.get(message.authorId) : undefined;
+      return {
+        ...message,
+        authorName: resolveContactAuthorName({
+          contactName: author?.name,
+          peopleName: message.authorId ? peopleNameByContactId.get(message.authorId) : undefined,
+          contactEmail: author?.email,
+          requesterName: requester?.name,
+          requesterPeopleName: peopleNameByContactId.get(ticket.requesterId),
+          requesterEmail: requester?.email,
+        }),
+      };
+    }
+    return { ...message, authorName: null };
+  });
 
   const { attachments } = await import("@openhelpdesk/db");
   const attachmentRows =
