@@ -623,6 +623,9 @@ export async function getTicketByNumber(tenantId: string, number: number) {
   // Nama penulis pesan untuk header thread (cukup name — tanpa email/field
   // sensitif): agent → users.name, contact → contacts.name, system → "Sistem".
   // Keduanya tenant-scoped; tak ditemukan → null (FE memakai fallback).
+  // Khusus contact: pesan bisa tanpa authorId (mis. jalur portal-write) atau
+  // authorId tak ditemukan di tenant ini → nama requester tiket (sudah
+  // diambil di atas, hanya `name`) dipakai sebagai penulisnya.
   const agentAuthorIds = [
     ...new Set(messages.flatMap((m) => (m.authorType === "agent" && m.authorId ? [m.authorId] : []))),
   ];
@@ -645,6 +648,7 @@ export async function getTicketByNumber(tenantId: string, number: number) {
   ]);
   const agentNameById = new Map(agentAuthors.map((a) => [a.id, a.name]));
   const contactNameById = new Map(contactAuthors.map((c) => [c.id, c.name]));
+  const requesterName = requester?.name ?? null;
   const messagesWithAuthor = messages.map((message) => ({
     ...message,
     authorName:
@@ -653,7 +657,9 @@ export async function getTicketByNumber(tenantId: string, number: number) {
         : message.authorType === "agent"
           ? (message.authorId ? (agentNameById.get(message.authorId) ?? null) : null)
           : message.authorType === "contact"
-            ? (message.authorId ? (contactNameById.get(message.authorId) ?? null) : null)
+            ? // Ada authorId → nama contact penulis asli; tanpa authorId / tak
+              // ditemukan → nama requester tiket (null → fallback FE "Peminta").
+            (message.authorId ? (contactNameById.get(message.authorId) ?? requesterName) : requesterName)
             : null,
   }));
 
