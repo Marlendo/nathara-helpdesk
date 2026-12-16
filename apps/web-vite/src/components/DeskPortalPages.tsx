@@ -4,17 +4,14 @@
  *
  * Data dari loader `portal/desk` (Hono). Kartu yang belum dimiliki membuka
  * form akses sendiri `/user/desk/request/$appId` (BUKAN form tiket umum);
- * kartu held/pending tetap ke /user/desk/mine.
- * "Minta alat baru" membuka modal `portal/requestToolAction` (tetap tiket
- * bertipe `tool_request` — alat baru belum punya app/tier). Seluruh
- * presentasi di styles.css via kelas `.sd-*`, tanpa inline style.
+ * kartu held/pending tetap ke /user/desk/mine. Seluruh presentasi di
+ * styles.css via kelas `.sd-*`, tanpa inline style.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { callAction, getLoader, unwrapResource, type ActionResult } from "../lib/api";
 import { accessStateOf } from "../lib/access-status";
-import { COPY, focusFirstError, type FieldErrors } from "../lib/form-copy";
-import { Modal } from "./Modal";
+import { COPY, type FieldErrors } from "../lib/form-copy";
 import { useToast } from "./ToastStack";
 
 type CatalogueTier = {
@@ -44,120 +41,11 @@ type DeskPayload = {
   personId?: string;
 };
 
-type ToolRequestResult =
-  | { ok: true; ticketNumber: number }
-  | { ok: false; error?: string };
-
-/** Modal "Minta alat baru" (SA-0023 §6.4/§13): form SENDIRI 2 field lewat
- *  `portal/requestToolAction`. Hasilnya tetap tiket `tool_request` (alat baru
- *  belum punya app/tier sehingga tidak bisa menjadi access request) — itu
- *  dijelaskan terang-terangan di intro modal. Toast sukses HANYA bila
- *  `result.ok === true` dan `ticketNumber` ada; gagal selalu merah. */
-function NewToolModal({ prefillName, onClose }: { prefillName: string; onClose: () => void }) {
-  const { toast } = useToast();
-  const [name, setName] = useState(prefillName);
-  const [why, setWhy] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [noPeople, setNoPeople] = useState(false);
-
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
-    const nextErrors: FieldErrors = {};
-    if (!name.trim()) nextErrors.name = "Nama alat wajib diisi.";
-    if (why.trim().length < 10) nextErrors.why = "Jelaskan alasan kebutuhan (min. 10 karakter).";
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
-      focusFirstError(nextErrors, event.currentTarget);
-      return;
-    }
-    setBusy(true);
-    const res = await callAction<ToolRequestResult>("portal", "requestToolAction", {
-      __args: [name.trim(), why.trim()],
-    });
-    setBusy(false);
-    if (res.status === 401) {
-      window.location.assign(`/login?next=${encodeURIComponent("/user/desk")}`);
-      return;
-    }
-    if (res.redirect) {
-      // requireEmployee mengarahkan identitas yang tidak bisa dipetakan ke
-      // people ke login — jangan navigasi (loop); tampilkan notice direktori.
-      setNoPeople(true);
-      return;
-    }
-    const result = res.result;
-    if (res.status === 403) {
-      toast(COPY.accessDenied, "dang");
-      return;
-    }
-    if (res.ok && result?.ok === true && typeof result.ticketNumber === "number") {
-      toast(`Permintaan alat baru terkirim. Nomor tiket #${result.ticketNumber}.`, "ok");
-      onClose();
-      return;
-    }
-    toast("Permintaan gagal dikirim. Coba lagi.", "dang");
-  }
-
-  return (
-    <Modal title="Minta alat baru" onClose={onClose}>
-      <p className="nh-muted nh-modal-hint">
-        Belum ada di katalog? Ajukan alat baru. Tim IT meninjau keamanan, anggaran, dan kebutuhan sebelum menambahkannya. Permintaan ini akan dicatat sebagai permintaan alat baru.
-      </p>
-      {noPeople ? (
-        <p className="nh-error" role="alert">
-          Akun Anda belum terdaftar di direktori karyawan. Hubungi admin HelpDesk.
-        </p>
-      ) : null}
-      <form className="nh-form" onSubmit={submit} noValidate>
-        <label>
-          Nama alat
-          <input
-            name="name"
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            aria-invalid={errors.name ? true : undefined}
-            aria-describedby={errors.name ? "sd-tool-name-err" : undefined}
-          />
-          {errors.name ? (
-            <p id="sd-tool-name-err" className="nh-field-error" role="alert">{errors.name}</p>
-          ) : null}
-        </label>
-        <label>
-          Kenapa Anda membutuhkannya?
-          <textarea
-            name="why"
-            rows={4}
-            value={why}
-            onChange={(e) => setWhy(e.target.value)}
-            aria-invalid={errors.why ? true : undefined}
-            aria-describedby={errors.why ? "sd-tool-why-err" : undefined}
-          />
-          {errors.why ? (
-            <p id="sd-tool-why-err" className="nh-field-error" role="alert">{errors.why}</p>
-          ) : null}
-        </label>
-        <div className="nh-form-foot">
-          <button type="button" className="nh-btn nh-btn-secondary" onClick={onClose} disabled={busy}>
-            Batal
-          </button>
-          <button type="submit" className="nh-btn nh-btn-primary" disabled={busy}>
-            {busy ? "Mengirim…" : "Kirim permintaan"}
-          </button>
-        </div>
-      </form>
-    </Modal>
-  );
-}
-
 export function DeskCataloguePage() {
   const [payload, setPayload] = useState<DeskPayload | null>(null);
   const [notice, setNotice] = useState("");
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string | null>(null);
-  const [showNewTool, setShowNewTool] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -241,7 +129,7 @@ export function DeskCataloguePage() {
         <div className="sd-card-grid">
           {shown.map((a) => {
             const badge = a.held
-              ? { label: "Ditunda", tone: "sunk" }
+              ? { label: "Aktif", tone: "ok" }
               : a.pending
                 ? { label: "Menunggu", tone: "wait" }
                 : null;
@@ -285,18 +173,6 @@ export function DeskCataloguePage() {
         <p className="sd-empty">
           {apps.length === 0 ? "Belum ada aplikasi yang tersedia." : "Tidak ada aplikasi yang cocok dengan pencarian Anda."}
         </p>
-      ) : null}
-
-      <button
-        type="button"
-        className="sd-link sd-new-tool"
-        onClick={() => setShowNewTool(true)}
-      >
-        Minta alat baru
-      </button>
-
-      {showNewTool ? (
-        <NewToolModal prefillName={q.trim()} onClose={() => setShowNewTool(false)} />
       ) : null}
     </div>
   );
