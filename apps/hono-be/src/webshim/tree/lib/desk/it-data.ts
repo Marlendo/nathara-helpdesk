@@ -140,7 +140,8 @@ export async function deskNavCounts(tenantId: string): Promise<DeskNavCounts> {
 
 export type QueueRow = {
   id: string;
-  ticketNumber: number;
+  /** Null hanya bila baris tiket terkait tak terbaca tenant ini (join label) — permintaan tetap ditampilkan. */
+  ticketNumber: number | null;
   appName: string;
   appIconKey: string | null;
   appColor: string | null;
@@ -175,10 +176,16 @@ export async function accessQueue(tenantId: string, filter: QueueFilter): Promis
         state: accessRequests.state,
       })
       .from(accessRequests)
-      .innerJoin(tickets, eq(tickets.id, accessRequests.ticketId))
-      .innerJoin(deskApps, eq(deskApps.id, accessRequests.appId))
+      // Join HANYA untuk label tampilan (nomor tiket, nama layanan/pemohon):
+      // leftJoin agar permintaan milik tenant ini tak pernah hilang dari
+      // antrean hanya karena baris labelnya tak terbaca (RLS tenant lain /
+      // relasi lintas-tenant). Filter tenant tetap pada accessRequests di
+      // bawah — guard/tenant tidak berubah. Counts dihitung tanpa join,
+      // jadi baris dan badge kini selalu konsisten.
+      .leftJoin(tickets, eq(tickets.id, accessRequests.ticketId))
+      .leftJoin(deskApps, eq(deskApps.id, accessRequests.appId))
       .leftJoin(deskAppTiers, eq(deskAppTiers.id, accessRequests.tierId))
-      .innerJoin(people, eq(people.id, accessRequests.personId))
+      .leftJoin(people, eq(people.id, accessRequests.personId))
       .where(
         and(
           eq(accessRequests.tenantId, tenantId),
@@ -205,13 +212,16 @@ export async function accessQueue(tenantId: string, filter: QueueFilter): Promis
     return {
       rows: rows.map((r) => ({
         id: r.id,
-        ticketNumber: r.ticketNumber,
-        appName: r.appName,
+        // Label fallback (bukan drop baris): tiket/layanan/pemohon tak
+        // terbaca tetap menampilkan permintaan agar bisa ditindaklanjuti
+        // dari detail. `ticketNumber` null dirender FE sebagai "—".
+        ticketNumber: r.ticketNumber ?? null,
+        appName: r.appName ?? "Layanan tidak diketahui",
         appIconKey: r.appIconKey,
         appColor: r.appColor,
         appLogoUrl: logoUrlOf(r.appLogo),
         tierName: r.tierName,
-        requesterName: r.requesterName,
+        requesterName: r.requesterName ?? "Pemohon tidak diketahui",
         department: r.department,
         createdAt: r.createdAt.toISOString(),
         state: r.state,

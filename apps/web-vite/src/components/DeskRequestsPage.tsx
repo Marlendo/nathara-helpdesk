@@ -17,6 +17,12 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "@tanstack/react-router";
 import { callAction, getLoader, unwrapResource, type ActionResult } from "../lib/api";
 import { accessStateOf, rejectReasonError } from "../lib/access-status";
+import {
+  normalizeQueueData,
+  parseQueueFilter,
+  type QueueData,
+  type QueueFilter,
+} from "../lib/desk-requests";
 import { COPY, focusFirstError, type FieldErrors } from "../lib/form-copy";
 import { Modal } from "./Modal";
 import { SharedPageHeader } from "./SharedPageHeader";
@@ -25,18 +31,10 @@ import { useToast } from "./ToastStack";
 /* ---------------- Tipe payload (cermin it-data.ts) ---------------- */
 
 type RequestState = string;
-type QueueFilter = "all" | "approval" | "provision" | "closed";
 
-type QueueRow = {
-  id: string;
-  ticketNumber: number;
-  appName: string;
-  requesterName: string;
-  department: string | null;
-  createdAt: string;
-  state: RequestState;
-};
-type QueueData = { rows: QueueRow[]; counts: Record<QueueFilter, number> };
+// QueueRow/QueueData/QueueFilter kini di `lib/desk-requests` (helper murni
+// bersama parseQueueFilter + normalizeQueueData — lihat file itu untuk
+// akar masalah envelope ganda yang dulu membuat antrean selalu kosong).
 
 type ApprovalRow = {
   id: string;
@@ -175,11 +173,19 @@ const FILTERS: Array<{ value: QueueFilter; label: string }> = [
 
 export function DeskRequestsPage() {
   const search = useLocation({ select: (l) => l.searchStr });
-  const rawFilter = new URLSearchParams(search).get("filter") ?? "all";
-  const filter: QueueFilter = FILTERS.some((f) => f.value === rawFilter)
-    ? (rawFilter as QueueFilter)
-    : "all";
-  const { body, notice } = useAdminLoader<QueueData>(`/resource/desk/requests?filter=${filter}`);
+  // Cermin parseQueueFilter BE: tak dikenal → `all` (default menampilkan
+  // semua state terbuka termasuk `provisioning`, urut terbaru dulu dari BE).
+  const filter: QueueFilter = parseQueueFilter(new URLSearchParams(search).get("filter"));
+  const { body: rawBody, notice } = useAdminLoader<unknown>(
+    `/resource/desk/requests?filter=${filter}`,
+  );
+  // Normalisasi di sini (bukan hanya unwrapResource satu lapis): payload
+  // loader lama berbentuk `{ data: QueueData }` setelah unwrap, sehingga
+  // `rows`/`counts` langsung selalu undefined dan antrean tampak kosong.
+  const body: QueueData | null = normalizeQueueData(rawBody);
+  // Loader sukses tapi payload bukan antrean → tampilkan error muat yang
+  // sama, jangan terjebak "Memuat data…" selamanya.
+  const queueNotice = notice || (rawBody != null && body === null ? COPY.queueLoadError : "");
   const rows = body?.rows ?? [];
   const counts = body?.counts;
 
@@ -208,10 +214,17 @@ export function DeskRequestsPage() {
           </a>
         ))}
       </div>
-      {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
-      {!body && !notice ? <p className="nh-muted">Memuat data…</p> : null}
+      {queueNotice ? <p className="nh-error" role="alert">{queueNotice}</p> : null}
+      {!body && !queueNotice ? <p className="nh-muted">Memuat data…</p> : null}
       {body && rows.length === 0 ? (
-        <p className="nh-muted">Tidak ada permintaan di filter ini.</p>
+        <p className="nh-muted">
+          {filter === "all"
+            ? "Belum ada permintaan akses."
+            : "Tidak ada permintaan di filter ini."}{" "}
+          {filter !== "all" && counts ? (
+            <a href="/app/desk/requests">Lihat semua permintaan ({counts.all})</a>
+          ) : null}
+        </p>
       ) : null}
       {rows.length ? (
         <div className="nh-cards">
@@ -226,7 +239,7 @@ export function DeskRequestsPage() {
               >
                 <span className="nh-card-body">
                   <span className="nh-card-line">
-                    <span className="nh-card-num">#{row.ticketNumber}</span>
+                    <span className="nh-card-num">{row.ticketNumber != null ? `#${row.ticketNumber}` : "—"}</span>
                     <span className="nh-card-subject">{row.appName}</span>
                   </span>
                   <span className="nh-card-excerpt">

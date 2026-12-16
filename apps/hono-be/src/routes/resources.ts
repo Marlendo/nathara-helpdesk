@@ -436,12 +436,17 @@ const SPECIAL: Record<string, Special> = {
   "desk/people/id": async (tenantId, params) => ({
     data: await (await import("@/lib/desk/it-data")).personProfile(tenantId, params.id ?? ""),
   }),
-  "desk/requests": async (tenantId, params) => ({
-    data: await (await import("@/lib/desk/it-data")).accessQueue(
-      tenantId,
-      (await import("@/lib/desk/it-data")).parseQueueFilter(params.filter),
-    ),
-  }),
+  // Kontrak envelope SATU lapis: handler membungkus hasil SPECIAL sebagai
+  // `{ key, data: <hasil> }`, jadi loader antrean WAJIB mengembalikan
+  // QueueData langsung. Pembungkus `{ data: QueueData }` lama menghasilkan
+  // envelope ganda `{ data: { data: QueueData } }` — `unwrapResource` FE
+  // hanya membongkar satu lapis sehingga `rows`/`counts` selalu undefined
+  // dan antrean /app/desk/requests tampil kosong walau DB berisi
+  // (regresi tiket #3 provisioning). Jangan bungkus ulang di sini.
+  "desk/requests": async (tenantId, params) => {
+    const it = await import("@/lib/desk/it-data");
+    return it.accessQueue(tenantId, it.parseQueueFilter(params.filter));
+  },
   // SA-0024 §10.3: sertakan `me` (person direktori admin) agar FE bisa
   // mengkondisikan tombol Setujui/Tolak (hanya bila admin = approver owner).
   // Payload menjadi `{ data: RequestDetail, me }`; tanpa key loader baru.
