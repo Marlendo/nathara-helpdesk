@@ -490,14 +490,26 @@ const SPECIAL: Record<string, Special> = {
     const row = rows[0] ?? null;
     return { article: clean(row), categories: await tableRows(kbCategories, tenantId) };
   },
+  // Kontrak envelope SATU lapis (sama seperti `desk/requests`, 064b5c7):
+  // handler membungkus hasil SPECIAL sebagai `{ key, data: <hasil> }`, jadi
+  // loader laporan WAJIB mengembalikan ReportData langsung (datar, ditambah
+  // `days`/`teams` sebagai sibling). Pembungkus `{ data: ReportData, days,
+  // teams }` lama menghasilkan envelope ganda
+  // `{ key, data: { data: ReportData, days, teams } }` — FE membaca
+  // `payload.data` sebagai ReportData sehingga `current`/`daily`/`channels`
+  // selalu undefined dan /app/reports tampil semua empty state walau DB
+  // berisi tiket dalam periode. Jangan bungkus ulang di sini. Kunci
+  // ReportData (`current`, `previous`, `daily`, …) tidak bertabrakan dengan
+  // `days`/`teams`. `reports/breakdown` TIDAK berubah.
   "reports": async (tenantId, params) => {
     const days = Math.min(365, Math.max(1, Number(params.days) || 30));
+    const report = await (await import("@/lib/reports")).getReportData(
+      tenantId,
+      days,
+      params.teamId || undefined,
+    );
     return {
-      data: await (await import("@/lib/reports")).getReportData(
-        tenantId,
-        days,
-        params.teamId || undefined,
-      ),
+      ...report,
       days,
       teams: await tableRows(teams, tenantId),
     };

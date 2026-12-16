@@ -3,7 +3,11 @@
  *
  * Port 1:1 tampilan `apps/web/src/app/app/reports/page.tsx` (Next lama) ke SPA.
  * Data tetap datang dari loader BE yang sama (`/v1/loaders/resource/reports` →
- * `getReportData`), tetapi SEBELUMnya halaman ini memakai `DataView` generik:
+ * `getReportData`). Envelope loader dibongkar `normalizeReportsPayload`
+ * (`lib/reports`): BE kini mengembalikan ReportData datar + `days`/`teams`
+ * (satu lapis, pola fix desk/requests 064b5c7); bentuk lama yang ter-bungkus
+ * ganda `{data: ReportData}` tetap terbaca agar halaman tak pernah kosong
+ * palsu. SEBELUMnya halaman ini memakai `DataView` generik:
  * objek `current`/`previous`/`csatBreakdown`/`daily` jatuh ke `JSON.stringify`
  * (depth ≥ 3) dan heatmap only diwarnai memakai NILAI MENTAH, bukan skala.
  *
@@ -15,44 +19,11 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { getLoader } from "../lib/api";
-
-type Metric = {
-  created: number;
-  resolved: number;
-  medianFirstReplySec: number | null;
-  medianResolveSec: number | null;
-  slaCompliancePct: number | null;
-};
-type Daily = { day: string; created: number; resolved: number };
-type Channel = { channel: string; count: number };
-type Agent = {
-  name: string;
-  resolved: number;
-  medianFirstReplySec: number | null;
-  medianResolveSec: number | null;
-  csatPct: number | null;
-};
-type Report = {
-  current: Metric;
-  previous: Metric;
-  csatCurrent: number | null;
-  csatPrevious: number | null;
-  csatBreakdown: { total: number; good: number; bad: number };
-  daily: Daily[];
-  channels: Channel[];
-  agents: Agent[];
-  heatmap: number[][];
-  heatmapHours: number[];
-  dataSpanDays: number;
-};
-type Team = { id: string; name: string };
-type Payload = {
-  data?: Report;
-  days?: number;
-  teams?: Team[];
-  redirect?: string;
-  error?: { message?: string };
-};
+import {
+  normalizeReportsPayload,
+  type ReportDaily as Daily,
+  type ReportData as Report,
+} from "../lib/reports";
 type Delta = { text: string; tone: "good" | "bad" | "neutral" };
 type Bucket = { day: string; created: number; resolved: number };
 
@@ -316,7 +287,7 @@ export function ReportsPage() {
   const days = PERIODS.find((d) => d === rawDays) ?? 30;
   const teamId = query.get("teamId") ?? "";
   const showCompare = query.get("compare") !== "0";
-  const [payload, setPayload] = useState<Payload | null>(null);
+  const [payload, setPayload] = useState<unknown>(null);
   const [notice, setNotice] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -325,7 +296,7 @@ export function ReportsPage() {
     const params = new URLSearchParams({ days: String(days) });
     if (teamId) params.set("teamId", teamId);
     setNotice("");
-    getLoader<Payload>(`/resource/reports?${params.toString()}`)
+    getLoader<unknown>(`/resource/reports?${params.toString()}`)
       .then((res) => {
         if (!active) return;
         if (res.status === 401) {
@@ -363,7 +334,26 @@ export function ReportsPage() {
     return `/app/reports?${next.toString()}`;
   };
 
-  const report = payload?.data ?? null;
+  // Bongkar envelope loader di sini (bukan hanya `payload.data`):
+  // wire BE `{ key, data: <hasil SPECIAL> }` — bentuk lama hasil SPECIAL
+  // sendiri `{ data: ReportData, days, teams }` sehingga `payload.data`
+  // lama adalah objek pembungkus tanpa `current`/`daily` dan halaman
+  // selalu tampil kosong. Helper membongkar bentuk lama maupun baru
+  // (kontrak BE baru: ReportData datar + sibling `days`/`teams`) dan
+  // menjamin array/objek laporan selalu ada bentuknya. Lihat lib/reports.
+  const normalized = normalizeReportsPayload(payload);
+  const report = normalized?.report ?? null;
+  const teams = normalized?.teams ?? [];
+  const redirect =
+    payload && typeof payload === "object" && !Array.isArray(payload) &&
+    typeof (payload as { redirect?: unknown }).redirect === "string"
+      ? (payload as { redirect: string }).redirect
+      : null;
+  // Loader sukses tapi payload bukan laporan (dan bukan redirect) →
+  // tampilkan error muat yang sama, jangan terjebak "Memuat data…"
+  // selamanya (pola desk/requests 064b5c7).
+  const displayNotice =
+    notice || (payload != null && !report && !redirect ? loadErrorMessage(500) : "");
   const current = report?.current;
   const previous = report?.previous;
   const breakdown = report?.csatBreakdown;
@@ -424,7 +414,7 @@ export function ReportsPage() {
             onChange={(event) => window.location.assign(buildUrl({ teamId: event.target.value }))}
           >
             <option value="">Semua tim</option>
-            {(payload?.teams ?? []).map((team) => (
+            {teams.map((team) => (
               <option key={team.id} value={team.id}>
                 {team.name}
               </option>
@@ -439,13 +429,13 @@ export function ReportsPage() {
         </div>
       </header>
 
-      {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
-      {payload?.redirect ? (
-        <p className="nh-note"><a href={payload.redirect}>Lanjut ke halaman berikutnya</a></p>
+      {displayNotice ? <p className="nh-error" role="alert">{displayNotice}</p> : null}
+      {redirect ? (
+        <p className="nh-note"><a href={redirect}>Lanjut ke halaman berikutnya</a></p>
       ) : null}
 
       {!report ? (
-        notice || payload?.redirect ? null : <p className="nh-muted">Memuat data…</p>
+        displayNotice || redirect ? null : <p className="nh-muted">Memuat data…</p>
       ) : (
         <>
           {num(report.dataSpanDays) < 7 ? (
