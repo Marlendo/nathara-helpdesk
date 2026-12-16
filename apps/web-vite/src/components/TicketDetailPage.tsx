@@ -9,10 +9,19 @@ import {
   focusFirstError,
   type FieldErrors,
 } from "../lib/form-copy";
+import { messageHeaderLabel } from "../lib/message-labels";
 import { useToast } from "./ToastStack";
 
 type Attachment = { id: string; filename: string; contentType: string; sizeBytes: number };
-type Message = { id: string; kind: string; bodyText: string; createdAt: string; authorType: string };
+type Message = {
+  id: string;
+  kind: string;
+  bodyText: string;
+  createdAt: string;
+  authorType: string;
+  /** Nama akun penulis dari loader (null bila tak ditemukan → fallback label). */
+  authorName?: string | null;
+};
 type Detail = {
   ticket: {
     id: string;
@@ -152,7 +161,7 @@ export function TicketDetailPage() {
           <div className="nh-thread">
             {detail.messages.map((m) => (
               <article key={m.id} className="nh-message">
-                <p className="nh-muted">{m.authorType} · {m.kind}</p>
+                <p className="nh-muted">{messageHeaderLabel(m)}</p>
                 <p>{m.bodyText}</p>
                 {(detail.attachmentsByMessage?.[m.id] ?? []).length > 0 ? (
                   <ul className="nh-attachments">

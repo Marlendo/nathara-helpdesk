@@ -620,6 +620,43 @@ export async function getTicketByNumber(tenantId: string, number: number) {
     .where(and(eq(ticketMessages.tenantId, tenantId), eq(ticketMessages.ticketId, ticket.id)))
     .orderBy(asc(ticketMessages.createdAt));
 
+  // Nama penulis pesan untuk header thread (cukup name — tanpa email/field
+  // sensitif): agent → users.name, contact → contacts.name, system → "Sistem".
+  // Keduanya tenant-scoped; tak ditemukan → null (FE memakai fallback).
+  const agentAuthorIds = [
+    ...new Set(messages.flatMap((m) => (m.authorType === "agent" && m.authorId ? [m.authorId] : []))),
+  ];
+  const contactAuthorIds = [
+    ...new Set(messages.flatMap((m) => (m.authorType === "contact" && m.authorId ? [m.authorId] : []))),
+  ];
+  const [agentAuthors, contactAuthors] = await Promise.all([
+    agentAuthorIds.length > 0
+      ? db
+          .select({ id: users.id, name: users.name })
+          .from(users)
+          .where(and(eq(users.tenantId, tenantId), inArray(users.id, agentAuthorIds)))
+      : Promise.resolve<{ id: string; name: string | null }[]>([]),
+    contactAuthorIds.length > 0
+      ? db
+          .select({ id: contacts.id, name: contacts.name })
+          .from(contacts)
+          .where(and(eq(contacts.tenantId, tenantId), inArray(contacts.id, contactAuthorIds)))
+      : Promise.resolve<{ id: string; name: string | null }[]>([]),
+  ]);
+  const agentNameById = new Map(agentAuthors.map((a) => [a.id, a.name]));
+  const contactNameById = new Map(contactAuthors.map((c) => [c.id, c.name]));
+  const messagesWithAuthor = messages.map((message) => ({
+    ...message,
+    authorName:
+      message.authorType === "system"
+        ? "Sistem"
+        : message.authorType === "agent"
+          ? (message.authorId ? (agentNameById.get(message.authorId) ?? null) : null)
+          : message.authorType === "contact"
+            ? (message.authorId ? (contactNameById.get(message.authorId) ?? null) : null)
+            : null,
+  }));
+
   const { attachments } = await import("@openhelpdesk/db");
   const attachmentRows =
     messages.length > 0
@@ -701,7 +738,7 @@ export async function getTicketByNumber(tenantId: string, number: number) {
     ticket,
     requester: requester!,
     organization,
-    messages,
+    messages: messagesWithAuthor,
     attachmentsByMessage,
     agents,
     teams: teamRows,
