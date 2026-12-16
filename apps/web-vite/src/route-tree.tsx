@@ -254,7 +254,10 @@ const appKb = createRoute({
  * Addendum 0021 P2 — detail artikel terkurasi. `DataView` generik (yang
  * menampilkan `select *` mentah: ID/Tenant ID/Category ID uuid, body HTML)
  * diganti `renderData`. Loader, guard A1, chrome inline dan form edit
- * `KB_ARTICLE_FORMS` (toast SA-0017) tetap persis.
+ * `KB_ARTICLE_FORMS` (toast SA-0017) tetap persis — kecuali form ubah artikel
+ * yang kini dibuka sebagai modal lewat tombol "Ubah" (state di
+ * `ArticleDetailView`, form berflag `modal`); form status tetap inline.
+ * `controls.reload` diteruskan agar simpan sukses memuat ulang artikel terbaru.
  */
 const appKbId = createRoute({
   getParentRoute: () => appLayout,
@@ -266,7 +269,9 @@ const appKbId = createRoute({
       resourceKey="kb/article"
       forms={KB_ARTICLE_FORMS}
       chrome="inline"
-      renderData={(value) => <ArticleDetailView value={value} />}
+      renderData={(value, _rowActions, controls) => (
+        <ArticleDetailView value={value} onReload={controls.reload} />
+      )}
     />
   ),
 });

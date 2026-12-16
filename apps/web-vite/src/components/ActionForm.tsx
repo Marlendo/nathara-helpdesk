@@ -60,6 +60,13 @@ export type FormSpec = {
   /** Destruktif: konfirmasi di modal kecil dengan tone merah. */
   confirm?: boolean;
   /**
+   * Form dibuka sebagai modal lewat state tombol di renderer khusus
+   * (mis. "Ubah artikel" di `/app/kb/$id`) — BUKAN dirender inline oleh
+   * ResourcePage dan BUKAN lewat URL/query. Renderer pemilik modal yang
+   * me-render `<Modal>` + `<ActionForm>` untuk form ini.
+   */
+  modal?: boolean;
+  /**
    * Addendum 0022: tampil hanya bila nilai di `path` sama dengan `equals`.
    * Row action: dievaluasi terhadap baris. Inline: terhadap payload loader.
    */

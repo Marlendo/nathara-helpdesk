@@ -1220,8 +1220,15 @@ details.pt-menu > summary::-webkit-details-marker { display: none; }
 .pt-crumb-link { color: inherit; }
 .pt-crumb-link:hover { color: var(--acc-2); text-decoration: none; }
 .pt-crumb-current { color: var(--ink-2); }
-.pt-search-page-bar { margin: 0 0 4px; }
+/* Halaman pencarian: jarak breadcrumb→search→hasil konsisten; search selebar kolom (hero home tetap 600px). */
+.pt-search-page-bar { margin: 14px 0 22px; }
+.pt-search-page-bar .pt-search { max-width: none; }
 .pt-page-title { margin: 0; font-size: 36px; line-height: 1.1; letter-spacing: -0.02em; }
+/* Heading hasil search: sans tegas 22px, sengaja tanpa `.pt-title` (serif display portal) — khusus halaman ini, `.pt-page-title` halaman lain tidak berubah. */
+.pt-search-results-title {
+  margin: 0 0 16px; font-size: 22px; font-weight: 600; line-height: 1.25;
+  letter-spacing: -0.015em; color: var(--ink); overflow-wrap: anywhere;
+}
 .pt-search-row { gap: 13px; }
 .pt-search-row-title { min-width: 0; flex: 1; font-size: 15px; font-weight: 500; }
 .pt-empty {
@@ -1315,6 +1322,9 @@ details.pt-menu > summary::-webkit-details-marker { display: none; }
   .pt-hero-title { font-size: 29px; }
   .pt-article-title { font-size: 29px; }
   .pt-page-title { font-size: 27px; }
+  /* Hasil search mobile: heading lebih kecil, kategori panjang boleh wrap (bukan nowrap meluber). */
+  .pt-search-results-title { font-size: 20px; }
+  .pt-search-row .pt-suggestion-category { white-space: normal; overflow-wrap: anywhere; }
 }
 
 /* ---------- SD employee portal: shell + katalog (1:1 desk.css) ---------- */
@@ -1701,6 +1711,8 @@ body.pt-lightbox-open { overflow: hidden; }
   border-radius: 12px; background: var(--panel); box-shadow: var(--sh-1);
 }
 .nh-dir-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+/* Tombol "Ubah" (buka modal artikel) sejajar "Kembali ke daftar artikel". */
+.nh-dir-detail-actions { display: inline-flex; align-items: center; gap: 10px; }
 .nh-dir-detail-title {
   margin: 0; font-family: var(--font-title); font-size: 15px; font-weight: 600;
 }

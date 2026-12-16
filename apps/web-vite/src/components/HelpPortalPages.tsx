@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import { Link, useLocation, useParams } from "@tanstack/react-router";
 import { callAction, getLoader, unwrapResource, type ActionResult } from "../lib/api";
 import { fetchPortalMe } from "../lib/auth";
+import { labelShortcutK } from "../lib/help-search";
 import { excerpt, parseArticle, parseInline, readingMinutes } from "../lib/article-format";
 import {
   COPY,
@@ -168,8 +169,13 @@ export function ArticleBody({ body }: { body: string }) {
   );
 }
 
-/** PT-01 — hero search bar (h58, pill, ⌘K) dengan typeahead dari loader search. */
+/** PT-01 — hero search bar (h58, pill, hint ⌘K/Ctrl+K sesuai platform) dengan typeahead dari loader search. */
 export function PortalSearchBar({ initial = "" }: { initial?: string }) {
+  const [shortcutLabel] = useState(() =>
+    labelShortcutK(
+      typeof navigator === "undefined" ? "" : navigator.platform || navigator.userAgent || "",
+    ),
+  );
   const [q, setQ] = useState(initial);
   const [suggestions, setSuggestions] = useState<SearchRow[] | null>(null);
   const [open, setOpen] = useState(false);
@@ -235,7 +241,7 @@ export function PortalSearchBar({ initial = "" }: { initial?: string }) {
           autoComplete="off"
           aria-label="Cari di pusat bantuan"
         />
-        <kbd className="pt-kbd" aria-hidden="true">⌘K</kbd>
+        <kbd className="pt-kbd" aria-hidden="true">{shortcutLabel}</kbd>
       </form>
       {showDropdown ? (
         <div className="pt-search-dropdown">
@@ -404,10 +410,10 @@ export function HelpSearchPage() {
   return (
     <div className="pt-rise pt-page">
       <div className="pt-narrow">
-        <nav className="pt-breadcrumb" aria-label="Breadcrumb">
-          <Link to="/user/help" className="pt-crumb-link">Help</Link>
+        <nav className="pt-breadcrumb" aria-label="Jejak navigasi">
+          <Link to="/user/help" className="pt-crumb-link">Bantuan</Link>
           <span>/</span>
-          <span>Search</span>
+          <span className="pt-crumb-current">Pencarian</span>
         </nav>
         <div className="pt-search-page-bar"><PortalSearchBar initial={q} /></div>
         {notice ? <p className="nh-error" role="alert">{notice}</p> : null}
@@ -415,15 +421,15 @@ export function HelpSearchPage() {
 
         {data && rows.length === 0 ? (
           <div className="pt-empty">
-            <p className="pt-title pt-empty-title">No results for “{q}”</p>
-            <p className="pt-empty-body">Try broader terms, or describe your situation to our team.</p>
+            <p className="pt-title pt-empty-title">Tidak ada hasil untuk “{q}”</p>
+            <p className="pt-empty-body">Coba kata kunci yang lebih umum, atau jelaskan situasi Anda kepada tim kami.</p>
             <Link to="/user/help/requests/new" className="pt-solid-btn">Ajukan Tiket</Link>
           </div>
         ) : null}
 
         {rows.length > 0 ? (
           <>
-            <h1 className="pt-title pt-page-title">Results for “{q}”</h1>
+            <h1 className="pt-search-results-title">Hasil untuk “{q}”</h1>
             <div className="pt-list-card">
               {rows.map((a) => (
                 <Link key={a.slug} to="/user/help/articles/$slug" params={{ slug: a.slug }} className="pt-row pt-search-row">

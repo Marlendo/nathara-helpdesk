@@ -100,6 +100,7 @@ export const COPY = {
   detailKontak: "Detail kontak",
   detailOrganisasi: "Detail organisasi",
   detailArtikel: "Detail artikel",
+  ubahArtikel: "Ubah artikel",
   artikelTersimpan: "Artikel tersimpan.",
   tutup: "Tutup",
 

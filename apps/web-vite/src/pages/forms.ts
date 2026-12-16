@@ -180,6 +180,11 @@ export const KB_FORMS = [
  * `select *`) — sebelumnya kosong sehingga simpan selalu no-op. Slug sengaja
  * tidak diedit di form (read-only di detail); BE mempertahankan slug lama
  * bila `slug` tidak dikirim. Kategori dipilih lewat NAMA dari `categories`.
+ *
+ * Keputusan human: form ubah artikel ini dibuka sebagai modal lewat tombol
+ * "Ubah" (state di `ArticleDetailView`), bukan tampil inline — flag `modal`
+ * membuat ResourcePage melewatkannya dari render inline. Form status di
+ * bawah tetap inline apa adanya.
  */
 export const KB_ARTICLE_FORMS = [
   form("kb", "saveArticle", "Simpan artikel", [
@@ -196,6 +201,7 @@ export const KB_ARTICLE_FORMS = [
     // `kb/actions.ts` return diam bila !body → required + bind anti no-op.
     f("body", { label: "Isi artikel", type: "textarea", required: true, bind: "article.body_html" }),
   ], {
+    modal: true,
     successMessage: COPY.artikelTersimpan,
     failureMessage: "Artikel gagal disimpan. Coba lagi.",
   }),

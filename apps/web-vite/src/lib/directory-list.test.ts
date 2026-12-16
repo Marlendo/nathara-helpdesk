@@ -203,3 +203,49 @@ describe("Form 0022 — Terbitkan / Nonaktifkan (status-only, anti truncasi)", (
     expect(forms.find((f) => f.visibleWhen?.equals === "published")?.confirm).toBe(true);
   });
 });
+
+describe("Form ubah artikel detail KB — modal via tombol Ubah (keputusan human)", () => {
+  it("tepat satu form modal: saveArticle, field+bind+validasi sama seperti inline lama", () => {
+    const modalForms = KB_ARTICLE_FORMS.filter((f) => f.modal);
+    expect(modalForms).toHaveLength(1);
+
+    const ubah = KB_ARTICLE_FORMS.find((f) => f.name === "saveArticle")!;
+    expect(ubah.modal).toBe(true);
+    expect(ubah.fields.find((f) => f.name === "intent")).toMatchObject({
+      type: "hidden",
+      value: "update",
+    });
+    expect(ubah.fields.find((f) => f.name === "articleId")).toMatchObject({
+      type: "hidden",
+      bind: "article.id",
+    });
+    expect(ubah.fields.find((f) => f.name === "title")).toMatchObject({
+      label: "Judul",
+      required: true,
+      bind: "article.title",
+    });
+    expect(ubah.fields.find((f) => f.name === "categoryId")).toMatchObject({
+      label: "Kategori",
+      type: "select",
+      required: true,
+      optionsFrom: "categories",
+      bind: "article.category_id",
+    });
+    expect(ubah.fields.find((f) => f.name === "body")).toMatchObject({
+      label: "Isi artikel",
+      type: "textarea",
+      required: true,
+      bind: "article.body_html",
+    });
+    // Toast anti-palsu tidak bergeser.
+    expect(ubah.successMessage).toBe("Artikel tersimpan.");
+    expect(ubah.failureMessage).toBe("Artikel gagal disimpan. Coba lagi.");
+  });
+
+  it("form status tetap inline: Terbitkan/Nonaktifkan bukan form modal", () => {
+    for (const form of KB_ARTICLE_FORMS.filter((f) => f.name === "setArticleStatus")) {
+      expect(form.modal).toBeFalsy();
+    }
+    expect(KB_ARTICLE_FORMS.filter((f) => f.name === "setArticleStatus")).toHaveLength(2);
+  });
+});

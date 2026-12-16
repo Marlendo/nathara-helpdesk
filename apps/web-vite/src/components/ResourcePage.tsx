@@ -51,6 +51,16 @@ function modalTitle(form: FormSpec, create: boolean): string {
 
 export type ResourceChrome = "generic" | "modal-per-row" | "inline";
 
+/**
+ * Kontrol halaman untuk renderer khusus (`renderData`). `reload` memuat ulang
+ * loader halaman ini — dipakai modal milik renderer (mis. modal "Ubah artikel"
+ * di `/app/kb/$id`) agar setelah simpan sukses modal tutup dan artikel terbaru
+ * tampil, tanpa navigasi/URL apa pun.
+ */
+export type ResourceRenderControls = {
+  reload: () => void;
+};
+
 export type ResourcePageProps = {
   title: string;
   section?: string;
@@ -66,7 +76,11 @@ export type ResourcePageProps = {
    * DataView generik tetap dipakai semua rute lain. Header, guard, loader,
    * `rowActions` dan modal-per-row TIDAK berubah.
    */
-  renderData?: (value: unknown, rowActions: Record<string, RowAction[]>) => ReactNode;
+  renderData?: (
+    value: unknown,
+    rowActions: Record<string, RowAction[]>,
+    controls: ResourceRenderControls,
+  ) => ReactNode;
   /**
    * Opsi header bersama (4 halaman: desk/contacts/organizations/kb). Bila true,
    * eyebrow dan `.nh-inbox-head` diganti `SharedPageHeader` — judul + sub kiri,
@@ -214,16 +228,22 @@ export function ResourcePage({
       {payload?.redirect ? (
         <p className="nh-note"><a href={payload.redirect}>Lanjut ke halaman berikutnya</a></p>
       ) : payload ? (
-        renderData ? renderData(data, rowActions) : <DataView value={data} rowActions={rowActions} />
+        renderData ? (
+          renderData(data, rowActions, { reload: () => load() })
+        ) : (
+          <DataView value={data} rowActions={rowActions} />
+        )
       ) : notice ? null : (
         <p className="nh-muted">Memuat data…</p>
       )}
 
+      {/* Form `modal: true` dilewati di semua chrome otomatis: ia dirender
+          renderer khusus sebagai modal (mis. "Ubah artikel"), bukan inline. */}
       {chrome === "generic" && forms.length > 0 ? (
         <div className="nh-data-forms">
           <h2 className="nh-forms-heading">Aksi</h2>
           <div className="nh-forms-grid">
-            {forms.map((form, i) => (
+            {forms.filter((form) => !form.modal).map((form, i) => (
               <ActionForm
                 key={`${form.domain}/${form.name}/${i}`}
                 form={form}
@@ -240,8 +260,9 @@ export function ResourcePage({
           {forms
             .filter(
               (form) =>
-                !form.visibleWhen ||
-                resolveBind(values, form.visibleWhen.path) === form.visibleWhen.equals,
+                !form.modal &&
+                (!form.visibleWhen ||
+                  resolveBind(values, form.visibleWhen.path) === form.visibleWhen.equals),
             )
             .map((form, i) => (
               <ActionForm

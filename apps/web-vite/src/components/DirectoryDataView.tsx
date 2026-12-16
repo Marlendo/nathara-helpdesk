@@ -20,6 +20,9 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import type { Row, RowAction } from "./DataView";
+import { ActionForm } from "./ActionForm";
+import { Modal } from "./Modal";
+import { KB_ARTICLE_FORMS } from "../pages/forms";
 import { COPY } from "../lib/form-copy";
 import {
   ambil,
@@ -442,6 +445,13 @@ export function OrganizationsDataView({ value, rowActions }: DirectoryDataViewPr
  * author_id, body_html, draft_body_html, seo). Di sini FE memilih EKSPLISIT
  * hanya Judul, Slug, Kategori (nama), Status (badge), Isi, dan metadata ringan.
  * NOL uuid/tenant/id yang dirender, NOL heading "Article"/"Detail" mentah.
+ *
+ * Form ubah artikel dibuka sebagai modal lewat state tombol "Ubah" di header
+ * (di sebelah "Kembali") — BUKAN lewat URL/route/query. Isi modal adalah
+ * ActionForm yang sama persis seperti inline sebelumnya; simpan sukses →
+ * modal tutup (onCancel dari ActionForm) + loader dimuat ulang via
+ * `onReload` (controls.reload ResourcePage). Form Terbitkan/Nonaktifkan
+ * tetap inline di bawah halaman, tidak berubah.
  */
 function teksIsi(value: unknown): string {
   const mentah = ambil(value, "body_html", "bodyHtml", "draft_body_html", "draftBodyHtml");
@@ -455,11 +465,20 @@ function teksIsi(value: unknown): string {
   return bersih || "—";
 }
 
-export function ArticleDetailView({ value }: { value: unknown }) {
+export function ArticleDetailView({
+  value,
+  onReload,
+}: {
+  value: unknown;
+  /** Muat ulang loader setelah simpan sukses (controls.reload ResourcePage). */
+  onReload?: () => void;
+}) {
+  const [modalUbahTerbuka, setModalUbahTerbuka] = useState(false);
   const data = obj(value);
   const article = obj(ambil(data, "article"));
   const categories = rows(ambil(data, "categories"));
   const peta = petaKategori(categories);
+  const formUbah = KB_ARTICLE_FORMS.find((f) => f.name === "saveArticle" && f.modal);
 
   if (Object.keys(article).length === 0) {
     return (
@@ -475,12 +494,25 @@ export function ArticleDetailView({ value }: { value: unknown }) {
   const kategoriId = String(ambil(article, "category_id", "categoryId") ?? "");
 
   return (
+    <>
     <section className="nh-dir-detail">
       <div className="nh-dir-detail-head">
         <h2 className="nh-dir-detail-title">{COPY.detailArtikel}</h2>
-        <a className="nh-linklike" href="/app/kb">Kembali ke daftar artikel</a>
+        <span className="nh-dir-detail-actions">
+          {formUbah ? (
+            <button
+              type="button"
+              className="nh-btn-mini"
+              onClick={() => setModalUbahTerbuka(true)}
+            >
+              Ubah
+            </button>
+          ) : null}
+          <a className="nh-linklike" href="/app/kb">Kembali ke daftar artikel</a>
+        </span>
       </div>
-      {/* Addendum 0022 — hint status; tombol aksi ada di form inline di bawah. */}
+      {/* Addendum 0022 — hint status; Terbitkan/Nonaktifkan tetap form inline
+          di bawah, sedangkan Ubah membuka modal form artikel (state lokal). */}
       <p className="nh-note">
         {statusMentah === "published" ? COPY.artikelPublishedHint : COPY.artikelDraftHint}
       </p>
@@ -497,6 +529,19 @@ export function ArticleDetailView({ value }: { value: unknown }) {
       <h3 className="nh-dir-subtitle">Isi artikel</h3>
       <p className="nh-isi-artikel">{teksIsi(article)}</p>
     </section>
+    {modalUbahTerbuka && formUbah ? (
+      <Modal title={COPY.ubahArtikel} onClose={() => setModalUbahTerbuka(false)}>
+        <ActionForm
+          form={formUbah}
+          values={data}
+          onDone={() => onReload?.()}
+          onCancel={() => setModalUbahTerbuka(false)}
+          hideTitle
+          focusOnMount
+        />
+      </Modal>
+    ) : null}
+    </>
   );
 }
 
