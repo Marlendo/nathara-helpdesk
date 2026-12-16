@@ -1750,6 +1750,10 @@ body.pt-lightbox-open { overflow: hidden; }
 }
 /* Tombol Detail per baris artikel — link ke `/app/kb/$id` (Hapus tetap ada). */
 .nh-dir-detail-btn { display: inline-flex; align-items: center; text-decoration: none; }
+/* SA-0028 — identitas organisasi di halaman detail `/app/organizations/$id`. */
+.nh-org-identity { display: flex; align-items: center; gap: 12px; margin: 4px 0 8px; }
+.nh-org-identity-copy { display: grid; gap: 2px; font-size: 14px; }
+.nh-org-identity-copy .nh-muted { font-size: 12px; }
 
 @media (max-width: 900px) {
   .pt-request-detail-grid { grid-template-columns: minmax(0, 1fr); }

@@ -187,14 +187,20 @@ export async function loadOrganizations<T extends { id?: string }>(
   return { rows, detail: id ? await dir.getOrganization(tenantId, id) : null };
 }
 
-/** Loader `/app/organizations/:id`. */
+/**
+ * Loader `/app/organizations/:id` (SA-0028 §3.1).
+ * UUID ketat: id URL sembarang ("abc") tidak boleh jadi query uuid → 500.
+ */
 export async function loadOrganizationDetail(
   tenantId: string,
   params: Params,
   dir: OrganizationsDirectory,
 ) {
   const id = (params.id ?? "").trim();
-  return { detail: id ? await dir.getOrganization(tenantId, id) : null };
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    return { detail: null };
+  }
+  return { detail: await dir.getOrganization(tenantId, id) };
 }
 
 /** Plain tenant-scoped read. No secret is interpolated — only identifiers. */
@@ -467,8 +473,14 @@ const SPECIAL: Record<string, Special> = {
     loadContactDetail(tenantId, params, await import("@/lib/directory")),
   "organizations": async (tenantId, params) =>
     loadOrganizations(tenantId, params, await import("@/lib/directory")),
-  "organizations/id": async (tenantId, params) =>
-    loadOrganizationDetail(tenantId, params, await import("@/lib/directory")),
+  "organizations/id": async (tenantId, params) => {
+    const dir = await import("@/lib/directory");
+    const [detail, contacts] = await Promise.all([
+      loadOrganizationDetail(tenantId, params, dir),
+      dir.listContactOptions(tenantId),
+    ]);
+    return { ...detail, contacts };
+  },
   "kb/article": async (tenantId, params) => {
     const rows = (await db.execute(sql`
       select * from app.kb_articles

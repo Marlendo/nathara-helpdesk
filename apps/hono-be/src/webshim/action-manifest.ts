@@ -23,8 +23,11 @@ export const ACTION_SIGNATURES: Record<string, ActionKind> = {
   // mengubah kontrak, hanya mendokumentasikan action baru di manifest.
   "kb/setArticleStatus": "formdata",
   "contacts/createContact": "formdata",
-  "organizations/addOrgDomain": "formdata",
-  "organizations/removeOrgDomain": "formdata",
+  // SA-0028: action domain organisasi A1 dikill atomik (export dicabut di
+  // modul + entri manifest ini dihapus); anggota organisasi kini dari detail.
+  // Namespace portal `help-organization/*` di bawah TIDAK terkait — utuh.
+  "organizations/addOrganizationMember": "formdata",
+  "organizations/removeOrganizationMember": "formdata",
   "organizations/toggleOrgSharedTickets": "formdata",
   "organizations/updateOrgNotes": "formdata",
   "organizations/createOrganization": "formdata",

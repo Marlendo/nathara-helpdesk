@@ -15,7 +15,6 @@ export const COPY = {
   replyRequired: "Tulis balasan dahulu.",
   replyMin: "Balasan terlalu singkat (min. 10 karakter).",
   reasonRequired: "Tulis alasan pencabutan.",
-  domainInvalid: "Domain tidak valid (contoh: divisi.nathara.ac.id).",
   titleRequired: "Judul wajib diisi.",
   ticketRequired: "Pilih tiket dahulu.",
   jobInvalid: "ID pekerjaan tidak valid.",
@@ -43,6 +42,20 @@ export const COPY = {
   serviceSaved: "Layanan tersimpan.",
   serviceFail: "Layanan gagal disimpan. Coba lagi.",
   orgDuplicate: "Organisasi dengan nama ini sudah ada.",
+  // SA-0028 — detail organisasi: anggota dari Kontak, catatan, tiket bersama.
+  orgMemberPick: "Pilih kontak terlebih dahulu.",
+  orgMemberInvalid: "Pilih kontak yang valid.",
+  orgMemberDuplicate: "Kontak sudah menjadi anggota organisasi ini.",
+  orgMemberAddOk: "Anggota ditambahkan.",
+  orgMemberAddFail: "Anggota gagal ditambahkan. Coba lagi.",
+  orgMemberRemoveOk: "Anggota dihapus.",
+  orgMemberRemoveFail: "Anggota gagal dihapus. Coba lagi.",
+  orgMemberNotFound: "Anggota tidak ditemukan. Muat ulang halaman.",
+  orgMemberRemoveTitle: "Hapus anggota",
+  orgNotesSaved: "Catatan tersimpan.",
+  orgNotesFail: "Catatan gagal disimpan. Coba lagi.",
+  orgSharedOk: "Pengaturan tiket bersama diubah.",
+  orgSharedFail: "Gagal mengubah pengaturan. Coba lagi.",
   catalogPermission: "Anda tidak memiliki izin untuk menambah layanan.",
   accessDenied: "Akses ditolak — hubungi admin HelpDesk.",
 
@@ -163,7 +176,7 @@ export function actionFieldError(field: ValidatableField, raw: string): string {
       case "email": return COPY.emailRequired;
       case "subject": return COPY.subjectRequired;
       case "reason": return COPY.reasonRequired;
-      case "domain": return COPY.domainInvalid;
+      case "contactId": return COPY.orgMemberPick;
       case "title": return COPY.titleRequired;
       case "requestId": return COPY.ticketRequired;
       case "jobId": return COPY.jobInvalid;
@@ -175,9 +188,6 @@ export function actionFieldError(field: ValidatableField, raw: string): string {
   // SA-0025: keterangan akses maks 500 karakter (domain memvalidasi ulang).
   if (field.name === "deliveryNote" && value.length > 500) return COPY.deliveryNoteTooLong;
   if (field.type === "email" && !validEmail(value)) return COPY.emailInvalid;
-  if (field.name === "domain" && !/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/i.test(value)) {
-    return COPY.domainInvalid;
-  }
   return "";
 }
 
@@ -256,8 +266,15 @@ export function normalizeActionResult(
       if (code === "duplicate-name") {
         return { failed: true, message: COPY.orgDuplicate, field: "name" };
       }
-      if (code === "invalid-domain") {
-        return { failed: true, message: COPY.domainInvalid, field: "domain" };
+      // SA-0028 — hasil action anggota organisasi (detail).
+      if (code === "invalid-member") {
+        return { failed: true, message: COPY.orgMemberInvalid, field: "contactId" };
+      }
+      if (code === "duplicate-member") {
+        return { failed: true, message: COPY.orgMemberDuplicate, field: "contactId" };
+      }
+      if (code === "member-not-found") {
+        return { failed: true, message: COPY.orgMemberNotFound };
       }
       if (code === "invalid-name") {
         return { failed: true, message: COPY.namaRequired, field: "name" };

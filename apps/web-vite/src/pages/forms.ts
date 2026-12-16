@@ -44,11 +44,16 @@ export const CONTACT_FORMS = [
   }),
 ];
 
+/**
+ * SA-0028 — daftar organisasi hanya form create (tanpa field domain, tanpa
+ * row action). Domain matching dihapus dari permukaan agen; aksi domain +
+ * catatan/tiket-bersama sebagai row action ikut hilang — catatan, tiket
+ * bersama, dan anggota kini di halaman detail (`ORGANIZATION_DETAIL_FORMS`).
+ */
 export const ORGANIZATION_FORMS = [
   // Addendum 0018 — form create nyata (tanpa bind/ID → isCreateForm = true).
   form("organizations", "createOrganization", "Organisasi baru", [
     f("name", { label: "Nama", required: true }),
-    f("domain", { label: "Domain (opsional)" }),
     f("notes", { label: "Catatan", type: "textarea" }),
   ], {
     buttonLabel: "+ Organisasi",
@@ -56,44 +61,35 @@ export const ORGANIZATION_FORMS = [
     failureMessage: COPY.orgFail,
     selectCreated: true,
   }),
-  form("organizations", "addOrgDomain", "Tambah domain", [
-    f("organizationId", { type: "hidden", bind: "detail.organization.id" }),
-    f("domain", { label: "Domain", required: true }),
-  ], {
-    table: "organizations",
-    rowLabel: "Tambah domain",
-    successMessage: "Domain tersimpan.",
-    failureMessage: "Domain gagal disimpan. Coba lagi.",
-  }),
-  form("organizations", "removeOrgDomain", "Hapus domain", [
-    f("organizationId", { type: "hidden", bind: "detail.organization.id" }),
-    f("domain", { label: "Domain", required: true }),
-  ], {
-    table: "organizations",
-    rowLabel: "Hapus domain",
-    confirm: true,
-    successMessage: "Domain dihapus.",
-    failureMessage: "Domain gagal disimpan. Coba lagi.",
-  }),
-  form("organizations", "updateOrgNotes", "Catatan organisasi", [
-    f("organizationId", { type: "hidden", bind: "detail.organization.id" }),
-    f("notes", { label: "Catatan", type: "textarea" }),
-  ], {
-    table: "organizations",
-    rowLabel: "Catatan",
-    successMessage: "Catatan tersimpan.",
-    failureMessage: "Catatan gagal disimpan. Coba lagi.",
-  }),
-  form("organizations", "toggleOrgSharedTickets", "Tiket bersama", [
-    f("organizationId", { type: "hidden", bind: "detail.organization.id" }),
-  ], {
-    submit: "Ubah",
-    table: "organizations",
-    rowLabel: "Tiket bersama",
-    successMessage: "Pengaturan tiket bersama diubah.",
-    failureMessage: "Gagal mengubah pengaturan. Coba lagi.",
-  }),
 ];
+
+/**
+ * SA-0028 §3.2 — form halaman detail `/app/organizations/$id`. Dipakai
+ * `OrganizationDetailView` langsung (tidak dikirim ke `ResourcePage` sebagai
+ * forms daftar). Payload loader detail = `{ detail: { org, members, tickets },
+ * contacts }`, karena itu bind memakai `detail.org.*` dan picker membaca
+ * `contacts` (id/name/email/label, tenant-scoped, limit 250 di BE).
+ */
+export const ORG_NOTES_FORM = form("organizations", "updateOrgNotes", "Catatan organisasi", [
+  f("organizationId", { type: "hidden", bind: "detail.org.id" }),
+  f("notes", { label: "Catatan", type: "textarea", bind: "detail.org.notes" }),
+], { submit: "Simpan catatan", successMessage: COPY.orgNotesSaved, failureMessage: COPY.orgNotesFail });
+
+export const ORG_SHARED_FORM = form("organizations", "toggleOrgSharedTickets", "Tiket bersama", [
+  f("organizationId", { type: "hidden", bind: "detail.org.id" }),
+], { submit: "Ubah pengaturan", successMessage: COPY.orgSharedOk, failureMessage: COPY.orgSharedFail });
+
+export const ORG_ADD_MEMBER_FORM = form("organizations", "addOrganizationMember", "Tambah anggota", [
+  f("organizationId", { type: "hidden", bind: "detail.org.id" }),
+  f("contactId", { label: "Kontak", type: "select", required: true, optionsFrom: "contacts", optionLabel: "label" }),
+], { submit: "Tambah", successMessage: COPY.orgMemberAddOk, failureMessage: COPY.orgMemberAddFail });
+
+export const ORG_REMOVE_MEMBER_FORM = form("organizations", "removeOrganizationMember", "Hapus anggota", [
+  f("organizationId", { type: "hidden", bind: "detail.org.id" }),
+  f("contactId", { type: "hidden", bind: "id" }), // baris anggota: values.id = contact id (lihat OrganizationDetailPage)
+], { submit: "Hapus anggota", confirm: true, successMessage: COPY.orgMemberRemoveOk, failureMessage: COPY.orgMemberRemoveFail });
+
+export const ORGANIZATION_DETAIL_FORMS = [ORG_NOTES_FORM, ORG_SHARED_FORM, ORG_ADD_MEMBER_FORM, ORG_REMOVE_MEMBER_FORM];
 
 export const KB_FORMS = [
   form("kb", "createCategory", "Kategori baru", [f("name", { label: "Nama", required: true })], {

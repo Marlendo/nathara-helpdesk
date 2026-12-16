@@ -101,12 +101,27 @@ export async function getContact(tenantId: string, id: string) {
 
 /* ---------- Organizations ---------- */
 
+/**
+ * SA-0028 §3.1 — pilihan kontak untuk picker anggota organisasi (A1).
+ * Proyeksi sempit `id/name/email` + `label` hitungan server ("Nama <email>");
+ * NOL kolom kontak lain (phone/customFields/externalId/…) ke browser.
+ * Tenant-scoped, urut email, limit 250 (gap kontak ke-251+ tercatat SA §10).
+ */
+export async function listContactOptions(tenantId: string) {
+  const rows = await db
+    .select({ id: contacts.id, name: contacts.name, email: contacts.email })
+    .from(contacts)
+    .where(eq(contacts.tenantId, tenantId))
+    .orderBy(asc(contacts.email))
+    .limit(250);
+  return rows.map((r) => ({ ...r, label: r.name ? `${r.name} <${r.email}>` : r.email }));
+}
+
 export async function listOrganizations(tenantId: string, q?: string) {
   return db
     .select({
       id: organizations.id,
       name: organizations.name,
-      emailDomains: organizations.emailDomains,
       sharedTickets: organizations.sharedTickets,
       contactCount: sql<number>`count(distinct ${contactOrganizations.contactId})`.mapWith(Number),
       openTickets: sql<number>`count(distinct case when ${tickets.status} in ('new','open','waiting','on_hold') then ${tickets.id} end)`.mapWith(Number),
@@ -137,8 +152,17 @@ export async function listOrganizations(tenantId: string, q?: string) {
 export async function getOrganization(tenantId: string, id: string) {
   // `organizations.id` adalah uuid: tolak id kosong sebelum query Drizzle.
   if (!id?.trim()) return null;
+  // SEC-0028 F1 (Medium) — proyeksi EKSPLISIT 5 field sesuai kontrak SA §3.1.
+  // `select()` baris penuh sebelumnya mengirim emailDomains/customFields/
+  // importedId/tenantId ke browser A1 lewat payload loader.
   const [org] = await db
-    .select()
+    .select({
+      id: organizations.id,
+      name: organizations.name,
+      notes: organizations.notes,
+      sharedTickets: organizations.sharedTickets,
+      createdAt: organizations.createdAt,
+    })
     .from(organizations)
     .where(and(eq(organizations.tenantId, tenantId), eq(organizations.id, id)));
   if (!org) return null;

@@ -35,19 +35,6 @@ export function ambil(row: unknown, ...keys: string[]): unknown {
   return undefined;
 }
 
-/** text[] → "a, b"; string → apa adanya; kosong → "—" (BUKAN JSON/ISO). */
-export function gabungDomain(value: unknown): string {
-  if (Array.isArray(value)) {
-    const items = value.map((item) => String(item).trim()).filter(Boolean);
-    return items.length > 0 ? items.join(", ") : "—";
-  }
-  if (typeof value === "string" || typeof value === "number") {
-    const text = String(value).trim();
-    return text ? text : "—";
-  }
-  return "—";
-}
-
 /** Date/string tanggal → "14 Des 2026"; invalid/kosong → "—". */
 export function tanggal(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";

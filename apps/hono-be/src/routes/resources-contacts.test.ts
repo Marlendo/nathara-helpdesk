@@ -126,6 +126,12 @@ describe("loader organizations — 200 dengan data nyata tenant-scoped", () => {
     expect(dir.getOrganization).not.toHaveBeenCalled();
   });
 
+  it("SA-0028 organizations/id dengan id bukan uuid → detail null TANPA query (bukan 500)", async () => {
+    const dir = directoryFake();
+    expect(await loadOrganizationDetail(TENANT, { id: "abc" }, dir)).toEqual({ detail: null });
+    expect(dir.getOrganization).not.toHaveBeenCalled();
+  });
+
   it("organizations/id dengan id valid → detail tenant-scoped", async () => {
     const dir = directoryFake();
     expect(await loadOrganizationDetail(TENANT, { id: ORG_ID }, dir)).toEqual({

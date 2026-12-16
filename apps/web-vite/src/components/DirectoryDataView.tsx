@@ -8,14 +8,15 @@
  *
  * Kolom bersifat EKSPLISIT (bukan `Object.keys` 5 baris pertama): NOL uuid,
  * tenant, internal, body HTML, atau heading "Rows"/"Detail" mentah. Badge untuk
- * boolean/enum, tanggal id-ID, array domain digabung ", ". Panel detail hanya
- * dirender bila URL memuat `?selected=` DAN id itu masih ada di `rows` (R4).
+ * boolean/enum, tanggal id-ID. Panel detail hanya dirender bila URL memuat
+ * `?selected=` DAN id itu masih ada di `rows` (R4).
  *
- * FIX BONUS: aksi baris organizations dibaca dari `rowActions.organizations`
- * (kunci `form.table`), bukan dari kunci section `rows` — jadi tombol
- * Tambah/Hapus domain, Catatan dan Tiket bersama yang sebelumnya mati kini
- * tampil lagi. Tabel kontak sengaja tanpa kolom Aksi (keputusan human);
- * ketiga aksi baris kontak dihapus permanen dari UI, form, dan backend.
+ * SA-0028: organisasi tanpa domain/catatan di daftar+panel dan tanpa row
+ * action — kolom Aksi hanya berisi tombol Detail menuju halaman detail
+ * `/app/organizations/$id` (anggota, catatan, tiket bersama di sana). Panel
+ * quick-view tetap read-only. Tabel kontak sengaja tanpa kolom Aksi
+ * (keputusan human); ketiga aksi baris kontak dihapus permanen dari UI,
+ * form, dan backend.
  */
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
@@ -26,7 +27,6 @@ import { KB_ARTICLE_FORMS } from "../pages/forms";
 import { COPY } from "../lib/form-copy";
 import {
   ambil,
-  gabungDomain,
   hitungArtikel,
   lencanaArtikel,
   lencanaKontak,
@@ -149,8 +149,11 @@ function DetailFields({ items }: { items: { label: string; value: ReactNode }[] 
   );
 }
 
-/** Tabel tiket terkurasi — Number/Subjek/Status/Prioritas/Diperbarui, NOL requesterId uuid. */
-function TiketTable({ tickets }: { tickets: unknown }) {
+/**
+ * Tabel tiket terkurasi — Number/Subjek/Status/Prioritas/Diperbarui, NOL requesterId uuid.
+ * Di-export SA-0028 untuk dipakai halaman detail organisasi.
+ */
+export function TiketTable({ tickets }: { tickets: unknown }) {
   const daftar = rows(tickets);
   return (
     <>
@@ -325,7 +328,6 @@ export function OrganizationsDataView({ value, rowActions }: DirectoryDataViewPr
           <thead>
             <tr>
               <th>Nama</th>
-              <th>Domain</th>
               <th>Jumlah kontak</th>
               <th>Tiket terbuka</th>
               <th>Tiket bersama</th>
@@ -335,13 +337,14 @@ export function OrganizationsDataView({ value, rowActions }: DirectoryDataViewPr
           <tbody>
             {daftar.length === 0 ? (
               <tr>
-                <td colSpan={6} className="nh-muted">{COPY.organisasiKosong}</td>
+                <td colSpan={5} className="nh-muted">{COPY.organisasiKosong}</td>
               </tr>
             ) : (
               daftar.map((row, i) => {
                 const bersama = shared(ambil(row, "sharedTickets", "shared_tickets"));
+                const orgId = String(ambil(row, "id") ?? "");
                 return (
-                  <tr key={String(ambil(row, "id") ?? i)}>
+                  <tr key={orgId || i}>
                     <td>
                       <button
                         type="button"
@@ -351,11 +354,20 @@ export function OrganizationsDataView({ value, rowActions }: DirectoryDataViewPr
                         {teks(ambil(row, "name"))}
                       </button>
                     </td>
-                    <td className="nh-cell-muted">{gabungDomain(ambil(row, "emailDomains", "email_domains"))}</td>
                     <td>{angka(ambil(row, "contactCount", "contact_count"))}</td>
                     <td>{angka(ambil(row, "openTickets", "open_tickets"))}</td>
                     <td>{badge(bersama ? "Ya" : "Tidak", bersama ? "ok" : "sunk")}</td>
-                    <td className="nh-row-actions">{aksiRow(actions, row)}</td>
+                    <td className="nh-row-actions">
+                      {orgId ? (
+                        <a
+                          className="nh-btn-mini nh-dir-detail-btn"
+                          href={`/app/organizations/${encodeURIComponent(orgId)}`}
+                        >
+                          Detail
+                        </a>
+                      ) : null}
+                      {aksiRow(actions, row)}
+                    </td>
                   </tr>
                 );
               })
@@ -374,14 +386,6 @@ export function OrganizationsDataView({ value, rowActions }: DirectoryDataViewPr
                   (detailCocok ? ambil(org, "name") : undefined) ?? ambil(dipilih, "name"),
                 ),
               },
-              {
-                label: "Domain",
-                value: gabungDomain(
-                  (detailCocok
-                    ? ambil(org, "emailDomains", "email_domains")
-                    : undefined) ?? ambil(dipilih, "emailDomains", "email_domains"),
-                ),
-              },
               (() => {
                 const bersama = detailCocok
                   ? shared(ambil(org, "sharedTickets", "shared_tickets"))
@@ -391,10 +395,6 @@ export function OrganizationsDataView({ value, rowActions }: DirectoryDataViewPr
                   value: badge(bersama ? "Ya" : "Tidak", bersama ? "ok" : "sunk"),
                 };
               })(),
-              {
-                label: "Catatan",
-                value: detailCocok ? teks(ambil(org, "notes")) : "—",
-              },
               {
                 label: "Dibuat",
                 value: detailCocok ? tanggal(ambil(org, "createdAt", "created_at")) : "—",

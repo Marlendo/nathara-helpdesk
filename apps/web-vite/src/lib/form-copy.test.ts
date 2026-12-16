@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COPY, normalizeActionResult, type ActionLike } from "./form-copy";
+import { COPY, actionFieldError, normalizeActionResult, type ActionLike } from "./form-copy";
 
 const http200 = (result: unknown): ActionLike => ({ ok: true, status: 200, result });
 
@@ -43,13 +43,40 @@ describe("normalizeActionResult — addendum 0018 R1 (anti toast palsu)", () => 
     expect(out.field).toBe("name");
   });
 
-  it("domain ditolak memetakan ke field domain", () => {
+  it("SA-0028 anggota duplikat memetakan ke field contactId", () => {
     const out = normalizeActionResult(
-      http200({ ok: false, code: "invalid-domain", error: "domain" }),
-      { failureMessage: COPY.orgFail },
+      http200({ ok: false, code: "duplicate-member", error: "sudah anggota" }),
+      { failureMessage: COPY.orgMemberAddFail },
     );
-    expect(out.field).toBe("domain");
-    expect(out.message).toBe(COPY.domainInvalid);
+    expect(out.failed).toBe(true);
+    expect(out.field).toBe("contactId");
+    expect(out.message).toBe(COPY.orgMemberDuplicate);
+  });
+
+  it("SA-0028 anggota invalid memetakan ke field contactId", () => {
+    const out = normalizeActionResult(
+      http200({ ok: false, code: "invalid-member", error: "tidak ditemukan" }),
+      { failureMessage: COPY.orgMemberAddFail },
+    );
+    expect(out.failed).toBe(true);
+    expect(out.field).toBe("contactId");
+    expect(out.message).toBe(COPY.orgMemberInvalid);
+  });
+
+  it("SA-0028 anggota tidak ditemukan → pesan muat ulang, tanpa field", () => {
+    const out = normalizeActionResult(
+      http200({ ok: false, code: "member-not-found", error: "hilang" }),
+      { failureMessage: COPY.orgMemberRemoveFail },
+    );
+    expect(out.failed).toBe(true);
+    expect(out.field).toBeUndefined();
+    expect(out.message).toBe(COPY.orgMemberNotFound);
+  });
+
+  it("SA-0028 contactId kosong → pesan pilih kontak (validasi inline)", () => {
+    expect(
+      actionFieldError({ name: "contactId", label: "Kontak", type: "select", required: true }, ""),
+    ).toBe(COPY.orgMemberPick);
   });
 
   it("sukses create mengembalikan id untuk ?selected=", () => {

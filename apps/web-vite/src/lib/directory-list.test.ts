@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   ambil,
-  gabungDomain,
   hitungArtikel,
   lencanaArtikel,
   lencanaKontak,
@@ -13,6 +12,9 @@ import {
   KB_ARTICLE_FORMS,
   CONTACT_FORMS,
   ORGANIZATION_FORMS,
+  ORGANIZATION_DETAIL_FORMS,
+  ORG_ADD_MEMBER_FORM,
+  ORG_REMOVE_MEMBER_FORM,
 } from "../pages/forms";
 import { isCreateForm } from "../components/ResourcePage";
 
@@ -27,23 +29,6 @@ describe("ambil — alias snake_case & camelCase", () => {
     expect(ambil({}, "id")).toBeUndefined();
     expect(ambil(null, "id")).toBeUndefined();
     expect(ambil([], "id")).toBeUndefined();
-  });
-});
-
-describe("gabungDomain — text[] jadi teks manusiawi", () => {
-  it("array → 'a, b', string → apa adanya", () => {
-    expect(gabungDomain(["nathara.ac.id", "divisi.nathara.ac.id"])).toBe(
-      "nathara.ac.id, divisi.nathara.ac.id",
-    );
-    expect(gabungDomain("nathara.ac.id")).toBe("nathara.ac.id");
-  });
-
-  it("kosong/null/array berisi string kosong → '—' (bukan JSON)", () => {
-    expect(gabungDomain([])).toBe("—");
-    expect(gabungDomain(["", "  "])).toBe("—");
-    expect(gabungDomain("")).toBe("—");
-    expect(gabungDomain(null)).toBe("—");
-    expect(gabungDomain(undefined)).toBe("—");
   });
 });
 
@@ -106,19 +91,50 @@ describe("petaKategori + hitungArtikel — FE-only, dua bentuk kunci", () => {
 });
 
 describe("Form 0021 — ID baris hidden, kategori select nama, validasi inline", () => {
-  it("contacts: 0 aksi baris (dihapus permanen), organizations: 4 aksi baris, ID baris selalu hidden", () => {
+  it("contacts: 0 aksi baris (dihapus permanen), organizations (SA-0028): 0 row action + 0 field domain", () => {
     const baris = (forms: typeof CONTACT_FORMS) => forms.filter((f) => f.table);
-    const kontak = baris(CONTACT_FORMS);
-    const org = baris(ORGANIZATION_FORMS);
-    expect(kontak).toHaveLength(0);
-    expect(org).toHaveLength(4);
-    for (const form of org) {
+    expect(baris(CONTACT_FORMS)).toHaveLength(0);
+    expect(baris(ORGANIZATION_FORMS)).toHaveLength(0);
+    for (const form of ORGANIZATION_FORMS) {
+      expect(form.fields.some((f) => f.name === "domain")).toBe(false);
+      expect(isCreateForm(form)).toBe(true);
+    }
+  });
+
+  it("SA-0028 detail organisasi: tepat 4 form, Id hidden (kecuali select contactId), bind detail.org.*", () => {
+    expect(ORGANIZATION_DETAIL_FORMS.map((f) => f.name)).toEqual([
+      "updateOrgNotes",
+      "toggleOrgSharedTickets",
+      "addOrganizationMember",
+      "removeOrganizationMember",
+    ]);
+    for (const form of ORGANIZATION_DETAIL_FORMS) {
+      expect(form.table).toBeUndefined();
+      expect(form.fields.find((f) => f.name === "organizationId")).toMatchObject({
+        type: "hidden",
+        bind: "detail.org.id",
+      });
       for (const field of form.fields) {
-        if (/id$/i.test(field.name)) {
-          expect(field.type).toBe("hidden");
+        if (/id$/i.test(field.name) && !(form.name === "addOrganizationMember" && field.name === "contactId")) {
+          expect(field.type, `${form.name}.${field.name}`).toBe("hidden");
         }
       }
     }
+    expect(ORG_ADD_MEMBER_FORM.fields.find((f) => f.name === "contactId")).toMatchObject({
+      type: "select",
+      required: true,
+      optionsFrom: "contacts",
+      optionLabel: "label",
+    });
+    expect(ORG_REMOVE_MEMBER_FORM.fields.find((f) => f.name === "contactId")).toMatchObject({
+      type: "hidden",
+      bind: "id",
+    });
+    const notes = ORGANIZATION_DETAIL_FORMS.find((f) => f.name === "updateOrgNotes")!;
+    expect(notes.fields.find((f) => f.name === "notes")).toMatchObject({
+      type: "textarea",
+      bind: "detail.org.notes",
+    });
   });
 
   it("KB rename/delete: ID hidden bind:'id', create: select kategori + isi required", () => {

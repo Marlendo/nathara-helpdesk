@@ -30,6 +30,7 @@ import {
   KbDataView,
   OrganizationsDataView,
 } from "./components/DirectoryDataView";
+import { OrganizationDetailPage } from "./components/OrganizationDetailPage";
 import { PortalLoginPage, SubmittedPage, WidgetPage } from "./components/PublicPages";
 import { DeskPortalShell, HelpPortalShell, UserPortalShell } from "./components/PortalShell";
 import { UserDashboardPage } from "./components/UserDashboardPage";
@@ -293,10 +294,15 @@ const appOrganizations = createRoute({
     />
   ),
 });
+/**
+ * SA-0028 — detail organisasi bespoke (`OrganizationDetailPage`): identitas,
+ * catatan, tiket bersama, anggota dari Kontak, tiket. Loader key tetap
+ * `organizations/id` (kini `{ detail, contacts }`); guard A1 tidak berubah.
+ */
 const appOrganizationId = createRoute({
   getParentRoute: () => appLayout,
   path: "/app/organizations/$id",
-  component: page("Detail Organisasi", "organizations/id", "Organisasi", ORGANIZATION_FORMS, undefined, "modal-per-row"),
+  component: OrganizationDetailPage,
 });
 const appReports = createRoute({
   getParentRoute: () => appLayout,
