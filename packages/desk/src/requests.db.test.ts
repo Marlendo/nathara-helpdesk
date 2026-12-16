@@ -21,6 +21,7 @@ import {
   markProvisioned,
   previewCircuit,
   registerDeskExtensions,
+  rejectAccessRequest,
   revokeAccess,
   setAbsence,
   setAutoGroups,
@@ -33,7 +34,8 @@ import {
 import { describeDeskAudit } from "./audit";
 import { domainT } from "./i18n";
 import { setDeskMailSender, type DeskMail } from "./notify";
-import { runProvisioningJobs } from "./provisioning";
+import { inTenant, loadConfig, tenantInfo } from "./internal";
+import { completeJob, runProvisioningJobs } from "./provisioning";
 import { sweepApprovalReminders, sweepGrantExpiries } from "./sweeps";
 import { DeskForbiddenError, DeskValidationError } from "./errors";
 import { peopleGroups } from "@openhelpdesk/db";
@@ -337,6 +339,128 @@ describe("refuse and cancel", () => {
 
     const auto = await submitAccessRequest(tenantId, { personId: ids.ines!, appId: ids.notion!, tierId: await tierOf(ids.notion!), durationDays: null, justification: null }, person("ines"));
     await expect(cancelAccessRequest(tenantId, auto.requestId, person("ines"))).rejects.toMatchObject({ code: "invalid_state" });
+  });
+});
+
+describe("admin reject (SA-0027)", () => {
+  it("reject saat provisioning (manual): refused + grant revoked + job cancelled + tiket resolved + satu jurnal + email penolakan", async () => {
+    const out = await submitAccessRequest(
+      tenantId,
+      { personId: ids.karim!, appId: ids.notion!, tierId: await tierOf(ids.notion!), durationDays: null, justification: null },
+      person("karim"),
+    );
+    expect(out.state).toBe("provisioning");
+    const res = await rejectAccessRequest(tenantId, out.requestId, "  Alasan jelas penolakan  ", agent());
+    expect(res).toEqual({ state: "refused", grantRevoked: true, jobsCancelled: 1 });
+
+    const [req] = await db.select().from(accessRequests).where(eq(accessRequests.id, out.requestId));
+    expect(req).toMatchObject({ state: "refused", stoppedAtState: "provisioning" });
+    expect(req!.decidedAt).not.toBeNull();
+    const [grant] = await db.select().from(accessGrants).where(eq(accessGrants.requestId, out.requestId));
+    expect(grant!.revokedAt).not.toBeNull();
+    expect(grant!.revokeReason).toBe("Alasan jelas penolakan");
+    const [job] = await db.select().from(provisioningJobs).where(eq(provisioningJobs.grantId, grant!.id));
+    expect(job).toMatchObject({ action: "create", state: "cancelled" });
+    const [ticket] = await db.select().from(tickets).where(eq(tickets.id, req!.ticketId));
+    expect(ticket!.status).toBe("resolved");
+    expect((await journal(out.requestId)).at(-1)).toBe("Refused by Sarah Leroy — “Alasan jelas penolakan”");
+    const audits = await db.select().from(auditEvents)
+      .where(and(eq(auditEvents.targetId, out.requestId), eq(auditEvents.action, "desk.request.rejected")));
+    expect(audits).toHaveLength(1);
+    expect(mails.some((m) => m.to === "karim.benali@acme.test" && m.subject === "Your request for Notion was refused")).toBe(true);
+
+    // Keputusan kedua ditolak utuh (tidak ada double revoke/audit).
+    await expect(rejectAccessRequest(tenantId, out.requestId, "Alasan jelas penolakan", agent())).rejects.toMatchObject({ code: "invalid_state" });
+  });
+
+  it("guard completeJob (create pasca-reject): job running dibatalkan, request tetap refused, tanpa email access_ready", async () => {
+    const out = await submitAccessRequest(
+      tenantId,
+      { personId: ids.lea!, appId: ids.notion!, tierId: await tierOf(ids.notion!), durationDays: null, justification: null },
+      person("lea"),
+    );
+    await rejectAccessRequest(tenantId, out.requestId, "Alasan jelas penolakan", agent());
+    mails.length = 0;
+
+    const [grant] = await db.select().from(accessGrants).where(eq(accessGrants.requestId, out.requestId));
+    const [job0] = await db.select().from(provisioningJobs).where(eq(provisioningJobs.grantId, grant!.id));
+    // Simulasi race worker: job `running` menyelesaikan create SETELAH Tolak.
+    await db.update(provisioningJobs).set({ state: "running" }).where(eq(provisioningJobs.id, job0!.id));
+    await inTenant(tenantId, async (tx, fx) => {
+      const [job] = await tx.select().from(provisioningJobs).where(eq(provisioningJobs.id, job0!.id));
+      const [tenant, config] = await Promise.all([tenantInfo(tx, tenantId), loadConfig(tx, tenantId)]);
+      await completeJob(tx, fx, { tenant, config }, job!, { actor: { kind: "system" }, manual: false });
+    });
+
+    const [job] = await db.select().from(provisioningJobs).where(eq(provisioningJobs.id, job0!.id));
+    expect(job!.state).toBe("cancelled");
+    const [req] = await db.select().from(accessRequests).where(eq(accessRequests.id, out.requestId));
+    expect(req!.state).toBe("refused");
+    const [g] = await db.select().from(accessGrants).where(eq(accessGrants.id, grant!.id));
+    expect(g!.revokedAt).not.toBeNull();
+    expect(g!.deliveryNote).toBeNull();
+    expect(mails).toHaveLength(0);
+    const failed = await db.select().from(auditEvents)
+      .where(and(eq(auditEvents.targetId, out.requestId), eq(auditEvents.action, "desk.provisioning.failed")));
+    expect(failed.at(-1)?.after).toMatchObject({ error: "grant_revoked", action: "create" });
+  });
+
+  it("alasan wajib 5–500 + UUID kanonis + hanya agen; request tidak berubah saat validasi gagal", async () => {
+    const out = await submitAccessRequest(
+      tenantId,
+      { personId: ids.nadia!, appId: ids.notion!, tierId: await tierOf(ids.notion!), durationDays: null, justification: null },
+      person("nadia"),
+    );
+    await expect(rejectAccessRequest(tenantId, out.requestId, "no", agent())).rejects.toMatchObject({ code: "invalid_input" });
+    await expect(rejectAccessRequest(tenantId, out.requestId, "x".repeat(501), agent())).rejects.toMatchObject({ code: "invalid_input" });
+    // SEC-0027 F2: reason non-string dari pemanggil non-FE → invalid_input (bukan TypeError mentah).
+    await expect(rejectAccessRequest(tenantId, out.requestId, 42 as unknown as string, agent())).rejects.toMatchObject({ code: "invalid_input" });
+    await expect(rejectAccessRequest(tenantId, "bukan-uuid", "Alasan jelas penolakan", agent())).rejects.toMatchObject({ code: "not_found" });
+    await expect(rejectAccessRequest(tenantId, out.requestId, "Alasan jelas penolakan", person("ines"))).rejects.toMatchObject({ code: "agent_only" });
+
+    const [req] = await db.select().from(accessRequests).where(eq(accessRequests.id, out.requestId));
+    expect(req!.state).toBe("provisioning");
+    // Penolakan sah tetap bekerja setelah semua kegagalan di atas.
+    await rejectAccessRequest(tenantId, out.requestId, "Alasan jelas penolakan", agent());
+  });
+
+  it("Setujui tidak berubah: markProvisioned → active + decidedAt + deliveryNote; reject atas active → invalid_state", async () => {
+    const out = await submitAccessRequest(
+      tenantId,
+      { personId: ids.karim!, appId: ids.hubspot!, tierId: await tierOf(ids.hubspot!), durationDays: null, justification: "Campaigns." },
+      person("karim"),
+    );
+    const [approval] = await approvalsOf(out.requestId);
+    await decideApproval(tenantId, approval!.id, "approved", null, "portal", person("paul"));
+    const [grant] = await db.select().from(accessGrants).where(eq(accessGrants.requestId, out.requestId));
+    const [job] = await db.select().from(provisioningJobs).where(eq(provisioningJobs.grantId, grant!.id));
+    await markProvisioned(tenantId, job!.id, agent(), "  Akun dibuat, ambil di IT  ");
+
+    const [req] = await db.select().from(accessRequests).where(eq(accessRequests.id, out.requestId));
+    expect(req!.state).toBe("active");
+    expect(req!.decidedAt).not.toBeNull();
+    const [g] = await db.select().from(accessGrants).where(eq(accessGrants.id, grant!.id));
+    expect(g!.deliveryNote).toBe("Akun dibuat, ambil di IT");
+    await expect(rejectAccessRequest(tenantId, out.requestId, "Alasan jelas penolakan", agent())).rejects.toMatchObject({ code: "invalid_state" });
+  });
+
+  it("regresi SEC F1: job disable atas grant yang sudah dicabut tetap selesai done (bukan cancelled)", async () => {
+    const grantId = await directGrant(tenantId, ids.lea!, ids.salesforce!, await tierOf(ids.salesforce!), null, agent());
+    const [createJob] = await db.select().from(provisioningJobs)
+      .where(and(eq(provisioningJobs.grantId, grantId), eq(provisioningJobs.action, "create")));
+    await markProvisioned(tenantId, createJob!.id, agent());
+    await revokeAccess(tenantId, grantId, "Role change", agent());
+
+    const [disableJob] = await db.select().from(provisioningJobs)
+      .where(and(eq(provisioningJobs.grantId, grantId), eq(provisioningJobs.action, "disable")));
+    expect(disableJob).toMatchObject({ action: "disable", state: "manual" });
+    await markProvisioned(tenantId, disableJob!.id, agent());
+
+    const [done] = await db.select().from(provisioningJobs).where(eq(provisioningJobs.id, disableJob!.id));
+    expect(done!.state).toBe("done");
+    const [g] = await db.select().from(accessGrants).where(eq(accessGrants.id, grantId));
+    expect(g!.revokedAt).not.toBeNull();
+    expect((await journal(grantId)).at(-1)).toBe("Account removed manually by Sarah Leroy");
   });
 });
 

@@ -48,6 +48,8 @@ export const ACTION_SIGNATURES: Record<string, ActionKind> = {
   "desk-requests/decideAsOwnerAction": "object",
   "desk-requests/markProvisionedAction": "object",
   "desk-requests/revokeAction": "object",
+  // SA-0027: signature action baru (preseden edit manual 0022 di atas).
+  "desk-requests/rejectAccessRequestAction": "object",
   "settings-api/createApiKey": "formdata",
   "settings-api/revokeApiKey": "formdata",
   "settings-api/createWebhook": "formdata",

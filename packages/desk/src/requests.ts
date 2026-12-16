@@ -3,7 +3,7 @@
  * (spec 19 §3.1, §7). A request IS a ticket of type `access_request`.
  */
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
-import { accessApprovals, accessGrants, accessRequests, deskAppTiers, people, peopleGroups, type Tx } from "@openhelpdesk/db";
+import { accessApprovals, accessGrants, accessRequests, deskAppTiers, people, peopleGroups, provisioningJobs, type Tx } from "@openhelpdesk/db";
 import type { SubmitInput } from "./api";
 import { writeDeskAudit } from "./audit";
 import { stateForStep } from "./circuit";
@@ -12,7 +12,7 @@ import type { DeskConfig } from "./config";
 import { DeskForbiddenError, DeskNotFoundError, DeskValidationError } from "./errors";
 import { createGrantTx, expiryFor } from "./grants";
 import { domainT } from "./i18n";
-import { actorName, agentRole, dateIn, inTenant, loadConfig, requireEntitlement, tenantInfo, type Effects, type TenantInfo } from "./internal";
+import { actorName, agentRole, dateIn, inTenant, loadConfig, requireAgent, requireEntitlement, tenantInfo, type Effects, type TenantInfo } from "./internal";
 import { queueNotification } from "./notify";
 import { createDeskTicket, finishTicket } from "./tickets";
 import type { Actor, ApprovalStepName, CircuitPreview, DecisionChannel } from "./types";
@@ -402,6 +402,89 @@ export async function cancelAccessRequest(tenantId: string, requestId: string, a
         });
       }
     }
+  });
+}
+
+/**
+ * SA-0027 — admin HelpDesk MENOLAK permintaan akses secara eksplisit.
+ * Alasan wajib (trim, 5–500 karakter) divalidasi di domain sebelum transaksi;
+ * request → `refused` (+ `stoppedAtState`/`decidedAt`), grant hidup terkait
+ * dicabut dengan alasan yang sama, job create terbuka dibatalkan, tiket
+ * `resolved`, SATU baris jurnal `desk.request.rejected` (alasan di `after`),
+ * dan pemohon menerima email penolakan existing. Request `active` ditolak
+ * (`invalid_state`) — jalur keluarnya tetap "Cabut akses" (`revokeAccess`).
+ * SEC-0027 F2: UUID kanonis + normalisasi `reason` non-string → `invalid_input`.
+ */
+export async function rejectAccessRequest(
+  tenantId: string,
+  requestId: string,
+  reason: string,
+  actor: Actor,
+): Promise<{ state: "refused"; grantRevoked: boolean; jobsCancelled: number }> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId)) throw new DeskNotFoundError("request");
+  const why = typeof reason === "string" ? reason.trim() : "";
+  if (why.length < 5 || why.length > 500) throw new DeskValidationError("invalid_input", "reason");
+  return inTenant(tenantId, async (tx, fx) => {
+    await requireEntitlement(tx, tenantId, "serviceDesk");
+    await requireAgent(tx, tenantId, actor);
+    const [request] = await tx.select().from(accessRequests)
+      .where(and(eq(accessRequests.tenantId, tenantId), eq(accessRequests.id, requestId)));
+    if (!request) throw new DeskNotFoundError("request");
+    if (!(OPEN_REQUEST_STATES as readonly string[]).includes(request.state))
+      throw new DeskValidationError("invalid_state");
+    const now = new Date();
+
+    // 1) approval lama (bila ada) → skipped, TANPA comment (bukan keputusan approver)
+    await tx.update(accessApprovals).set({ decision: "skipped" })
+      .where(and(eq(accessApprovals.requestId, request.id), eq(accessApprovals.decision, "pending")));
+
+    // 2) request → Ditolak eksplisit
+    await tx.update(accessRequests)
+      .set({ state: "refused", stoppedAtState: request.state, decidedAt: now, updatedAt: now })
+      .where(eq(accessRequests.id, request.id));
+
+    // 3) grant terkait yang masih hidup → revoked + alasan; job create terbuka → cancelled
+    const liveGrants = await tx.select().from(accessGrants).where(and(
+      eq(accessGrants.tenantId, tenantId), eq(accessGrants.requestId, request.id), isNull(accessGrants.revokedAt)));
+    let jobsCancelled = 0;
+    for (const g of liveGrants) {
+      await tx.update(accessGrants)
+        .set({ revokedAt: now, revokeReason: why, revokeScheduledAt: null })
+        .where(eq(accessGrants.id, g.id));
+      const cancelled = await tx.update(provisioningJobs)
+        .set({ state: "cancelled", updatedAt: now })
+        .where(and(eq(provisioningJobs.grantId, g.id),
+          inArray(provisioningJobs.state, ["queued", "manual", "failed"])))
+        .returning({ id: provisioningJobs.id });
+      jobsCancelled += cancelled.length;
+    }
+
+    // 4) tiket akses selesai (bukan closed)
+    await finishTicket(tx, tenantId, request.ticketId, "resolved");
+
+    // 5) SATU baris jurnal; comment agar describeDeskAudit menampilkan alasannya
+    const rc = await requestContext(tx, tenantId, request);
+    await writeDeskAudit(tx, tenantId, actor, "desk.request.rejected",
+      { type: "access_request", id: request.id },
+      { app: rc.appName, tier: rc.tierName, person: rc.requesterName,
+        previousState: request.state, reason: why, comment: why,
+        grantIds: liveGrants.map((g) => g.id), grantRevoked: liveGrants.length > 0, jobsCancelled });
+
+    // 6) pemohon diberi tahu (key email yang SUDAH ADA; alasan dikutip)
+    const requester = (await namesOf(tx, tenantId, [request.personId])).get(request.personId);
+    if (requester) {
+      const [tenant, config] = await Promise.all([tenantInfo(tx, tenantId), loadConfig(tx, tenantId)]);
+      const who = (await actorName(tx, actor)) ?? "—";
+      queueNotification(fx, tenant, config, {
+        event: "request_decided",
+        to: { email: requester.email, name: requester.name },
+        subject: ["desk.domain.mail.refusedSubject", { app: rc.appName }],
+        lines: [["desk.domain.mail.refusedBody", { app: rc.appName, tier: rc.tierName, approver: who }]],
+        quote: why,
+        button: ["desk.domain.mail.buttonMyAccess", "/desk/mine"],
+      });
+    }
+    return { state: "refused", grantRevoked: liveGrants.length > 0, jobsCancelled };
   });
 }
 

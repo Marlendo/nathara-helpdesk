@@ -34,6 +34,8 @@ export const DESK_AUDIT_ACTIONS = [
   "desk.request.auto_approved",
   "desk.request.notified",
   "desk.request.cancelled",
+  // SA-0027: penolakan eksplisit admin HelpDesk (alasan di `after.reason/comment`).
+  "desk.request.rejected",
   "desk.approval.approved",
   "desk.approval.refused",
   "desk.approval.reminded",
@@ -209,6 +211,8 @@ export function deskAuditLine(
     }
     case "desk.request.cancelled":
       return { key: "desk.domain.audit.cancelled", params: { actor } };
+    case "desk.request.rejected":
+      return { key: "desk.domain.audit.refused", params: { actor } };
     case "desk.approval.approved":
       return { key: approvalKey(p), params: { actor, approver: s(p.approver), onBehalf: s(p.onBehalf) } };
     case "desk.approval.refused":

@@ -181,6 +181,11 @@ export async function revokeAccess(tenantId: string, grantId: string, reason: st
   return grants.revokeAccess(tenantId, grantId, reason, actor);
 }
 
+/** SA-0027: admin HelpDesk menolak permintaan akses — request refused, grant dicabut, job create terbuka dibatalkan, satu jurnal `desk.request.rejected`. */
+export async function rejectAccessRequest(tenantId: string, requestId: string, reason: string, actor: Actor) {
+  return requests.rejectAccessRequest(tenantId, requestId, reason, actor);
+}
+
 /** Direct assignment by an agent: bypasses the circuit, and says so in the journal. */
 export async function directGrant(
   tenantId: string,

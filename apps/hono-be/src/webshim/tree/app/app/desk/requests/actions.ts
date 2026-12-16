@@ -5,7 +5,7 @@
  * the desk API, which checks the rules again and writes the audit line.
  */
 import { revalidatePath } from "next/cache";
-import { decideApproval, markProvisioned, remindApprover, revokeAccess } from "@/lib/desk";
+import { decideApproval, markProvisioned, rejectAccessRequest, remindApprover, revokeAccess } from "@/lib/desk";
 import { attempt, requireDeskAgent, type DeskActionResult } from "@/lib/desk/it-guard";
 import { personOfAgent } from "@/lib/desk/it-data";
 import { getT } from "@/i18n/server";
@@ -59,6 +59,16 @@ export async function markProvisionedAction(jobId: string, deliveryNote?: string
     // SA-0025: keterangan akses (opsional) — domain memvalidasi trim/maks 500
     // dan hanya menulis boolean ke audit. BUKAN password.
     await markProvisioned(tenant.id, jobId, actor, deliveryNote ?? null);
+    refresh();
+    return undefined;
+  });
+}
+
+/** SA-0027: admin menolak permintaan akses — alasan wajib 5–500 karakter (domain memvalidasi). Guard A1 via bridge; action ini BUKAN portal action. */
+export async function rejectAccessRequestAction(requestId: string, reason: string): Promise<DeskActionResult> {
+  return attempt(async () => {
+    const { tenant, actor } = await requireDeskAgent();
+    await rejectAccessRequest(tenant.id, requestId, reason, actor);
     refresh();
     return undefined;
   });

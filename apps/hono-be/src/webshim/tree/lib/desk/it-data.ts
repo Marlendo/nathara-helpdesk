@@ -30,6 +30,7 @@ import {
   withTenant,
   type Tx,
 } from "@openhelpdesk/db";
+import { refusalReasonOf } from "./access-status";
 
 export type RequestState =
   | "awaiting_manager"
@@ -279,7 +280,9 @@ export type RequestDetail = {
   /** The latest provisioning job of the request — the one a manual task ticks. */
   job: { id: string; state: string; action: string; connectorKind: ConnectorKindName; lastError: string | null } | null;
   /** The access the request produced, while it is held. */
-  grant: { id: string; grantedAt: string; expiresOn: string | null; revokedAt: string | null; deliveryNote: string | null } | null;
+  grant: { id: string; grantedAt: string; expiresOn: string | null; revokedAt: string | null; deliveryNote: string | null; revokeReason: string | null } | null;
+  /** SA-0027: alasan penolakan (hanya bila `state === "refused"`; null untuk state lain). */
+  rejection: { reason: string | null; at: string | null } | null;
   journal: JournalLine[];
 };
 
@@ -417,6 +420,17 @@ export async function accessRequestDetail(tenantId: string, requestId: string): 
     const job = jobRows.find((j) => j.state === "manual" || j.state === "failed") ?? jobRows[0] ?? null;
     const grant = grantRows[0] ?? null;
 
+    // SA-0027 §5.1: alasan penolakan dari jurnal terbaru (fallback revokeReason grant).
+    const rejectionEvent = r.req.state === "refused"
+      ? events.find((e) => e.targetId === requestId && (e.action === "desk.request.rejected" || e.action === "desk.approval.refused")) ?? null
+      : null;
+    const rejection = r.req.state === "refused"
+      ? {
+          reason: (rejectionEvent ? refusalReasonOf(rejectionEvent.after) : null) ?? grant?.revokeReason ?? null,
+          at: rejectionEvent ? rejectionEvent.createdAt.toISOString() : iso(r.req.decidedAt),
+        }
+      : null;
+
     return {
       id: r.req.id,
       ticketNumber: r.ticketNumber,
@@ -484,8 +498,10 @@ export async function accessRequestDetail(tenantId: string, requestId: string): 
             expiresOn: grant.expiresOn,
             revokedAt: iso(grant.revokedAt),
             deliveryNote: grant.deliveryNote ?? null,
+            revokeReason: grant.revokeReason ?? null,
           }
         : null,
+      rejection,
       journal: events.map((e) => ({
         id: e.id,
         at: e.createdAt.toISOString(),
@@ -496,6 +512,70 @@ export async function accessRequestDetail(tenantId: string, requestId: string): 
         before: e.before,
         after: e.after,
       })),
+    };
+  });
+}
+
+/* ---------- SA-0027 — panel status akses di detail tiket ---------- */
+
+export type TicketAccessRequest = {
+  id: string;
+  state: RequestState;
+  stoppedAtState: RequestState | null;
+  decidedAt: string | null;
+  appName: string;
+  tierName: string | null;
+  reason: string | null;
+};
+
+/**
+ * Permintaan akses milik satu tiket (panel read-only di `/app/tickets/$number`).
+ * SEC-0027 F6: filter `tenantId` EKSPLISIT pada semua query (defense-in-depth
+ * di atas tiket yang sudah terverifikasi tenant di loader), dan daftar field
+ * persis tipe SA — tanpa person/email/`deliveryNote`. NOL tulis.
+ */
+export async function accessRequestOfTicket(tenantId: string, ticketId: string): Promise<TicketAccessRequest | null> {
+  return withTenant(tenantId, async (tx) => {
+    const [row] = await tx
+      .select({ req: accessRequests, appName: deskApps.name, tierName: deskAppTiers.name })
+      .from(accessRequests)
+      .innerJoin(deskApps, eq(deskApps.id, accessRequests.appId))
+      .leftJoin(deskAppTiers, eq(deskAppTiers.id, accessRequests.tierId))
+      .where(and(eq(accessRequests.tenantId, tenantId), eq(accessRequests.ticketId, ticketId)));
+    if (!row) return null;
+
+    let reason: string | null = null;
+    if (row.req.state === "refused") {
+      const [event] = await tx
+        .select({ after: auditEvents.after })
+        .from(auditEvents)
+        .where(and(
+          eq(auditEvents.tenantId, tenantId),
+          eq(auditEvents.targetId, row.req.id),
+          inArray(auditEvents.action, ["desk.request.rejected", "desk.approval.refused"]),
+        ))
+        .orderBy(desc(auditEvents.createdAt))
+        .limit(1);
+      reason = refusalReasonOf(event?.after);
+      if (!reason) {
+        const [g] = await tx
+          .select({ revokeReason: accessGrants.revokeReason })
+          .from(accessGrants)
+          .where(and(eq(accessGrants.tenantId, tenantId), eq(accessGrants.requestId, row.req.id)))
+          .orderBy(desc(accessGrants.createdAt))
+          .limit(1);
+        reason = g?.revokeReason ?? null;
+      }
+    }
+
+    return {
+      id: row.req.id,
+      state: row.req.state,
+      stoppedAtState: row.req.stoppedAtState,
+      decidedAt: iso(row.req.decidedAt),
+      appName: row.appName,
+      tierName: row.tierName,
+      reason,
     };
   });
 }

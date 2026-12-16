@@ -18,6 +18,7 @@ import {
   accessGrants,
   accessRequests,
   attachments,
+  auditEvents,
   db,
   deskAppAutoGroups,
   deskApps,
@@ -35,6 +36,7 @@ import {
 } from "@openhelpdesk/db";
 import { getDeskConfig, type DeskConfig } from "@/lib/desk";
 import { catalogueView, type CatalogueApp, type CatalogueTier } from "./catalogue-view";
+import { refusalReasonOf } from "./access-status";
 import { isShownAsActiveGrant } from "./my-access-grants";
 
 /** Dipakai komponen portal; tetap diekspor dari modul ini untuk kompatibilitas. */
@@ -319,6 +321,9 @@ export type MyRequest = {
   tierName: string | null;
   /** SA-0025: keterangan penyerahan dari grant aktif milik request ini (milik sesi). */
   deliveryNote: string | null;
+  /** SA-0027: alasan penolakan dari jurnal (fallback komentar approval) — hanya untuk `refused`. */
+  decisionReason: string | null;
+  decidedAt: string | null;
   state: RequestState;
   durationDays: number | null;
   createdAt: string;
@@ -404,6 +409,7 @@ export async function myAccess(tenantId: string, personId: string): Promise<MyAc
             position: accessApprovals.position,
             mergedSteps: accessApprovals.mergedSteps,
             decision: accessApprovals.decision,
+            comment: accessApprovals.comment,
             decidedAt: accessApprovals.decidedAt,
             approverName: people.name,
           })
@@ -412,6 +418,27 @@ export async function myAccess(tenantId: string, personId: string): Promise<MyAc
           .where(inArray(accessApprovals.requestId, requestIds))
           .orderBy(asc(accessApprovals.position))
       : [];
+
+    // SA-0027 §5.2: alasan penolakan dari jurnal (terbaru per request). Tetap
+    // ter-scope `personId` sesi via `reqRows` (F1) — tidak ada parameter baru.
+    const refusedIds = reqRows.filter((x) => x.r.state === "refused").map((x) => x.r.id);
+    const refusalEvents = refusedIds.length
+      ? await tx
+          .select({ targetId: auditEvents.targetId, after: auditEvents.after })
+          .from(auditEvents)
+          .where(and(
+            eq(auditEvents.tenantId, tenantId),
+            inArray(auditEvents.targetId, refusedIds),
+            inArray(auditEvents.action, ["desk.request.rejected", "desk.approval.refused"]),
+          ))
+          .orderBy(desc(auditEvents.createdAt))
+      : [];
+    const reasonByRequestId = new Map<string, string>();
+    for (const e of refusalEvents) {
+      if (!e.targetId || reasonByRequestId.has(e.targetId)) continue;
+      const why = refusalReasonOf(e.after);
+      if (why) reasonByRequestId.set(e.targetId, why);
+    }
 
     const requests: MyRequest[] = reqRows.map(({ r, number, app, tierName, deliveryNote, connector }) => {
       const state = r.state as RequestState;
@@ -454,6 +481,10 @@ export async function myAccess(tenantId: string, personId: string): Promise<MyAc
         color: app.color,
         tierName,
         deliveryNote: deliveryNote ?? null,
+        decisionReason: state === "refused"
+          ? (reasonByRequestId.get(r.id) ?? mine.find((a) => a.decision === "refused" && a.comment)?.comment ?? null)
+          : null,
+        decidedAt: iso(r.decidedAt),
         state,
         durationDays: r.durationDays,
         createdAt: iso(r.createdAt)!,

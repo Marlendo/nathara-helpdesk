@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { callAction, getLoader, unwrapResource, type ActionResult } from "../lib/api";
+import { accessStateOf } from "../lib/access-status";
 import { COPY, focusFirstError, type FieldErrors } from "../lib/form-copy";
 import { Modal } from "./Modal";
 import { useToast } from "./ToastStack";
@@ -738,6 +739,9 @@ type MyRequest = {
   appName: string;
   tierName: string | null;
   deliveryNote: string | null;
+  /** SA-0027: alasan penolakan dari loader (hanya untuk state refused). */
+  decisionReason: string | null;
+  decidedAt: string | null;
   state: RequestState;
   durationDays: number | null;
   createdAt: string;
@@ -793,16 +797,7 @@ function useDeskLoader<T>(key: string) {
   return { body, notice, reload: useCallback(() => setNonce((n) => n + 1), []) };
 }
 
-const REQUEST_STATE: Record<RequestState, { label: string; tone: string }> = {
-  awaiting_manager: { label: "Menunggu manajer", tone: "wait" },
-  awaiting_owner: { label: "Menunggu pemilik akses", tone: "wait" },
-  awaiting_extra: { label: "Menunggu persetujuan tambahan", tone: "wait" },
-  provisioning: { label: "Diproses", tone: "open" },
-  active: { label: "Aktif", tone: "ok" },
-  refused: { label: "Ditolak", tone: "viol" },
-  cancelled: { label: "Dibatalkan", tone: "sunk" },
-  provisioning_failed: { label: "Gagal diproses", tone: "viol" },
-};
+// SA-0027 §4: label kanonis dari helper bersama `lib/access-status`.
 const STEP_LABEL: Record<StepName, string> = {
   manager: "Manajer",
   owner: "Pemilik akses",
@@ -810,9 +805,6 @@ const STEP_LABEL: Record<StepName, string> = {
   finance: "Keuangan",
 };
 
-function stateOf(value: RequestState): { label: string; tone: string } {
-  return REQUEST_STATE[value] ?? { label: "Menunggu", tone: "wait" };
-}
 function stepLabel(step: StepName): string {
   return STEP_LABEL[step] ?? step;
 }
@@ -828,9 +820,11 @@ function durationOf(days: number | null): string {
   return days === null || days === undefined ? "Tanpa batas" : `${days} hari`;
 }
 function currentStep(request: MyRequest): string {
-  if (request.state === "provisioning") return "Diproses admin HelpDesk";
-  if (request.state === "refused" || request.state === "cancelled") return "Selesai";
-  if (request.state === "active") return "Aktif";
+  // SA-0027 §4.2: tahap user menyebut keputusan admin secara eksplisit.
+  if (request.state === "provisioning") return "Menunggu keputusan admin HelpDesk";
+  if (request.state === "refused") return "Ditolak";
+  if (request.state === "cancelled") return "Dibatalkan";
+  if (request.state === "active") return "Disetujui";
   const active = request.steps.find((step) => step.state === "current" && step.kind !== "provisioning");
   return active ? stepLabel(active.kind as StepName) : "Menunggu";
 }
@@ -872,7 +866,7 @@ export function DeskMyAccessPage() {
             {requests.length ? (
               <div className="sd-list">
                 {requests.map((request) => {
-                  const badge = stateOf(request.state);
+                  const badge = accessStateOf(request.state);
                   return (
                     <article className="sd-item-card" key={request.id}>
                       <div className="sd-item-head">
@@ -892,6 +886,12 @@ export function DeskMyAccessPage() {
                       </p>
                       {request.deliveryNote ? (
                         <p className="sd-item-note">Keterangan akses: {request.deliveryNote}</p>
+                      ) : null}
+                      {request.state === "refused" ? (
+                        <p className="sd-item-note">
+                          Alasan penolakan: {request.decisionReason ?? "—"}
+                          {request.decidedAt ? ` · ${dateOf(request.decidedAt)}` : ""}
+                        </p>
                       ) : null}
                       <div className="sd-item-foot">
                         <Link

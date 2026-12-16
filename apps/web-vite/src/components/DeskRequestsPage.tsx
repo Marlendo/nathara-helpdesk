@@ -3,9 +3,11 @@
  *
  * Bukan DataView generik lagi: antrean berfilter (`?filter=` diteruskan ke
  * loader `desk/requests` → `accessQueue`) dan detail dengan tombol
- * kontekstual per state (Setujui/Tolak hanya bila admin = approver owner
- * saat ini — `me.personId` dari loader §10.3; Ingatkan; Tandai tersedia;
- * Cabut akses). Guard A1 diwariskan dari layout `_app`; BE tetap sumber
+ * kontekstual per state (Setujui/Tolak approver hanya bila admin = approver
+ * owner saat ini — `me.personId` dari loader §10.3; Ingatkan; SA-0027
+ * "Setujui & beri akses" = markProvisioned existing; "Tolak permintaan…"
+ * admin dengan alasan; Cabut akses). Guard A1 diwariskan dari layout
+ * `_app`; BE tetap sumber
  * kebenaran otorisasi (FE hanya menyembunyikan tombol).
  *
  * Toast anti-palsu (§9.3): sukses HANYA bila `result.ok === true`;
@@ -14,6 +16,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "@tanstack/react-router";
 import { callAction, getLoader, unwrapResource, type ActionResult } from "../lib/api";
+import { accessStateOf, rejectReasonError } from "../lib/access-status";
 import { COPY, focusFirstError, type FieldErrors } from "../lib/form-copy";
 import { Modal } from "./Modal";
 import { SharedPageHeader } from "./SharedPageHeader";
@@ -68,23 +71,16 @@ type RequestDetail = {
   };
   approvals: ApprovalRow[];
   job: { id: string; state: string; action: string; connectorKind: string; lastError: string | null } | null;
-  grant: { id: string; grantedAt: string; expiresOn: string | null; revokedAt: string | null; deliveryNote: string | null } | null;
+  grant: { id: string; grantedAt: string; expiresOn: string | null; revokedAt: string | null; deliveryNote: string | null; revokeReason: string | null } | null;
+  /** SA-0027: alasan+tanggal penolakan (hanya untuk state refused). */
+  rejection: { reason: string | null; at: string | null } | null;
   journal: Array<{ id: string; at: string; action: string; actorLabel: string | null }>;
 };
 type DetailPayload = { data: RequestDetail | null; me: { personId: string; name: string } | null };
 
 /* ---------------- Helper ---------------- */
 
-const STATE_LABEL: Record<string, { label: string; tone: string }> = {
-  awaiting_manager: { label: "Menunggu manajer", tone: "wait" },
-  awaiting_owner: { label: "Menunggu pemilik akses", tone: "wait" },
-  awaiting_extra: { label: "Menunggu persetujuan tambahan", tone: "wait" },
-  provisioning: { label: "Diproses", tone: "open" },
-  active: { label: "Aktif", tone: "ok" },
-  refused: { label: "Ditolak", tone: "viol" },
-  cancelled: { label: "Dibatalkan", tone: "sunk" },
-  provisioning_failed: { label: "Gagal diproses", tone: "viol" },
-};
+// SA-0027 §4: label kanonis dari helper bersama `lib/access-status`.
 const STEP_LABEL: Record<string, string> = {
   manager: "Manajer",
   owner: "Pemilik akses",
@@ -98,9 +94,6 @@ const DECISION_LABEL: Record<string, string> = {
   skipped: "Dilewati",
 };
 
-function stateOf(state: string): { label: string; tone: string } {
-  return STATE_LABEL[state] ?? { label: "Menunggu", tone: "wait" };
-}
 function stepLabel(step: string): string {
   return STEP_LABEL[step] ?? step;
 }
@@ -223,7 +216,7 @@ export function DeskRequestsPage() {
       {rows.length ? (
         <div className="nh-cards">
           {rows.map((row) => {
-            const badge = stateOf(row.state);
+            const badge = accessStateOf(row.state);
             return (
               <Link
                 key={row.id}
@@ -260,12 +253,15 @@ export function DeskRequestDetailPage() {
   );
   const { toast } = useToast();
   const [busy, setBusy] = useState("");
-  const [modal, setModal] = useState<"none" | "refuse" | "revoke" | "mark">("none");
+  const [modal, setModal] = useState<"none" | "refuse" | "revoke" | "mark" | "reject">("none");
   const [comment, setComment] = useState("");
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<FieldErrors>({});
   const [deliveryNote, setDeliveryNote] = useState("");
   const [deliveryNoteError, setDeliveryNoteError] = useState("");
+  // SA-0027: alasan penolakan admin (terpisah dari komentar approver "refuse").
+  const [rejectReason, setRejectReason] = useState("");
+  const [rejectReasonErrorText, setRejectReasonErrorText] = useState("");
 
   const detail = body?.data ?? null;
   const mePersonId = body?.me?.personId ?? null;
@@ -290,6 +286,12 @@ export function DeskRequestDetailPage() {
       : null;
   const holdsAccess = !!(
     detail && detail.state === "active" && detail.grant && !detail.grant.revokedAt
+  );
+  // SA-0027: admin boleh menolak state terbuka; `active` tetap via Cabut akses,
+  // refused/cancelled final (tidak ada tombol keputusan).
+  const canReject = !!(
+    detail &&
+    ["awaiting_manager", "awaiting_owner", "awaiting_extra", "provisioning", "provisioning_failed"].includes(detail.state)
   );
 
   async function run(
@@ -349,6 +351,30 @@ export function DeskRequestDetailPage() {
     );
   }
 
+  // SA-0027: Tolak oleh admin HelpDesk — domain memvalidasi alasan 5–500.
+  function submitReject(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!detail) return;
+    const err = rejectReasonError(rejectReason);
+    if (err) {
+      setRejectReasonErrorText(err);
+      focusFirstError({ rejectReason: err }, event.currentTarget);
+      return;
+    }
+    setRejectReasonErrorText("");
+    const requestId = detail.id;
+    void run(
+      "reject",
+      () => callAction("desk-requests", "rejectAccessRequestAction", { __args: [requestId, rejectReason.trim()] }),
+      COPY.rejectOk,
+      COPY.rejectFail,
+      () => {
+        setModal("none");
+        setRejectReason("");
+      },
+    );
+  }
+
   function submitRevoke(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!detail?.grant) return;
@@ -391,8 +417,8 @@ export function DeskRequestDetailPage() {
           <h1 className="nh-title">{detail.app.name}</h1>
           <p className="nh-muted">
             #{detail.ticketNumber} ·{" "}
-            <span className={`nh-pill nh-tone-${stateOf(detail.state).tone}`}>
-              {stateOf(detail.state).label}
+            <span className={`nh-pill nh-tone-${accessStateOf(detail.state).tone}`}>
+              {accessStateOf(detail.state).label}
             </span>{" "}
             · Diajukan {dateOf(detail.createdAt)}
           </p>
@@ -409,6 +435,19 @@ export function DeskRequestDetailPage() {
             <div><dt>Diputuskan</dt><dd>{dateOf(detail.decidedAt)}</dd></div>
           </dl>
           {detail.justification ? <p className="nh-muted">Alasan: {detail.justification}</p> : null}
+
+          {/* SA-0027 §4.1: banner keputusan eksplisit */}
+          {detail.state === "refused" ? (
+            <p className="nh-note" role="status">
+              Ditolak {dateOf(detail.rejection?.at ?? detail.decidedAt)}. Alasan: {detail.rejection?.reason ?? "—"}
+            </p>
+          ) : null}
+          {detail.state === "active" ? (
+            <p className="nh-note" role="status">Disetujui {dateOf(detail.decidedAt)}.</p>
+          ) : null}
+          {detail.state === "provisioning" || detail.state === "provisioning_failed" ? (
+            <p className="nh-muted">Menunggu keputusan admin HelpDesk.</p>
+          ) : null}
 
           <h2>Alur persetujuan</h2>
           {detail.approvals.length ? (
@@ -521,11 +560,25 @@ export function DeskRequestDetailPage() {
                   setModal("mark");
                 }}
               >
-                Tandai tersedia
+                Setujui &amp; beri akses
               </button>
             ) : null}
             {detail.state === "provisioning" && !manualJob && detail.app.connector ? (
               <span className="nh-muted">Dibuat otomatis oleh {detail.app.connector.name}</span>
+            ) : null}
+            {canReject ? (
+              <button
+                type="button"
+                className="nh-btn nh-btn-secondary"
+                disabled={!!busy}
+                onClick={() => {
+                  setRejectReason("");
+                  setRejectReasonErrorText("");
+                  setModal("reject");
+                }}
+              >
+                Tolak permintaan…
+              </button>
             ) : null}
             {holdsAccess ? (
               <button
@@ -588,8 +641,44 @@ export function DeskRequestDetailPage() {
           </Modal>
           ) : null}
 
+          {canReject && modal === "reject" ? (
+            <Modal title={COPY.rejectTitle} tone="dang" onClose={() => setModal("none")}>
+              <form className="nh-form" noValidate onSubmit={submitReject}>
+                <label>
+                  Alasan penolakan
+                  <textarea
+                    name="rejectReason"
+                    rows={3}
+                    value={rejectReason}
+                    onChange={(e) => setRejectReason(e.target.value)}
+                    aria-invalid={rejectReasonErrorText ? true : undefined}
+                    aria-describedby={rejectReasonErrorText ? "nh-reject-reason-err" : "nh-reject-reason-hint"}
+                    autoFocus
+                  />
+                  {rejectReasonErrorText ? (
+                    <p id="nh-reject-reason-err" className="nh-field-error" role="alert">
+                      {rejectReasonErrorText}
+                    </p>
+                  ) : (
+                    <p id="nh-reject-reason-hint" className="nh-muted">
+                      {COPY.rejectHint}
+                    </p>
+                  )}
+                </label>
+                <div className="nh-form-foot">
+                  <button type="button" className="nh-btn nh-btn-secondary" onClick={() => setModal("none")}>
+                    Batal
+                  </button>
+                  <button type="submit" className="nh-btn nh-btn-primary" disabled={!!busy}>
+                    {COPY.rejectSubmit}
+                  </button>
+                </div>
+              </form>
+            </Modal>
+          ) : null}
+
           {manualJob && modal === "mark" ? (
-            <Modal title="Tandai akses tersedia" onClose={() => setModal("none")}>
+            <Modal title="Setujui & beri akses" onClose={() => setModal("none")}>
               <form className="nh-form" noValidate onSubmit={submitMark}>
                 <label>
                   Keterangan akses (dibaca pemohon)
@@ -618,7 +707,7 @@ export function DeskRequestDetailPage() {
                     Batal
                   </button>
                   <button type="submit" className="nh-btn nh-btn-primary" disabled={!!busy}>
-                    Tandai tersedia
+                    Setujui &amp; beri akses
                   </button>
                 </div>
               </form>

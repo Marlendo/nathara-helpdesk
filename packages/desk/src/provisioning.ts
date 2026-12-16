@@ -108,11 +108,26 @@ export async function completeJob(
   // SA-0025: keterangan penyerahan ditulis ke grant; divalidasi di sini juga
   // (trim/kosong→null/maks 500) agar jalur mana pun tidak melewatkannya.
   const deliveryNote = opts.deliveryNote !== undefined ? normalizeDeliveryNote(opts.deliveryNote) : undefined;
+  const [grant] = await tx.select().from(accessGrants).where(eq(accessGrants.id, job.grantId));
+  // SA-0027 §3.3 + SEC-0027 F1 (WAJIB terscope): job `create` yang selesai
+  // SETELAH grant dicabut/ditolak TIDAK boleh mengaktifkan request, menulis
+  // `grantedAt`/`deliveryNote`, atau mengirim email `access_ready` — job
+  // dibatalkan + jurnal `grant_revoked`. Guard dibatasi `action === "create"`
+  // dan ditempatkan SEBELUM update `done`, agar job `disable`/`delete` dari
+  // alur Cabut akses yang sah (grant memang sudah `revokedAt`) tetap `done`.
+  if (grant && job.action === "create" && grant.revokedAt) {
+    await tx.update(provisioningJobs)
+      .set({ state: "cancelled", updatedAt: now }).where(eq(provisioningJobs.id, job.id));
+    await writeDeskAudit(tx, tenantId, { kind: "system" }, "desk.provisioning.failed", jobTarget(job), {
+      action: job.action, connector: job.connectorKind, error: "grant_revoked",
+      jobId: job.id, grantId: grant.id,
+    });
+    return;
+  }
   await tx
     .update(provisioningJobs)
     .set({ state: "done", updatedAt: now, lastError: opts.manual ? job.lastError : null, doneByUserId: opts.actor.kind === "agent" ? opts.actor.userId : null })
     .where(eq(provisioningJobs.id, job.id));
-  const [grant] = await tx.select().from(accessGrants).where(eq(accessGrants.id, job.grantId));
   if (!grant) return;
   const names = await appAndTierNames(tx, grant);
   if (job.action === "create") {
@@ -123,7 +138,8 @@ export async function completeJob(
     if (job.requestId) {
       const [request] = await tx.select().from(accessRequests).where(eq(accessRequests.id, job.requestId));
       if (request && (request.state === "provisioning" || request.state === "provisioning_failed")) {
-        await tx.update(accessRequests).set({ state: "active", updatedAt: now }).where(eq(accessRequests.id, request.id));
+        // SA-0027 §3.4: tanggal keputusan = tanggal penyerahan aktual.
+        await tx.update(accessRequests).set({ state: "active", decidedAt: now, updatedAt: now }).where(eq(accessRequests.id, request.id));
         await finishTicket(tx, tenantId, request.ticketId, "resolved");
       }
     }

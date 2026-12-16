@@ -182,6 +182,9 @@ loaderRoutes.get("/loaders/tickets/:number", requireSso, async (c) => {
         ),
       )
       .orderBy(asc(deskApps.name));
+    // SA-0027 §5.4: panel status akses untuk tiket `access_request` (read-only).
+    const { accessRequestOfTicket } = await import("@/lib/desk/it-data");
+    const linkedAccessRequest = await accessRequestOfTicket(tenant.id, ticket.id);
     const [noteRows, linkRows, orgTickets, publishedArticles, taskRows, unread] =
       await Promise.all([
         listContactNotes(tenant.id, requester.id),
@@ -207,6 +210,7 @@ loaderRoutes.get("/loaders/tickets/:number", requireSso, async (c) => {
         publishedArticles,
         taskRows,
         linkedApps,
+        linkedAccessRequest,
         unread: [...unread.entries()],
         csatEnabled: (tenant.csatConfig as { enabled?: boolean } | null)?.enabled === true,
       }),
