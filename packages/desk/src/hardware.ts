@@ -1,6 +1,6 @@
 /**
- * Declarative hardware inventory (SD-A7, core) and the two employee requests
- * that are plain tickets: "report a problem" and "request a new tool".
+ * Declarative hardware inventory (SD-A7, core) and the employee hardware
+ * problem report that is a plain ticket.
  */
 import { and, eq } from "drizzle-orm";
 import { hardwareAssets, people, type Tx } from "@openhelpdesk/db";
@@ -178,30 +178,6 @@ export async function reportHardwareProblem(tenantId: string, hardwareId: string
     });
     await writeDeskAudit(tx, tenantId, { kind: "person", personId }, "desk.hardware.problem_reported", { type: "hardware", id: asset.id }, {
       tag: asset.tag,
-      person: person.name,
-      ticketNumber: ticket.number,
-    });
-    return { ticketNumber: ticket.number };
-  });
-}
-
-/** "Request a new tool": a regular ticket; IT evaluates security, GDPR and budget first. */
-export async function requestNewTool(tenantId: string, personId: string, name: string, why: string): Promise<{ ticketNumber: number }> {
-  return inTenant(tenantId, async (tx, fx) => {
-    await requireEntitlement(tx, tenantId, "serviceDesk");
-    const person = await loadPerson(tx, tenantId, personId);
-    if (!name?.trim()) throw new DeskValidationError("invalid_input", "name");
-    const tenant = await tenantInfo(tx, tenantId);
-    const t = domainT(tenant.locale);
-    const ticket = await createDeskTicket(tx, fx, {
-      tenantId,
-      type: "tool_request",
-      requesterContactId: person.contactId,
-      subject: t("desk.domain.ticket.toolSubject", { name: name.trim() }),
-      body: t("desk.domain.ticket.toolBody", { name: name.trim(), why: why?.trim() || "—" }),
-    });
-    await writeDeskAudit(tx, tenantId, { kind: "person", personId }, "desk.tool.requested", { type: "person", id: personId }, {
-      name: name.trim(),
       person: person.name,
       ticketNumber: ticket.number,
     });

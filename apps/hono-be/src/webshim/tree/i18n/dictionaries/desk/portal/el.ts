@@ -53,9 +53,8 @@ export const desk_portal_el: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "Στις προσβάσεις μου",
   "desk.portal.catalogue.ctaPending": "Αίτημα σε εξέλιξη",
   "desk.portal.catalogue.ctaRequest": "Αίτημα →",
-  "desk.portal.catalogue.noMatch": "Καμία εφαρμογή δεν ταιριάζει. Δοκιμάστε άλλη λέξη ή ζητήστε ένα νέο εργαλείο.",
-  "desk.portal.catalogue.emptyCatalogue": "Ο κατάλογος είναι προς το παρόν κενός. Μπορείτε πάντως να ζητήσετε ένα νέο εργαλείο.",
-  "desk.portal.catalogue.newTool": "Δεν βρίσκετε το λογισμικό σας; Ζητήστε ένα νέο εργαλείο →",
+  "desk.portal.catalogue.noMatch": "Καμία εφαρμογή δεν ταιριάζει.",
+  "desk.portal.catalogue.emptyCatalogue": "Ο κατάλογος είναι προς το παρόν κενός.",
   "desk.portal.badge.immediate": "Άμεση πρόσβαση",
   "desk.portal.badge.one": "1 έγκριση",
   "desk.portal.badge.two": "2 εγκρίσεις",
@@ -106,15 +105,6 @@ export const desk_portal_el: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Άκυρο",
   "desk.portal.drawer.activate": "Ενεργοποίηση τώρα",
   "desk.portal.drawer.send": "Αποστολή αιτήματος",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Αίτημα για νέο εργαλείο",
-  "desk.portal.newTool.intro": "Η ομάδα IT εξετάζει την ασφάλεια, την προστασία δεδομένων και τον προϋπολογισμό πριν προσθέσει ένα εργαλείο στον κατάλογο.",
-  "desk.portal.newTool.name": "Όνομα εργαλείου",
-  "desk.portal.newTool.why": "Για ποιο σκοπό το χρειάζεστε;",
-  "desk.portal.newTool.whyPlaceholder": "Η χρήση, η ομάδα που αφορά, οι εναλλακτικές που δοκιμάσατε…",
-  "desk.portal.newTool.submit": "Αποστολή στην ομάδα IT",
-  "desk.portal.newTool.sent": "Το αίτημα #{number} στάλθηκε — η ομάδα IT θα επικοινωνήσει μαζί σας.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Οι προσβάσεις μου",

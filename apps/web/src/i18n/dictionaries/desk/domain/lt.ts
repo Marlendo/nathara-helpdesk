@@ -75,7 +75,6 @@ export const desk_domain_lt: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "Įrenginio {tag} priskyrimas nuimtas",
   "desk.domain.audit.hardwareProblem": "Apie įrenginio {tag} problemą pranešė {person}",
   "desk.domain.audit.hardwareImported": "Įrangos importas – sukurta: {created}, atnaujinta: {updated}, atmestos eilutės: {errors}",
-  "desk.domain.audit.toolRequested": "Naujo įrankio paprašė {person}: {name}",
   "desk.domain.audit.configUpdated": "Pagalbos tarnybos konfigūraciją pakeitė {actor}",
   "desk.domain.audit.budgetSet": "Komandos {department} biudžetą ({amount} €) nustatė {actor}",
   "desk.domain.audit.budgetSetMonthly": "Komandos {department} biudžetą ({amount} € per mėnesį) nustatė {actor}",
@@ -203,8 +202,6 @@ export const desk_domain_lt: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Programa: {app}\nLicencija: {tier}\nTrukmė: {duration}\n\nPagrindimas:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Įrangos problema: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Įrenginys: {model}\nInventorinis numeris: {tag}\nSerijos numeris: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Naujo įrankio prašymas: {name}",
-  "desk.domain.ticket.toolBody": "Prašomas įrankis: {name}\n\nKodėl:\n{why}",
 
   "desk.domain.mail.greeting": "Sveiki, {name},",
   "desk.domain.mail.quote": "„{text}“",

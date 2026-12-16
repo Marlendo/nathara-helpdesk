@@ -53,9 +53,8 @@ export const desk_portal_de: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "In meinen Zugängen",
   "desk.portal.catalogue.ctaPending": "Anfrage offen",
   "desk.portal.catalogue.ctaRequest": "Anfragen →",
-  "desk.portal.catalogue.noMatch": "Keine Anwendung passt. Versuchen Sie ein anderes Wort oder beantragen Sie ein neues Tool.",
-  "desk.portal.catalogue.emptyCatalogue": "Der Katalog ist derzeit leer. Sie können trotzdem ein neues Tool beantragen.",
-  "desk.portal.catalogue.newTool": "Software nicht gefunden? Neues Tool beantragen →",
+  "desk.portal.catalogue.noMatch": "Keine Anwendung passt.",
+  "desk.portal.catalogue.emptyCatalogue": "Der Katalog ist derzeit leer.",
   "desk.portal.badge.immediate": "Sofortiger Zugang",
   "desk.portal.badge.one": "1 Genehmigung",
   "desk.portal.badge.two": "2 Genehmigungen",
@@ -106,15 +105,6 @@ export const desk_portal_de: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Abbrechen",
   "desk.portal.drawer.activate": "Jetzt aktivieren",
   "desk.portal.drawer.send": "Anfrage senden",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Neues Tool beantragen",
-  "desk.portal.newTool.intro": "Das IT-Team prüft Sicherheit, Datenschutz und Budget, bevor ein Tool in den Katalog aufgenommen wird.",
-  "desk.portal.newTool.name": "Name des Tools",
-  "desk.portal.newTool.why": "Wofür brauchen Sie es?",
-  "desk.portal.newTool.whyPlaceholder": "Einsatzzweck, betroffenes Team, bereits getestete Alternativen…",
-  "desk.portal.newTool.submit": "An das IT-Team senden",
-  "desk.portal.newTool.sent": "Anfrage Nr. {number} gesendet — das IT-Team meldet sich bei Ihnen.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Meine Zugänge",

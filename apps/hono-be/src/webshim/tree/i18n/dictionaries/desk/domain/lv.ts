@@ -75,7 +75,6 @@ export const desk_domain_lv: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "Ierīces {tag} piešķīrums noņemts",
   "desk.domain.audit.hardwareProblem": "Par ierīces {tag} problēmu ziņoja {person}",
   "desk.domain.audit.hardwareImported": "Aparatūras imports — izveidoti ieraksti: {created}, atjaunināti ieraksti: {updated}, noraidītās rindas: {errors}",
-  "desk.domain.audit.toolRequested": "Jaunu rīku pieprasīja {person}: {name}",
   "desk.domain.audit.configUpdated": "Atbalsta dienesta konfigurāciju mainīja {actor}",
   "desk.domain.audit.budgetSet": "Komandas {department} budžetu {amount} € apmērā noteica {actor}",
   "desk.domain.audit.budgetSetMonthly": "Komandas {department} budžetu {amount} € mēnesī noteica {actor}",
@@ -198,8 +197,6 @@ export const desk_domain_lv: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Lietotne: {app}\nLicence: {tier}\nIlgums: {duration}\n\nPamatojums:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Aparatūras problēma: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Ierīce: {model}\nInventāra numurs: {tag}\nSērijas numurs: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Jauna rīka pieprasījums: {name}",
-  "desk.domain.ticket.toolBody": "Pieprasītais rīks: {name}\n\nKāpēc:\n{why}",
 
   "desk.domain.mail.greeting": "Labdien, {name}!",
   "desk.domain.mail.quote": "„{text}”",

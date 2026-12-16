@@ -75,7 +75,6 @@ export const desk_domain_pl: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "Urządzenie {tag} nieprzypisane",
   "desk.domain.audit.hardwareProblem": "Zgłoszono problem z urządzeniem {tag} — zgłaszający: {person}",
   "desk.domain.audit.hardwareImported": "Import sprzętu — utworzono: {created}, zaktualizowano: {updated}, odrzucone wiersze: {errors}",
-  "desk.domain.audit.toolRequested": "Wniosek o nowe narzędzie — {name} (wnioskujący: {person})",
   "desk.domain.audit.configUpdated": "Zmieniono konfigurację service desku — wykonawca: {actor}",
   "desk.domain.audit.budgetSet": "Budżet zespołu {department} ustawiony na {amount} € — wykonawca: {actor}",
   "desk.domain.audit.budgetSetMonthly": "Budżet zespołu {department} ustawiony na {amount} € miesięcznie — wykonawca: {actor}",
@@ -203,8 +202,6 @@ export const desk_domain_pl: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Aplikacja: {app}\nLicencja: {tier}\nCzas trwania: {duration}\n\nUzasadnienie:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Problem ze sprzętem: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Urządzenie: {model}\nNumer inwentarzowy: {tag}\nNumer seryjny: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Wniosek o nowe narzędzie: {name}",
-  "desk.domain.ticket.toolBody": "Wnioskowane narzędzie: {name}\n\nUzasadnienie:\n{why}",
 
   "desk.domain.mail.greeting": "Dzień dobry, {name},",
   "desk.domain.mail.quote": "„{text}”",

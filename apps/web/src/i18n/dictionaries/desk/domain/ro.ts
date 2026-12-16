@@ -75,7 +75,6 @@ export const desk_domain_ro: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "Echipamentul {tag} nu mai este atribuit",
   "desk.domain.audit.hardwareProblem": "Problemă semnalată la {tag} de {person}",
   "desk.domain.audit.hardwareImported": "Import de echipamente — create: {created}, actualizate: {updated}, linii respinse: {errors}",
-  "desk.domain.audit.toolRequested": "Instrument nou solicitat de {person}: {name}",
   "desk.domain.audit.configUpdated": "Configurația service desk modificată de {actor}",
   "desk.domain.audit.budgetSet": "Bugetul echipei {department} stabilit la {amount} € de {actor}",
   "desk.domain.audit.budgetSetMonthly": "Bugetul echipei {department} stabilit la {amount} € pe lună de {actor}",
@@ -198,8 +197,6 @@ export const desk_domain_ro: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Aplicație: {app}\nLicență: {tier}\nDurată: {duration}\n\nJustificare:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Problemă hardware: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Echipament: {model}\nNumăr de inventar: {tag}\nNumăr de serie: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Cerere pentru un instrument nou: {name}",
-  "desk.domain.ticket.toolBody": "Instrument solicitat: {name}\n\nMotiv:\n{why}",
 
   "desk.domain.mail.greeting": "Bună ziua, {name},",
   "desk.domain.mail.quote": "„{text}”",

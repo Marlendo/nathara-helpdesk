@@ -53,9 +53,8 @@ export const desk_portal_ro: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "În accesele mele",
   "desk.portal.catalogue.ctaPending": "Cerere în curs",
   "desk.portal.catalogue.ctaRequest": "Solicitați →",
-  "desk.portal.catalogue.noMatch": "Nicio aplicație nu corespunde. Încercați alt cuvânt sau solicitați un instrument nou.",
-  "desk.portal.catalogue.emptyCatalogue": "Deocamdată catalogul este gol. Puteți totuși solicita un instrument nou.",
-  "desk.portal.catalogue.newTool": "Nu găsiți software-ul dorit? Solicitați un instrument nou →",
+  "desk.portal.catalogue.noMatch": "Nicio aplicație nu corespunde.",
+  "desk.portal.catalogue.emptyCatalogue": "Deocamdată catalogul este gol.",
   "desk.portal.badge.immediate": "Acces imediat",
   "desk.portal.badge.one": "1 aprobare",
   "desk.portal.badge.two": "2 aprobări",
@@ -108,15 +107,6 @@ export const desk_portal_ro: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Renunțați",
   "desk.portal.drawer.activate": "Activați acum",
   "desk.portal.drawer.send": "Trimiteți cererea",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Solicitați un instrument nou",
-  "desk.portal.newTool.intro": "Echipa IT evaluează securitatea, protecția datelor și bugetul înainte de a adăuga un instrument în catalog.",
-  "desk.portal.newTool.name": "Numele instrumentului",
-  "desk.portal.newTool.why": "Pentru ce aveți nevoie de el?",
-  "desk.portal.newTool.whyPlaceholder": "Utilizarea, echipa vizată, alternativele încercate…",
-  "desk.portal.newTool.submit": "Trimiteți echipei IT",
-  "desk.portal.newTool.sent": "Cererea nr. {number} a fost trimisă — echipa IT vă va răspunde.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Accesele mele",

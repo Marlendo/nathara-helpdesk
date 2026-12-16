@@ -75,7 +75,6 @@ export const desk_domain_cs: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "Zařízení {tag} již není přiděleno",
   "desk.domain.audit.hardwareProblem": "Nahlášen problém se zařízením {tag} — nahlašující: {person}",
   "desk.domain.audit.hardwareImported": "Import hardwaru — vytvořeno: {created}, aktualizováno: {updated}, odmítnuté řádky: {errors}",
-  "desk.domain.audit.toolRequested": "Žádost o nový nástroj — {name} (žadatel: {person})",
   "desk.domain.audit.configUpdated": "Konfigurace service desku změněna — provádějící: {actor}",
   "desk.domain.audit.budgetSet": "Rozpočet týmu {department} nastaven na {amount} € — provádějící: {actor}",
   "desk.domain.audit.budgetSetMonthly": "Rozpočet týmu {department} nastaven na {amount} € měsíčně — provádějící: {actor}",
@@ -198,8 +197,6 @@ export const desk_domain_cs: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Aplikace: {app}\nLicence: {tier}\nDoba trvání: {duration}\n\nOdůvodnění:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Problém s hardwarem: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Zařízení: {model}\nInventární číslo: {tag}\nSériové číslo: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Žádost o nový nástroj: {name}",
-  "desk.domain.ticket.toolBody": "Požadovaný nástroj: {name}\n\nDůvod:\n{why}",
 
   "desk.domain.mail.greeting": "Dobrý den, {name},",
   "desk.domain.mail.quote": "„{text}“",

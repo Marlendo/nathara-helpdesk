@@ -18,7 +18,6 @@ import {
   previewCircuit,
   setAbsence,
   reportHardwareProblem,
-  requestNewTool,
   returnAccess,
   submitAccessRequest,
   type Actor,
@@ -183,21 +182,6 @@ export async function reportHardwareAction(
     return { ok: true, ticketNumber };
   } catch (err) {
     logFailure("reportHardwareProblem", err);
-    return { ok: false, error: "generic" };
-  }
-}
-
-export async function requestToolAction(
-  name: string,
-  why: string,
-): Promise<{ ok: true; ticketNumber: number } | { ok: false; error: ActionError }> {
-  const viewer = await requireEmployee();
-  if (!name.trim() || !why.trim()) return { ok: false, error: "empty" };
-  try {
-    const { ticketNumber } = await requestNewTool(viewer.tenantId, viewer.person.id, name.trim(), why.trim());
-    return { ok: true, ticketNumber };
-  } catch (err) {
-    logFailure("requestNewTool", err);
     return { ok: false, error: "generic" };
   }
 }

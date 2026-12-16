@@ -75,7 +75,6 @@ export const desk_domain_fi: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "Laitteen luovutus peruttu: {tag}",
   "desk.domain.audit.hardwareProblem": "Laiteongelma ilmoitettu – laite: {tag}, ilmoittaja: {person}",
   "desk.domain.audit.hardwareImported": "Laitteiden tuonti – luotu: {created}, päivitetty: {updated}, hylättyjä rivejä: {errors}",
-  "desk.domain.audit.toolRequested": "Uutta työkalua pyydetty – pyytäjä: {person}, työkalu: {name}",
   "desk.domain.audit.configUpdated": "Palvelupisteen asetuksia muutettu – muuttaja: {actor}",
   "desk.domain.audit.budgetSet": "Budjetiksi asetettu {amount} € – tiimi: {department}, asettaja: {actor}",
   "desk.domain.audit.budgetSetMonthly": "Budjetiksi asetettu {amount} € kuukaudessa – tiimi: {department}, asettaja: {actor}",
@@ -193,8 +192,6 @@ export const desk_domain_fi: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Sovellus: {app}\nLisenssi: {tier}\nKesto: {duration}\n\nPerustelu:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Laiteongelma: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Laite: {model}\nInventaarionumero: {tag}\nSarjanumero: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Uuden työkalun pyyntö: {name}",
-  "desk.domain.ticket.toolBody": "Pyydetty työkalu: {name}\n\nMiksi:\n{why}",
 
   "desk.domain.mail.greeting": "Hei {name},",
   "desk.domain.mail.quote": "”{text}”",

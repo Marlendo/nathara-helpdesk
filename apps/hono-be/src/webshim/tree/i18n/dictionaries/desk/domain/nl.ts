@@ -75,7 +75,6 @@ export const desk_domain_nl: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "Toewijzing van apparaat {tag} opgeheven",
   "desk.domain.audit.hardwareProblem": "Probleem met {tag} gemeld door {person}",
   "desk.domain.audit.hardwareImported": "Hardware-import — aangemaakt: {created}, bijgewerkt: {updated}, geweigerde regels: {errors}",
-  "desk.domain.audit.toolRequested": "Nieuwe tool aangevraagd door {person}: {name}",
   "desk.domain.audit.configUpdated": "Configuratie van de servicedesk gewijzigd door {actor}",
   "desk.domain.audit.budgetSet": "Budget van team {department} vastgesteld op € {amount} door {actor}",
   "desk.domain.audit.budgetSetMonthly": "Budget van team {department} vastgesteld op € {amount} per maand door {actor}",
@@ -193,8 +192,6 @@ export const desk_domain_nl: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Applicatie: {app}\nLicentie: {tier}\nDuur: {duration}\n\nMotivatie:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Hardwareprobleem: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Apparaat: {model}\nInventarisnummer: {tag}\nSerienummer: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Aanvraag nieuwe tool: {name}",
-  "desk.domain.ticket.toolBody": "Aangevraagde tool: {name}\n\nWaarom:\n{why}",
 
   "desk.domain.mail.greeting": "Hallo {name},",
   "desk.domain.mail.quote": "‘{text}’",

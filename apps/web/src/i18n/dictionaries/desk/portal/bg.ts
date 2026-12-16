@@ -53,9 +53,8 @@ export const desk_portal_bg: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "В моите достъпи",
   "desk.portal.catalogue.ctaPending": "Заявката се обработва",
   "desk.portal.catalogue.ctaRequest": "Заявяване →",
-  "desk.portal.catalogue.noMatch": "Няма съвпадащо приложение. Опитайте с друга дума или заявете нов инструмент.",
-  "desk.portal.catalogue.emptyCatalogue": "Каталогът засега е празен. Все пак можете да заявите нов инструмент.",
-  "desk.portal.catalogue.newTool": "Не намирате своя софтуер? Заявете нов инструмент →",
+  "desk.portal.catalogue.noMatch": "Няма съвпадащо приложение.",
+  "desk.portal.catalogue.emptyCatalogue": "Каталогът засега е празен.",
   "desk.portal.badge.immediate": "Незабавен достъп",
   "desk.portal.badge.one": "1 одобрение",
   "desk.portal.badge.two": "2 одобрения",
@@ -106,15 +105,6 @@ export const desk_portal_bg: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Отказ",
   "desk.portal.drawer.activate": "Активиране сега",
   "desk.portal.drawer.send": "Изпращане на заявката",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Заявка за нов инструмент",
-  "desk.portal.newTool.intro": "ИТ екипът преглежда сигурността, защитата на данните и бюджета, преди да добави инструмент в каталога.",
-  "desk.portal.newTool.name": "Име на инструмента",
-  "desk.portal.newTool.why": "За какво Ви е необходим?",
-  "desk.portal.newTool.whyPlaceholder": "Употребата, засегнатият екип, изпробваните алтернативи…",
-  "desk.portal.newTool.submit": "Изпращане до ИТ екипа",
-  "desk.portal.newTool.sent": "Заявка № {number} е изпратена — ИТ екипът ще се свърже с Вас.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Моите достъпи",

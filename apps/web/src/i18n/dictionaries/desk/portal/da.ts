@@ -53,9 +53,8 @@ export const desk_portal_da: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "I mine adgange",
   "desk.portal.catalogue.ctaPending": "Anmodning afventer",
   "desk.portal.catalogue.ctaRequest": "Anmod →",
-  "desk.portal.catalogue.noMatch": "Ingen applikation matcher. Prøv et andet ord, eller anmod om et nyt værktøj.",
-  "desk.portal.catalogue.emptyCatalogue": "Kataloget er tomt indtil videre. Du kan stadig anmode om et nyt værktøj.",
-  "desk.portal.catalogue.newTool": "Kan du ikke finde din software? Anmod om et nyt værktøj →",
+  "desk.portal.catalogue.noMatch": "Ingen applikation matcher.",
+  "desk.portal.catalogue.emptyCatalogue": "Kataloget er tomt indtil videre.",
   "desk.portal.badge.immediate": "Øjeblikkelig adgang",
   "desk.portal.badge.one": "1 godkendelse",
   "desk.portal.badge.two": "2 godkendelser",
@@ -106,15 +105,6 @@ export const desk_portal_da: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Annuller",
   "desk.portal.drawer.activate": "Aktivér nu",
   "desk.portal.drawer.send": "Send anmodningen",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Anmod om et nyt værktøj",
-  "desk.portal.newTool.intro": "IT-teamet vurderer sikkerhed, databeskyttelse og budget, før et værktøj føjes til kataloget.",
-  "desk.portal.newTool.name": "Værktøjets navn",
-  "desk.portal.newTool.why": "Hvad skal du bruge det til?",
-  "desk.portal.newTool.whyPlaceholder": "Formålet, det berørte team, de alternativer du har prøvet…",
-  "desk.portal.newTool.submit": "Send til IT-teamet",
-  "desk.portal.newTool.sent": "Anmodning nr. {number} sendt — IT-teamet vender tilbage til dig.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Mine adgange",

@@ -66,6 +66,7 @@ const WRITTEN_ACTIONS = [
   "desk.request.auto_approved",
   "desk.request.notified",
   "desk.request.cancelled",
+  "desk.request.rejected",
   "desk.approval.approved",
   "desk.approval.refused",
   "desk.approval.reminded",
@@ -104,7 +105,6 @@ const WRITTEN_ACTIONS = [
   "desk.hardware.assigned",
   "desk.hardware.problem_reported",
   "desk.hardware.imported",
-  "desk.tool.requested",
   "desk.config.updated",
   // ee/desk — connectors and SCIM
   "desk.connector.created",

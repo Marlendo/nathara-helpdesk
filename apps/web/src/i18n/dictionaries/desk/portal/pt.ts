@@ -53,9 +53,8 @@ export const desk_portal_pt: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "Nos meus acessos",
   "desk.portal.catalogue.ctaPending": "Pedido em curso",
   "desk.portal.catalogue.ctaRequest": "Pedir →",
-  "desk.portal.catalogue.noMatch": "Nenhuma aplicação corresponde. Experimente outra palavra ou peça uma nova ferramenta.",
-  "desk.portal.catalogue.emptyCatalogue": "Por agora, o catálogo está vazio. Ainda assim, pode pedir uma nova ferramenta.",
-  "desk.portal.catalogue.newTool": "Não encontra o seu software? Peça uma nova ferramenta →",
+  "desk.portal.catalogue.noMatch": "Nenhuma aplicação corresponde.",
+  "desk.portal.catalogue.emptyCatalogue": "Por agora, o catálogo está vazio.",
   "desk.portal.badge.immediate": "Acesso imediato",
   "desk.portal.badge.one": "1 aprovação",
   "desk.portal.badge.two": "2 aprovações",
@@ -108,15 +107,6 @@ export const desk_portal_pt: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Cancelar",
   "desk.portal.drawer.activate": "Ativar agora",
   "desk.portal.drawer.send": "Enviar o pedido",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Pedir uma nova ferramenta",
-  "desk.portal.newTool.intro": "A equipa de TI avalia a segurança, a proteção de dados e o orçamento antes de acrescentar uma ferramenta ao catálogo.",
-  "desk.portal.newTool.name": "Nome da ferramenta",
-  "desk.portal.newTool.why": "Para que precisa dela?",
-  "desk.portal.newTool.whyPlaceholder": "A utilização, a equipa envolvida, as alternativas que experimentou…",
-  "desk.portal.newTool.submit": "Enviar à equipa de TI",
-  "desk.portal.newTool.sent": "Pedido n.º {number} enviado — a equipa de TI entrará em contacto consigo.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Os meus acessos",

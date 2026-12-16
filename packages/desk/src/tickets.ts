@@ -22,7 +22,7 @@ export function registerDeskTicketHooks(h: DeskTicketHooks): void {
   hooks = h;
 }
 
-export type DeskTicketType = "access_request" | "hardware_problem" | "tool_request";
+export type DeskTicketType = "access_request" | "hardware_problem";
 
 /**
  * Next number of the tenant, taken under a transaction-scoped advisory lock so

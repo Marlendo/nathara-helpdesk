@@ -53,9 +53,8 @@ export const desk_portal_et: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "Minu juurdepääsudes",
   "desk.portal.catalogue.ctaPending": "Taotlus menetluses",
   "desk.portal.catalogue.ctaRequest": "Taotle →",
-  "desk.portal.catalogue.noMatch": "Ükski rakendus ei vasta. Proovige mõnda teist sõna või taotlege uut tööriista.",
-  "desk.portal.catalogue.emptyCatalogue": "Kataloog on praegu tühi. Uut tööriista saate siiski taotleda.",
-  "desk.portal.catalogue.newTool": "Ei leia oma tarkvara? Taotle uut tööriista →",
+  "desk.portal.catalogue.noMatch": "Ükski rakendus ei vasta.",
+  "desk.portal.catalogue.emptyCatalogue": "Kataloog on praegu tühi.",
   "desk.portal.badge.immediate": "Kohene juurdepääs",
   "desk.portal.badge.one": "1 kinnitus",
   "desk.portal.badge.two": "2 kinnitust",
@@ -106,15 +105,6 @@ export const desk_portal_et: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Loobu",
   "desk.portal.drawer.activate": "Aktiveeri kohe",
   "desk.portal.drawer.send": "Saada taotlus",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Uue tööriista taotlemine",
-  "desk.portal.newTool.intro": "Enne tööriista kataloogi lisamist hindab IT-meeskond turvalisust, andmekaitset ja eelarvet.",
-  "desk.portal.newTool.name": "Tööriista nimi",
-  "desk.portal.newTool.why": "Milleks te seda vajate?",
-  "desk.portal.newTool.whyPlaceholder": "Kasutusviis, asjaomane meeskond, proovitud alternatiivid…",
-  "desk.portal.newTool.submit": "Saada IT-meeskonnale",
-  "desk.portal.newTool.sent": "Taotlus nr {number} on saadetud — IT-meeskond võtab teiega ühendust.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Minu juurdepääsud",

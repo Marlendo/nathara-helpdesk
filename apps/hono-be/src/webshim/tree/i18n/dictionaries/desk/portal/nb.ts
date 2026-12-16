@@ -53,9 +53,8 @@ export const desk_portal_nb: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "Blant mine tilganger",
   "desk.portal.catalogue.ctaPending": "Forespørsel pågår",
   "desk.portal.catalogue.ctaRequest": "Be om tilgang →",
-  "desk.portal.catalogue.noMatch": "Ingen applikasjoner passer. Prøv et annet ord, eller be om et nytt verktøy.",
-  "desk.portal.catalogue.emptyCatalogue": "Katalogen er tom foreløpig. Du kan likevel be om et nytt verktøy.",
-  "desk.portal.catalogue.newTool": "Finner du ikke programvaren din? Be om et nytt verktøy →",
+  "desk.portal.catalogue.noMatch": "Ingen applikasjoner passer.",
+  "desk.portal.catalogue.emptyCatalogue": "Katalogen er tom foreløpig.",
   "desk.portal.badge.immediate": "Umiddelbar tilgang",
   "desk.portal.badge.one": "1 godkjenning",
   "desk.portal.badge.two": "2 godkjenninger",
@@ -106,15 +105,6 @@ export const desk_portal_nb: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Avbryt",
   "desk.portal.drawer.activate": "Aktiver nå",
   "desk.portal.drawer.send": "Send forespørselen",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Be om et nytt verktøy",
-  "desk.portal.newTool.intro": "IT-teamet vurderer sikkerhet, personvern og budsjett før et verktøy legges til i katalogen.",
-  "desk.portal.newTool.name": "Navn på verktøyet",
-  "desk.portal.newTool.why": "Hva trenger du det til?",
-  "desk.portal.newTool.whyPlaceholder": "Bruken, teamet det gjelder, alternativer du har prøvd…",
-  "desk.portal.newTool.submit": "Send til IT-teamet",
-  "desk.portal.newTool.sent": "Forespørsel nr. {number} sendt — IT-teamet kommer tilbake til deg.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Mine tilganger",

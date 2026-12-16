@@ -75,7 +75,6 @@ export const desk_domain_mt: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "L-apparat {tag} m'għadux assenjat",
   "desk.domain.audit.hardwareProblem": "Problema rrappurtata fuq {tag} minn {person}",
   "desk.domain.audit.hardwareImported": "Importazzjoni tal-apparati — maħluqa: {created}, aġġornati: {updated}, linji miċħuda: {errors}",
-  "desk.domain.audit.toolRequested": "Għodda ġdida mitluba minn {person}: {name}",
   "desk.domain.audit.configUpdated": "Il-konfigurazzjoni tas-service desk inbidlet minn {actor}",
   "desk.domain.audit.budgetSet": "Baġit tat-tim {department} iffissat għal €{amount} minn {actor}",
   "desk.domain.audit.budgetSetMonthly": "Baġit tat-tim {department} iffissat għal €{amount} fix-xahar minn {actor}",
@@ -214,8 +213,6 @@ export const desk_domain_mt: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Applikazzjoni: {app}\nLiċenzja: {tier}\nTul ta' żmien: {duration}\n\nĠustifikazzjoni:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Problema tal-hardware: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Apparat: {model}\nNumru tal-inventarju: {tag}\nNumru tas-serje: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Talba għal għodda ġdida: {name}",
-  "desk.domain.ticket.toolBody": "Għodda mitluba: {name}\n\nGħaliex:\n{why}",
 
   "desk.domain.mail.greeting": "Bonġu {name},",
   "desk.domain.mail.quote": "“{text}”",

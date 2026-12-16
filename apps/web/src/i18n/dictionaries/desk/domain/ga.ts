@@ -75,7 +75,6 @@ export const desk_domain_ga: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "Gléas {tag} dí-shannta",
   "desk.domain.audit.hardwareProblem": "Fadhb tuairiscithe ag {person} — gléas: {tag}",
   "desk.domain.audit.hardwareImported": "Iompórtáil crua-earraí — cruthaithe: {created}, nuashonraithe: {updated}, línte diúltaithe: {errors}",
-  "desk.domain.audit.toolRequested": "Uirlis nua iarrtha ag {person}: {name}",
   "desk.domain.audit.configUpdated": "Cumraíocht an deasc seirbhíse athraithe ag {actor}",
   "desk.domain.audit.budgetSet": "Buiséad socraithe ag {actor} — foireann: {department}, méid: €{amount}",
   "desk.domain.audit.budgetSetMonthly": "Buiséad socraithe ag {actor} — foireann: {department}, méid: €{amount} sa mhí",
@@ -214,8 +213,6 @@ export const desk_domain_ga: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Feidhmchlár: {app}\nCeadúnas: {tier}\nFad: {duration}\n\nCúis:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Fadhb crua-earraí: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Gléas: {model}\nUimhir sócmhainne: {tag}\nSraithuimhir: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Iarratas ar uirlis nua: {name}",
-  "desk.domain.ticket.toolBody": "Uirlis iarrtha: {name}\n\nCén fáth:\n{why}",
 
   "desk.domain.mail.greeting": "Dia duit, {name},",
   "desk.domain.mail.quote": "“{text}”",

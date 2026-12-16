@@ -53,9 +53,8 @@ export const desk_portal_lv: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "Manās piekļuvēs",
   "desk.portal.catalogue.ctaPending": "Pieprasījums procesā",
   "desk.portal.catalogue.ctaRequest": "Pieprasīt →",
-  "desk.portal.catalogue.noMatch": "Neviena lietotne neatbilst. Izmēģiniet citu vārdu vai pieprasiet jaunu rīku.",
-  "desk.portal.catalogue.emptyCatalogue": "Katalogs pagaidām ir tukšs. Jūs tomēr varat pieprasīt jaunu rīku.",
-  "desk.portal.catalogue.newTool": "Neatrodat vajadzīgo programmatūru? Pieprasiet jaunu rīku →",
+  "desk.portal.catalogue.noMatch": "Neviena lietotne neatbilst.",
+  "desk.portal.catalogue.emptyCatalogue": "Katalogs pagaidām ir tukšs.",
   "desk.portal.badge.immediate": "Tūlītēja piekļuve",
   "desk.portal.badge.one": "1 apstiprinājums",
   "desk.portal.badge.two": "2 apstiprinājumi",
@@ -108,15 +107,6 @@ export const desk_portal_lv: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Atcelt",
   "desk.portal.drawer.activate": "Aktivizēt tagad",
   "desk.portal.drawer.send": "Nosūtīt pieprasījumu",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Jauna rīka pieprasījums",
-  "desk.portal.newTool.intro": "Pirms rīka pievienošanas katalogam IT komanda izvērtē drošību, datu aizsardzību un budžetu.",
-  "desk.portal.newTool.name": "Rīka nosaukums",
-  "desk.portal.newTool.why": "Kam jums tas vajadzīgs?",
-  "desk.portal.newTool.whyPlaceholder": "Lietojums, iesaistītā komanda, izmēģinātās alternatīvas…",
-  "desk.portal.newTool.submit": "Nosūtīt IT komandai",
-  "desk.portal.newTool.sent": "Pieprasījums Nr. {number} nosūtīts — IT komanda ar jums sazināsies.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Manas piekļuves",

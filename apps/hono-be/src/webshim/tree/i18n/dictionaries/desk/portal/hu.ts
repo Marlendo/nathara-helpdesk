@@ -53,9 +53,8 @@ export const desk_portal_hu: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "A hozzáféréseim között",
   "desk.portal.catalogue.ctaPending": "Kérés folyamatban",
   "desk.portal.catalogue.ctaRequest": "Igénylés →",
-  "desk.portal.catalogue.noMatch": "Nincs egyező alkalmazás. Próbálkozzon más szóval, vagy igényeljen új eszközt.",
-  "desk.portal.catalogue.emptyCatalogue": "A katalógus egyelőre üres. Új eszközt ettől függetlenül igényelhet.",
-  "desk.portal.catalogue.newTool": "Nem találja a szoftverét? Új eszköz igénylése →",
+  "desk.portal.catalogue.noMatch": "Nincs egyező alkalmazás.",
+  "desk.portal.catalogue.emptyCatalogue": "A katalógus egyelőre üres.",
   "desk.portal.badge.immediate": "Azonnali hozzáférés",
   "desk.portal.badge.one": "1 jóváhagyás",
   "desk.portal.badge.two": "2 jóváhagyás",
@@ -106,15 +105,6 @@ export const desk_portal_hu: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Mégse",
   "desk.portal.drawer.activate": "Aktiválás most",
   "desk.portal.drawer.send": "Kérés elküldése",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Új eszköz igénylése",
-  "desk.portal.newTool.intro": "Mielőtt egy eszköz bekerül a katalógusba, az IT-csapat felméri a biztonságot, az adatvédelmet és a költségeket.",
-  "desk.portal.newTool.name": "Az eszköz neve",
-  "desk.portal.newTool.why": "Mire van szüksége rá?",
-  "desk.portal.newTool.whyPlaceholder": "A felhasználás célja, az érintett csapat, a kipróbált alternatívák…",
-  "desk.portal.newTool.submit": "Küldés az IT-csapatnak",
-  "desk.portal.newTool.sent": "Kérés elküldve (#{number}) — az IT-csapat hamarosan jelentkezik.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Hozzáféréseim",

@@ -75,7 +75,6 @@ export const desk_domain_de: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "Zuweisung von Gerät {tag} aufgehoben",
   "desk.domain.audit.hardwareProblem": "Problem mit {tag} gemeldet von {person}",
   "desk.domain.audit.hardwareImported": "Hardwareimport – erstellt: {created}, aktualisiert: {updated}, abgelehnte Zeilen: {errors}",
-  "desk.domain.audit.toolRequested": "Neues Tool angefragt von {person}: {name}",
   "desk.domain.audit.configUpdated": "Service-Desk-Konfiguration geändert von {actor}",
   "desk.domain.audit.budgetSet": "Budget für Team {department} auf {amount} € festgelegt von {actor}",
   "desk.domain.audit.budgetSetMonthly": "Budget für Team {department} auf {amount} € pro Monat festgelegt von {actor}",
@@ -193,8 +192,6 @@ export const desk_domain_de: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Anwendung: {app}\nLizenz: {tier}\nDauer: {duration}\n\nBegründung:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Hardwareproblem: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Gerät: {model}\nInventarnummer: {tag}\nSeriennummer: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Anfrage für neues Tool: {name}",
-  "desk.domain.ticket.toolBody": "Angefragtes Tool: {name}\n\nWarum:\n{why}",
 
   "desk.domain.mail.greeting": "Hallo {name},",
   "desk.domain.mail.quote": "„{text}“",

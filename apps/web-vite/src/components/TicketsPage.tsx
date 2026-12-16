@@ -72,7 +72,6 @@ const PRIORITY_FLAGGED = new Set(["high", "urgent"]);
 
 /** SA-0024 §8.1 — badge tipe di inbox; tipe lain/null tanpa badge. */
 const TYPE_BADGE: Record<string, string> = {
-  tool_request: "Alat baru",
   access_request: "Permintaan akses",
   hardware_problem: "Masalah perangkat",
 };

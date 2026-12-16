@@ -13,6 +13,7 @@
 import { Hono } from "hono";
 import { describe, expect, it, vi } from "vitest";
 import { requirePortalSession, type AuthEnv } from "../middlewares/auth";
+import { ACTION_SIGNATURES } from "../webshim/action-manifest";
 
 const PORTAL_ACCESS_ACTIONS = ["portal/previewAccessAction", "portal/submitAccessAction"] as const;
 
@@ -37,6 +38,17 @@ describe("guard action portal — anon 401", () => {
     } finally {
       errSpy.mockRestore();
     }
+  });
+
+  it("portal/requestToolAction DICABUT total — bukan portal action, tanpa entri manifest (fitur minta alat baru dihapus)", async () => {
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const { PORTAL_ACTIONS } = await import("./actions");
+      expect(PORTAL_ACTIONS.has("portal/requestToolAction")).toBe(false);
+    } finally {
+      errSpy.mockRestore();
+    }
+    expect(ACTION_SIGNATURES["portal/requestToolAction"]).toBeUndefined();
   });
 
   it.each(PORTAL_ACCESS_ACTIONS)(

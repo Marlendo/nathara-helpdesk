@@ -53,9 +53,8 @@ export const desk_portal_fi: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "Käyttöoikeuksissani",
   "desk.portal.catalogue.ctaPending": "Pyyntö käsittelyssä",
   "desk.portal.catalogue.ctaRequest": "Pyydä →",
-  "desk.portal.catalogue.noMatch": "Yksikään sovellus ei vastaa hakua. Kokeile toista sanaa tai pyydä uutta työkalua.",
-  "desk.portal.catalogue.emptyCatalogue": "Luettelo on toistaiseksi tyhjä. Voit silti pyytää uutta työkalua.",
-  "desk.portal.catalogue.newTool": "Etkö löydä ohjelmistoa? Pyydä uutta työkalua →",
+  "desk.portal.catalogue.noMatch": "Yksikään sovellus ei vastaa hakua.",
+  "desk.portal.catalogue.emptyCatalogue": "Luettelo on toistaiseksi tyhjä.",
   "desk.portal.badge.immediate": "Välitön käyttöoikeus",
   "desk.portal.badge.one": "1 hyväksyntä",
   "desk.portal.badge.two": "2 hyväksyntää",
@@ -106,15 +105,6 @@ export const desk_portal_fi: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Peruuta",
   "desk.portal.drawer.activate": "Aktivoi nyt",
   "desk.portal.drawer.send": "Lähetä pyyntö",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Pyydä uutta työkalua",
-  "desk.portal.newTool.intro": "IT-tiimi arvioi tietoturvan, tietosuojan ja budjetin ennen kuin työkalu lisätään luetteloon.",
-  "desk.portal.newTool.name": "Työkalun nimi",
-  "desk.portal.newTool.why": "Mihin tarvitset sitä?",
-  "desk.portal.newTool.whyPlaceholder": "Käyttötarkoitus, asianomainen tiimi, kokeilemasi vaihtoehdot…",
-  "desk.portal.newTool.submit": "Lähetä IT-tiimille",
-  "desk.portal.newTool.sent": "Pyyntö nro {number} lähetetty — IT-tiimi palaa asiaan.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Käyttöoikeuteni",

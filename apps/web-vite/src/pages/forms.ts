@@ -570,7 +570,4 @@ export const DESK_PORTAL_FORMS = [
   form("portal", "reportHardwareAction", "Lapor perangkat", [
     f("label", { label: "Perangkat", required: true }),
   ], { jsonArgs: true }),
-  form("portal", "requestToolAction", "Minta alat", [
-    f("label", { label: "Alat", required: true }),
-  ], { jsonArgs: true }),
 ];

@@ -58,9 +58,8 @@ export const desk_portal_en = {
   "desk.portal.catalogue.ctaHeld": "In my access",
   "desk.portal.catalogue.ctaPending": "Request pending",
   "desk.portal.catalogue.ctaRequest": "Request →",
-  "desk.portal.catalogue.noMatch": "No application matches. Try another word, or request a new tool.",
-  "desk.portal.catalogue.emptyCatalogue": "The catalogue is empty for now. You can still request a new tool.",
-  "desk.portal.catalogue.newTool": "Can't find your software? Request a new tool →",
+  "desk.portal.catalogue.noMatch": "No application matches.",
+  "desk.portal.catalogue.emptyCatalogue": "The catalogue is empty for now.",
   "desk.portal.badge.immediate": "Immediate access",
   "desk.portal.badge.one": "1 approval",
   "desk.portal.badge.two": "2 approvals",
@@ -111,15 +110,6 @@ export const desk_portal_en = {
   "desk.portal.drawer.cancel": "Cancel",
   "desk.portal.drawer.activate": "Activate now",
   "desk.portal.drawer.send": "Send the request",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Request a new tool",
-  "desk.portal.newTool.intro": "The IT team reviews security, data protection and budget before adding a tool to the catalogue.",
-  "desk.portal.newTool.name": "Tool name",
-  "desk.portal.newTool.why": "What do you need it for?",
-  "desk.portal.newTool.whyPlaceholder": "The use, the team concerned, the alternatives you tried…",
-  "desk.portal.newTool.submit": "Send to the IT team",
-  "desk.portal.newTool.sent": "Request #{number} sent — the IT team will get back to you.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "My access",

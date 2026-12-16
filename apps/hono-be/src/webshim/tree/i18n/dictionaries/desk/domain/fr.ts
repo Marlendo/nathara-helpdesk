@@ -75,7 +75,6 @@ export const desk_domain_fr: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "Équipement {tag} désattribué",
   "desk.domain.audit.hardwareProblem": "Problème signalé sur {tag} par {person}",
   "desk.domain.audit.hardwareImported": "Import du matériel — créés : {created}, mis à jour : {updated}, lignes rejetées : {errors}",
-  "desk.domain.audit.toolRequested": "Nouvel outil demandé par {person} : {name}",
   "desk.domain.audit.configUpdated": "Configuration du service desk modifiée par {actor}",
   "desk.domain.audit.budgetSet": "Budget de l’équipe {department} fixé à {amount} € par {actor}",
   "desk.domain.audit.budgetSetMonthly": "Budget de l’équipe {department} fixé à {amount} € par mois par {actor}",
@@ -198,8 +197,6 @@ export const desk_domain_fr: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Application : {app}\nLicence : {tier}\nDurée : {duration}\n\nJustification :\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Problème matériel : {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Équipement : {model}\nNuméro d’inventaire : {tag}\nNuméro de série : {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Demande de nouvel outil : {name}",
-  "desk.domain.ticket.toolBody": "Outil demandé : {name}\n\nPourquoi :\n{why}",
 
   "desk.domain.mail.greeting": "Bonjour {name},",
   "desk.domain.mail.quote": "« {text} »",

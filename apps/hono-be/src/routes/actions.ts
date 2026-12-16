@@ -70,6 +70,12 @@ const ACTION_MODULES = {
  * SA-0026 — `portal/decideAction` DICABUT total (export dihapus, bukan hanya
  * dari allowlist ini): alur persetujuan user dihapus, keputusan hanya lewat
  * antrean admin A1. Probe P1 maupun A1 ke rute lama harus 404.
+ *
+ * Hapus fitur "permintaan alat baru" — `portal/requestToolAction` DICABUT
+ * total dengan cara yang sama (export action dihapus, bukan hanya dari
+ * allowlist): portal user tidak bisa lagi membuat tiket `tool_request`
+ * baru. Tiket `tool_request` lama tidak disentuh dan panel admin untuk
+ * menanganinya tetap hidup. Probe ke rute lama harus 404.
  */
 export const PORTAL_ACTIONS = new Set([
   "help/submitRequest",
@@ -81,7 +87,6 @@ export const PORTAL_ACTIONS = new Set([
   "portal/submitAccessAction",
   "portal/cancelRequestAction",
   "portal/reportHardwareAction",
-  "portal/requestToolAction",
 ]);
 
 type ActionFn = (...args: unknown[]) => unknown;

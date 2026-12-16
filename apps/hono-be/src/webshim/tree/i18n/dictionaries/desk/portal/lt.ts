@@ -58,9 +58,8 @@ export const desk_portal_lt: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "Mano prieigose",
   "desk.portal.catalogue.ctaPending": "Prašymas nagrinėjamas",
   "desk.portal.catalogue.ctaRequest": "Prašyti →",
-  "desk.portal.catalogue.noMatch": "Nerasta tinkamos programos. Pabandykite kitą žodį arba paprašykite naujo įrankio.",
-  "desk.portal.catalogue.emptyCatalogue": "Katalogas kol kas tuščias. Vis tiek galite paprašyti naujo įrankio.",
-  "desk.portal.catalogue.newTool": "Nerandate reikiamos programinės įrangos? Paprašykite naujo įrankio →",
+  "desk.portal.catalogue.noMatch": "Nerasta tinkamos programos.",
+  "desk.portal.catalogue.emptyCatalogue": "Katalogas kol kas tuščias.",
   "desk.portal.badge.immediate": "Tiesioginė prieiga",
   "desk.portal.badge.one": "1 patvirtinimas",
   "desk.portal.badge.two": "2 patvirtinimai",
@@ -115,15 +114,6 @@ export const desk_portal_lt: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Atšaukti",
   "desk.portal.drawer.activate": "Aktyvinti dabar",
   "desk.portal.drawer.send": "Siųsti prašymą",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Naujo įrankio prašymas",
-  "desk.portal.newTool.intro": "Prieš įtraukdama įrankį į katalogą, IT komanda įvertina saugumą, duomenų apsaugą ir biudžetą.",
-  "desk.portal.newTool.name": "Įrankio pavadinimas",
-  "desk.portal.newTool.why": "Kam jums jo reikia?",
-  "desk.portal.newTool.whyPlaceholder": "Paskirtis, susijusi komanda, išbandytos alternatyvos…",
-  "desk.portal.newTool.submit": "Siųsti IT komandai",
-  "desk.portal.newTool.sent": "Prašymas Nr. {number} išsiųstas — IT komanda su jumis susisieks.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Mano prieigos",

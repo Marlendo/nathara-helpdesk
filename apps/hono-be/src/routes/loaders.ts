@@ -6,8 +6,8 @@
  * or the edge directly (SA-0010 §5/§14).
  */
 import { Hono, type Context } from "hono";
-import { and, asc, count, eq, isNull, ne } from "@openhelpdesk/db";
-import { db, deskApps, kbArticles, tickets, users } from "@openhelpdesk/db";
+import { and, asc, count, eq, ne } from "@openhelpdesk/db";
+import { db, kbArticles, tickets, users } from "@openhelpdesk/db";
 import { requireSso, type AuthEnv } from "../middlewares/auth";
 import { errorResponse } from "../lib/errors";
 import {
@@ -170,18 +170,6 @@ loaderRoutes.get("/loaders/tickets/:number", requireSso, async (c) => {
     if (!data) return errorResponse(c, 404, "not_found", "Tiket tidak ditemukan.");
 
     const { ticket, requester } = data;
-    // SA-0024 §8.4/§10.3: layanan yang diwujudkan dari tiket ini (bila ada).
-    const linkedApps = await db
-      .select({ id: deskApps.id, name: deskApps.name, visible: deskApps.visible })
-      .from(deskApps)
-      .where(
-        and(
-          eq(deskApps.tenantId, tenant.id),
-          eq(deskApps.sourceTicketId, ticket.id),
-          isNull(deskApps.deletedAt),
-        ),
-      )
-      .orderBy(asc(deskApps.name));
     // SA-0027 §5.4: panel status akses untuk tiket `access_request` (read-only).
     const { accessRequestOfTicket } = await import("@/lib/desk/it-data");
     const linkedAccessRequest = await accessRequestOfTicket(tenant.id, ticket.id);
@@ -209,7 +197,6 @@ loaderRoutes.get("/loaders/tickets/:number", requireSso, async (c) => {
         orgTickets,
         publishedArticles,
         taskRows,
-        linkedApps,
         linkedAccessRequest,
         unread: [...unread.entries()],
         csatEnabled: (tenant.csatConfig as { enabled?: boolean } | null)?.enabled === true,

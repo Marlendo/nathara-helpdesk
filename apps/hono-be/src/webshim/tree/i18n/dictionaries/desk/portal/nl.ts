@@ -53,9 +53,8 @@ export const desk_portal_nl: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "In mijn toegang",
   "desk.portal.catalogue.ctaPending": "Aanvraag loopt",
   "desk.portal.catalogue.ctaRequest": "Aanvragen →",
-  "desk.portal.catalogue.noMatch": "Geen enkele applicatie komt overeen. Probeer een ander woord, of vraag een nieuwe tool aan.",
-  "desk.portal.catalogue.emptyCatalogue": "De catalogus is voorlopig leeg. U kunt wel een nieuwe tool aanvragen.",
-  "desk.portal.catalogue.newTool": "Vindt u uw software niet? Vraag een nieuwe tool aan →",
+  "desk.portal.catalogue.noMatch": "Geen enkele applicatie komt overeen.",
+  "desk.portal.catalogue.emptyCatalogue": "De catalogus is voorlopig leeg.",
   "desk.portal.badge.immediate": "Directe toegang",
   "desk.portal.badge.one": "1 goedkeuring",
   "desk.portal.badge.two": "2 goedkeuringen",
@@ -106,15 +105,6 @@ export const desk_portal_nl: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Annuleren",
   "desk.portal.drawer.activate": "Nu activeren",
   "desk.portal.drawer.send": "Aanvraag verzenden",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Een nieuwe tool aanvragen",
-  "desk.portal.newTool.intro": "Het IT-team beoordeelt beveiliging, gegevensbescherming en budget voordat een tool aan de catalogus wordt toegevoegd.",
-  "desk.portal.newTool.name": "Naam van de tool",
-  "desk.portal.newTool.why": "Waarvoor hebt u de tool nodig?",
-  "desk.portal.newTool.whyPlaceholder": "Het gebruik, het betrokken team, de alternatieven die u hebt geprobeerd…",
-  "desk.portal.newTool.submit": "Naar het IT-team sturen",
-  "desk.portal.newTool.sent": "Aanvraag nr. {number} verzonden — het IT-team neemt contact met u op.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Mijn toegang",

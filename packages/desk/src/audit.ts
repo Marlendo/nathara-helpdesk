@@ -79,7 +79,6 @@ export const DESK_AUDIT_ACTIONS = [
   "desk.hardware.assigned",
   "desk.hardware.problem_reported",
   "desk.hardware.imported",
-  "desk.tool.requested",
   "desk.config.updated",
   // Written by ee/desk (its own `journal`), rendered here with the rest.
   "desk.budget.set",
@@ -333,8 +332,6 @@ export function deskAuditLine(
       return { key: "desk.domain.audit.hardwareProblem", params: { tag: s(p.tag), person: s(p.person) } };
     case "desk.hardware.imported":
       return { key: "desk.domain.audit.hardwareImported", params: { created: n(p.created), updated: n(p.updated), errors: n(p.errors) } };
-    case "desk.tool.requested":
-      return { key: "desk.domain.audit.toolRequested", params: { name: s(p.name), person: s(p.person) } };
     case "desk.config.updated":
       return { key: "desk.domain.audit.configUpdated", params: { actor } };
 

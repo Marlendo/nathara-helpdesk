@@ -75,7 +75,6 @@ export const desk_domain_hu: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "Eszköz kiosztása megszüntetve: {tag}",
   "desk.domain.audit.hardwareProblem": "Hiba bejelentve – eszköz: {tag}, bejelentő: {person}",
   "desk.domain.audit.hardwareImported": "Hardverimportálás – létrehozva: {created}, frissítve: {updated}, elutasított sorok: {errors}",
-  "desk.domain.audit.toolRequested": "Új szoftvereszköz igénylése – igénylő: {person}, eszköz: {name}",
   "desk.domain.audit.configUpdated": "Az IT-ügyfélszolgálat beállításait módosította: {actor}",
   "desk.domain.audit.budgetSet": "Keret beállítva – csapat: {department}, összeg: {amount} €, végrehajtó: {actor}",
   "desk.domain.audit.budgetSetMonthly": "Keret beállítva – csapat: {department}, összeg: havi {amount} €, végrehajtó: {actor}",
@@ -193,8 +192,6 @@ export const desk_domain_hu: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Alkalmazás: {app}\nLicenc: {tier}\nIdőtartam: {duration}\n\nIndoklás:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Hardverhiba: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Eszköz: {model}\nLeltári szám: {tag}\nSorozatszám: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Új szoftvereszköz igénylése: {name}",
-  "desk.domain.ticket.toolBody": "Igényelt szoftvereszköz: {name}\n\nIndoklás:\n{why}",
 
   "desk.domain.mail.greeting": "Kedves {name}!",
   "desk.domain.mail.quote": "„{text}”",

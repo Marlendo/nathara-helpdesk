@@ -490,7 +490,7 @@ export async function listTickets(
         id: tickets.id,
         number: tickets.number,
         subject: tickets.subject,
-        // SA-0024 §8.1: badge tipe di inbox (tool_request → "Alat baru").
+        // Badge tipe di inbox (access_request, hardware_problem).
         type: tickets.type,
         status: tickets.status,
         priority: tickets.priority,

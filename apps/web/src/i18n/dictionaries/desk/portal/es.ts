@@ -53,9 +53,8 @@ export const desk_portal_es: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "En mis accesos",
   "desk.portal.catalogue.ctaPending": "Solicitud en curso",
   "desk.portal.catalogue.ctaRequest": "Solicitar →",
-  "desk.portal.catalogue.noMatch": "Ninguna aplicación coincide. Prueba con otra palabra o solicita una herramienta nueva.",
-  "desk.portal.catalogue.emptyCatalogue": "Por ahora el catálogo está vacío. Aun así, puedes solicitar una herramienta nueva.",
-  "desk.portal.catalogue.newTool": "¿No encuentras tu software? Solicita una herramienta nueva →",
+  "desk.portal.catalogue.noMatch": "Ninguna aplicación coincide.",
+  "desk.portal.catalogue.emptyCatalogue": "Por ahora el catálogo está vacío.",
   "desk.portal.badge.immediate": "Acceso inmediato",
   "desk.portal.badge.one": "1 aprobación",
   "desk.portal.badge.two": "2 aprobaciones",
@@ -108,15 +107,6 @@ export const desk_portal_es: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Cancelar",
   "desk.portal.drawer.activate": "Activar ahora",
   "desk.portal.drawer.send": "Enviar la solicitud",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Solicitar una herramienta nueva",
-  "desk.portal.newTool.intro": "El equipo de TI evalúa la seguridad, la protección de datos y el presupuesto antes de añadir una herramienta al catálogo.",
-  "desk.portal.newTool.name": "Nombre de la herramienta",
-  "desk.portal.newTool.why": "¿Para qué la necesitas?",
-  "desk.portal.newTool.whyPlaceholder": "El uso, el equipo afectado, las alternativas que has probado…",
-  "desk.portal.newTool.submit": "Enviar al equipo de TI",
-  "desk.portal.newTool.sent": "Solicitud n.º {number} enviada: el equipo de TI se pondrá en contacto contigo.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Mis accesos",

@@ -3,17 +3,14 @@
 /**
  * SD-E1 — the catalogue: personalised title, full-text search (name,
  * description, category), category chips, the card grid with its effective
- * circuit badge, the request drawer, and "request a new tool".
+ * circuit badge, and the request drawer.
  */
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 import { useT } from "@/i18n/client";
 import { AppIcon } from "@/components/desk/app-icon";
 import type { CatalogueApp } from "@/lib/desk/portal-data";
-import { requestToolAction } from "@/app/desk/actions";
-import { RequestDrawer, errorMessage, type ExpiryPolicy } from "./request-drawer";
-import { useToast } from "./shell";
-import { Modal } from "./modal";
+import { RequestDrawer, type ExpiryPolicy } from "./request-drawer";
 
 const BADGES = [
   { key: "desk.portal.badge.immediate", c: "var(--ok)", bg: "var(--ok-t)" },
@@ -35,7 +32,6 @@ export function Catalogue({
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string | null>(null);
   const [open, setOpen] = useState<CatalogueApp | null>(null);
-  const [toolOpen, setToolOpen] = useState(false);
 
   const categories = useMemo(() => [...new Set(apps.map((a) => a.category))], [apps]);
   const needle = q.trim().toLocaleLowerCase(t.locale.tag);
@@ -149,70 +145,7 @@ export function Catalogue({
         </div>
       )}
 
-      <button type="button" onClick={() => setToolOpen(true)} className="sd-link self-start py-1 text-left text-[13.5px]">
-        {t("desk.portal.catalogue.newTool")}
-      </button>
-
       {open && <RequestDrawer app={open} expiry={expiry} onClose={() => setOpen(null)} />}
-      {toolOpen && <NewToolModal initialName={q.trim()} onClose={() => setToolOpen(false)} />}
     </div>
-  );
-}
-
-function NewToolModal({ initialName, onClose }: { initialName: string; onClose: () => void }) {
-  const t = useT();
-  const toast = useToast();
-  const [name, setName] = useState(initialName);
-  const [why, setWhy] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    start(async () => {
-      const res = await requestToolAction(name, why);
-      if (!res.ok) return setError(errorMessage(t, res.error));
-      toast(t("desk.portal.newTool.sent", { number: String(res.ticketNumber) }));
-      onClose();
-    });
-  };
-  return (
-    <Modal title={t("desk.portal.newTool.title")} onClose={onClose}>
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        <p className="text-[13.5px]" style={{ color: "var(--ink-2)" }}>
-          {t("desk.portal.newTool.intro")}
-        </p>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[12.5px] font-semibold" style={{ color: "var(--ink-2)" }}>
-            {t("desk.portal.newTool.name")}
-          </span>
-          <input value={name} onChange={(e) => setName(e.target.value)} required className="sd-input h-[42px] px-[13px] text-[14px]" />
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[12.5px] font-semibold" style={{ color: "var(--ink-2)" }}>
-            {t("desk.portal.newTool.why")}
-          </span>
-          <textarea
-            value={why}
-            onChange={(e) => setWhy(e.target.value)}
-            required
-            placeholder={t("desk.portal.newTool.whyPlaceholder")}
-            className="sd-input min-h-[96px] resize-none px-[13px] py-[11px] text-[14px]"
-          />
-        </label>
-        {error && (
-          <p className="text-[13px] font-medium" style={{ color: "var(--dang)" }} role="alert">
-            {error}
-          </p>
-        )}
-        <div className="flex justify-end gap-2.5">
-          <button type="button" onClick={onClose} className="sd-btn sd-btn-ghost">
-            {t("desk.portal.drawer.cancel")}
-          </button>
-          <button type="submit" disabled={pending} className="sd-btn sd-btn-primary">
-            {t("desk.portal.newTool.submit")}
-          </button>
-        </div>
-      </form>
-    </Modal>
   );
 }

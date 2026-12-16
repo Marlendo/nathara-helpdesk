@@ -75,7 +75,6 @@ export const desk_domain_et: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "Seadme {tag} määramine eemaldatud",
   "desk.domain.audit.hardwareProblem": "Seadme {tag} probleemist teatas {person}",
   "desk.domain.audit.hardwareImported": "Riistvara import – loodud: {created}, uuendatud: {updated}, tagasi lükatud ridu: {errors}",
-  "desk.domain.audit.toolRequested": "Uut tööriista taotles {person}: {name}",
   "desk.domain.audit.configUpdated": "Kasutajatoe seadistust muutis {actor}",
   "desk.domain.audit.budgetSet": "Meeskonna {department} eelarveks määrati {amount} €, tegija: {actor}",
   "desk.domain.audit.budgetSetMonthly": "Meeskonna {department} eelarveks määrati {amount} € kuus, tegija: {actor}",
@@ -193,8 +192,6 @@ export const desk_domain_et: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Rakendus: {app}\nLitsents: {tier}\nKestus: {duration}\n\nPõhjendus:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Riistvaraprobleem: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Seade: {model}\nInventarinumber: {tag}\nSeerianumber: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Uue tööriista taotlus: {name}",
-  "desk.domain.ticket.toolBody": "Taotletud tööriist: {name}\n\nMiks:\n{why}",
 
   "desk.domain.mail.greeting": "Tere, {name}!",
   "desk.domain.mail.quote": "„{text}“",

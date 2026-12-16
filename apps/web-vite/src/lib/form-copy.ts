@@ -71,7 +71,7 @@ export const COPY = {
   approved: "Permintaan disetujui.",
   refused: "Permintaan ditolak.",
 
-  // Addendum 0024 — respon admin atas permintaan akses & alat baru (SSOT §9.2).
+  // Respon admin atas permintaan akses.
   decisionDecided: "Permintaan ini sudah diputus atau ditarik. Muat ulang halaman.",
   networkFail: "Jaringan tidak tersedia. Coba lagi.",
   actionPermission: "Anda tidak memiliki izin untuk aksi ini.",

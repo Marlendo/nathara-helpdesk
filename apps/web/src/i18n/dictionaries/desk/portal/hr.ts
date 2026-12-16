@@ -53,9 +53,8 @@ export const desk_portal_hr: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "U mojim pristupima",
   "desk.portal.catalogue.ctaPending": "Zahtjev u tijeku",
   "desk.portal.catalogue.ctaRequest": "Zatraži →",
-  "desk.portal.catalogue.noMatch": "Nijedna aplikacija ne odgovara. Pokušajte s drugom riječi ili zatražite novi alat.",
-  "desk.portal.catalogue.emptyCatalogue": "Katalog je zasad prazan. I dalje možete zatražiti novi alat.",
-  "desk.portal.catalogue.newTool": "Ne pronalazite svoj softver? Zatražite novi alat →",
+  "desk.portal.catalogue.noMatch": "Nijedna aplikacija ne odgovara.",
+  "desk.portal.catalogue.emptyCatalogue": "Katalog je zasad prazan.",
   "desk.portal.badge.immediate": "Trenutačni pristup",
   "desk.portal.badge.one": "1 odobrenje",
   "desk.portal.badge.two": "2 odobrenja",
@@ -108,15 +107,6 @@ export const desk_portal_hr: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Odustani",
   "desk.portal.drawer.activate": "Aktiviraj odmah",
   "desk.portal.drawer.send": "Pošalji zahtjev",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Zatraži novi alat",
-  "desk.portal.newTool.intro": "Prije dodavanja alata u katalog IT tim procjenjuje sigurnost, zaštitu podataka i proračun.",
-  "desk.portal.newTool.name": "Naziv alata",
-  "desk.portal.newTool.why": "Za što vam treba?",
-  "desk.portal.newTool.whyPlaceholder": "Namjena, tim kojeg se tiče, isprobane alternative…",
-  "desk.portal.newTool.submit": "Pošalji IT timu",
-  "desk.portal.newTool.sent": "Zahtjev br. {number} poslan — IT tim će vam se javiti.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Moji pristupi",

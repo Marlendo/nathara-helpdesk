@@ -53,9 +53,8 @@ export const desk_portal_pl: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "W moich dostępach",
   "desk.portal.catalogue.ctaPending": "Wniosek w toku",
   "desk.portal.catalogue.ctaRequest": "Poproś →",
-  "desk.portal.catalogue.noMatch": "Żadna aplikacja nie pasuje. Spróbuj innego słowa albo zgłoś zapotrzebowanie na nowe narzędzie.",
-  "desk.portal.catalogue.emptyCatalogue": "Katalog jest na razie pusty. Nadal możesz zgłosić zapotrzebowanie na nowe narzędzie.",
-  "desk.portal.catalogue.newTool": "Nie ma tu Twojego oprogramowania? Zgłoś nowe narzędzie →",
+  "desk.portal.catalogue.noMatch": "Żadna aplikacja nie pasuje.",
+  "desk.portal.catalogue.emptyCatalogue": "Katalog jest na razie pusty.",
   "desk.portal.badge.immediate": "Dostęp natychmiastowy",
   "desk.portal.badge.one": "1 akceptacja",
   "desk.portal.badge.two": "2 akceptacje",
@@ -110,15 +109,6 @@ export const desk_portal_pl: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Anuluj",
   "desk.portal.drawer.activate": "Aktywuj teraz",
   "desk.portal.drawer.send": "Wyślij wniosek",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Zgłoś nowe narzędzie",
-  "desk.portal.newTool.intro": "Zanim narzędzie trafi do katalogu, zespół IT ocenia bezpieczeństwo, ochronę danych i budżet.",
-  "desk.portal.newTool.name": "Nazwa narzędzia",
-  "desk.portal.newTool.why": "Do czego jest Ci potrzebne?",
-  "desk.portal.newTool.whyPlaceholder": "Zastosowanie, zespół, którego dotyczy, wypróbowane alternatywy…",
-  "desk.portal.newTool.submit": "Wyślij do zespołu IT",
-  "desk.portal.newTool.sent": "Wniosek nr {number} wysłany — zespół IT się z Tobą skontaktuje.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Moje dostępy",

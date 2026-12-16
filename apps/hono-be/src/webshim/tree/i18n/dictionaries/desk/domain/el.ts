@@ -75,7 +75,6 @@ export const desk_domain_el: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "Κατάργηση ανάθεσης συσκευής {tag}",
   "desk.domain.audit.hardwareProblem": "Αναφορά προβλήματος στη συσκευή {tag} — από: {person}",
   "desk.domain.audit.hardwareImported": "Εισαγωγή εξοπλισμού — δημιουργήθηκαν: {created}, ενημερώθηκαν: {updated}, απορριφθείσες γραμμές: {errors}",
-  "desk.domain.audit.toolRequested": "Αίτημα νέου εργαλείου: {name} — από: {person}",
   "desk.domain.audit.configUpdated": "Αλλαγή ρυθμίσεων του γραφείου εξυπηρέτησης: {actor}",
   "desk.domain.audit.budgetSet": "Ορισμός προϋπολογισμού της ομάδας {department} σε {amount} € (εκτέλεση: {actor})",
   "desk.domain.audit.budgetSetMonthly": "Ορισμός προϋπολογισμού της ομάδας {department} σε {amount} € τον μήνα (εκτέλεση: {actor})",
@@ -193,8 +192,6 @@ export const desk_domain_el: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Εφαρμογή: {app}\nΆδεια: {tier}\nΔιάρκεια: {duration}\n\nΑιτιολόγηση:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Πρόβλημα εξοπλισμού: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Συσκευή: {model}\nΑριθμός απογραφής: {tag}\nΣειριακός αριθμός: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Αίτημα νέου εργαλείου: {name}",
-  "desk.domain.ticket.toolBody": "Ζητούμενο εργαλείο: {name}\n\nΓιατί:\n{why}",
 
   "desk.domain.mail.greeting": "Γεια σας, {name},",
   "desk.domain.mail.quote": "«{text}»",

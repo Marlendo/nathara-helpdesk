@@ -75,7 +75,6 @@ export const desk_domain_sl: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "Naprava {tag} ni več dodeljena",
   "desk.domain.audit.hardwareProblem": "Prijavljena težava z napravo {tag} — prijavitelj: {person}",
   "desk.domain.audit.hardwareImported": "Uvoz strojne opreme — ustvarjeno: {created}, posodobljeno: {updated}, zavrnjene vrstice: {errors}",
-  "desk.domain.audit.toolRequested": "Zahteva za novo orodje — {name} (vlagatelj: {person})",
   "desk.domain.audit.configUpdated": "Konfiguracija službe za podporo spremenjena — izvajalec: {actor}",
   "desk.domain.audit.budgetSet": "Proračun ekipe {department} nastavljen na {amount} € — izvajalec: {actor}",
   "desk.domain.audit.budgetSetMonthly": "Proračun ekipe {department} nastavljen na {amount} € na mesec — izvajalec: {actor}",
@@ -203,8 +202,6 @@ export const desk_domain_sl: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Aplikacija: {app}\nLicenca: {tier}\nTrajanje: {duration}\n\nUtemeljitev:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Težava s strojno opremo: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Naprava: {model}\nInventarna številka: {tag}\nSerijska številka: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Zahteva za novo orodje: {name}",
-  "desk.domain.ticket.toolBody": "Zahtevano orodje: {name}\n\nRazlog:\n{why}",
 
   "desk.domain.mail.greeting": "Pozdravljeni, {name},",
   "desk.domain.mail.quote": "„{text}“",

@@ -75,7 +75,6 @@ export const desk_domain_sv: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "Tilldelning av enhet {tag} upphävd",
   "desk.domain.audit.hardwareProblem": "Problem med {tag} rapporterat av {person}",
   "desk.domain.audit.hardwareImported": "Hårdvaruimport – skapade: {created}, uppdaterade: {updated}, avvisade rader: {errors}",
-  "desk.domain.audit.toolRequested": "Nytt verktyg begärt av {person}: {name}",
   "desk.domain.audit.configUpdated": "Servicedeskens konfiguration ändrad av {actor}",
   "desk.domain.audit.budgetSet": "Budget för teamet {department} satt till {amount} € av {actor}",
   "desk.domain.audit.budgetSetMonthly": "Budget för teamet {department} satt till {amount} € per månad av {actor}",
@@ -193,8 +192,6 @@ export const desk_domain_sv: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Applikation: {app}\nLicens: {tier}\nVaraktighet: {duration}\n\nMotivering:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Hårdvaruproblem: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Enhet: {model}\nInventarienummer: {tag}\nSerienummer: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Begäran om nytt verktyg: {name}",
-  "desk.domain.ticket.toolBody": "Begärt verktyg: {name}\n\nVarför:\n{why}",
 
   "desk.domain.mail.greeting": "Hej {name}!",
   "desk.domain.mail.quote": "”{text}”",

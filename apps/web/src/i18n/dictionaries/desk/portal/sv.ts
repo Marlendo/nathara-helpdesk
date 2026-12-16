@@ -53,9 +53,8 @@ export const desk_portal_sv: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "Bland mina behörigheter",
   "desk.portal.catalogue.ctaPending": "Begäran pågår",
   "desk.portal.catalogue.ctaRequest": "Begär →",
-  "desk.portal.catalogue.noMatch": "Ingen applikation matchar. Prova ett annat ord, eller begär ett nytt verktyg.",
-  "desk.portal.catalogue.emptyCatalogue": "Katalogen är tom just nu. Du kan ändå begära ett nytt verktyg.",
-  "desk.portal.catalogue.newTool": "Hittar du inte din programvara? Begär ett nytt verktyg →",
+  "desk.portal.catalogue.noMatch": "Ingen applikation matchar.",
+  "desk.portal.catalogue.emptyCatalogue": "Katalogen är tom just nu.",
   "desk.portal.badge.immediate": "Direkt åtkomst",
   "desk.portal.badge.one": "1 godkännande",
   "desk.portal.badge.two": "2 godkännanden",
@@ -106,15 +105,6 @@ export const desk_portal_sv: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Avbryt",
   "desk.portal.drawer.activate": "Aktivera nu",
   "desk.portal.drawer.send": "Skicka begäran",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Begär ett nytt verktyg",
-  "desk.portal.newTool.intro": "IT-teamet granskar säkerhet, dataskydd och budget innan ett verktyg läggs till i katalogen.",
-  "desk.portal.newTool.name": "Verktygets namn",
-  "desk.portal.newTool.why": "Vad behöver du det till?",
-  "desk.portal.newTool.whyPlaceholder": "Användningen, berört team, alternativ du har provat…",
-  "desk.portal.newTool.submit": "Skicka till IT-teamet",
-  "desk.portal.newTool.sent": "Begäran nr {number} skickad — IT-teamet återkommer till dig.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Mina behörigheter",

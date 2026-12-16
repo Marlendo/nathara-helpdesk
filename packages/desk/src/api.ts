@@ -87,8 +87,6 @@ export type AppInput = {
   scimToken?: string | null;
   seatsPurchased?: number | null;
   renewsOn?: string | null;
-  /** SA-0024 §8.4 — tiket `tool_request` asal layanan ini (bila diwujudkan dari tiket alat baru). */
-  sourceTicketId?: string | null;
 };
 
 export async function createApp(tenantId: string, input: AppInput, actor: Actor): Promise<string> {
@@ -226,11 +224,6 @@ export async function importHardwareCsv(tenantId: string, csv: string, actor: Ac
 /** Creates a ticket for IT ("Report a problem"). */
 export async function reportHardwareProblem(tenantId: string, hardwareId: string, personId: string, message: string): Promise<{ ticketNumber: number }> {
   return hardware.reportHardwareProblem(tenantId, hardwareId, personId, message);
-}
-
-/** "Demander un nouvel outil": a regular ticket of type tool_request. */
-export async function requestNewTool(tenantId: string, personId: string, name: string, why: string): Promise<{ ticketNumber: number }> {
-  return hardware.requestNewTool(tenantId, personId, name, why);
 }
 
 /* ---------------- Settings ---------------- */

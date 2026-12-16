@@ -53,9 +53,8 @@ export const desk_portal_cs: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "V mých přístupech",
   "desk.portal.catalogue.ctaPending": "Žádost probíhá",
   "desk.portal.catalogue.ctaRequest": "Požádat →",
-  "desk.portal.catalogue.noMatch": "Žádná aplikace neodpovídá. Zkuste jiné slovo nebo požádejte o nový nástroj.",
-  "desk.portal.catalogue.emptyCatalogue": "Katalog je zatím prázdný. I tak můžete požádat o nový nástroj.",
-  "desk.portal.catalogue.newTool": "Nenašli jste svůj software? Požádejte o nový nástroj →",
+  "desk.portal.catalogue.noMatch": "Žádná aplikace neodpovídá.",
+  "desk.portal.catalogue.emptyCatalogue": "Katalog je zatím prázdný.",
   "desk.portal.badge.immediate": "Okamžitý přístup",
   "desk.portal.badge.one": "1 schválení",
   "desk.portal.badge.two": "2 schválení",
@@ -110,15 +109,6 @@ export const desk_portal_cs: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Zrušit",
   "desk.portal.drawer.activate": "Aktivovat hned",
   "desk.portal.drawer.send": "Odeslat žádost",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Požádat o nový nástroj",
-  "desk.portal.newTool.intro": "Než IT tým přidá nástroj do katalogu, posoudí zabezpečení, ochranu osobních údajů a rozpočet.",
-  "desk.portal.newTool.name": "Název nástroje",
-  "desk.portal.newTool.why": "K čemu ho potřebujete?",
-  "desk.portal.newTool.whyPlaceholder": "Použití, dotčený tým, alternativy, které jste zkoušeli…",
-  "desk.portal.newTool.submit": "Odeslat IT týmu",
-  "desk.portal.newTool.sent": "Žádost č. {number} odeslána — IT tým se vám ozve.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Moje přístupy",

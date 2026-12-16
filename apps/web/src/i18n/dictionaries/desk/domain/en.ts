@@ -85,7 +85,6 @@ export const desk_domain_en = {
   "desk.domain.audit.hardwareUnassigned": "Device {tag} unassigned",
   "desk.domain.audit.hardwareProblem": "Problem reported on {tag} by {person}",
   "desk.domain.audit.hardwareImported": "Hardware import — created: {created}, updated: {updated}, rejected lines: {errors}",
-  "desk.domain.audit.toolRequested": "New tool requested by {person}: {name}",
   "desk.domain.audit.configUpdated": "Service desk configuration changed by {actor}",
   "desk.domain.audit.budgetSet": "Budget for {department} set to €{amount} by {actor}",
   "desk.domain.audit.budgetSetMonthly": "Budget for {department} set to €{amount} per month by {actor}",
@@ -212,8 +211,6 @@ export const desk_domain_en = {
   "desk.domain.ticket.accessBody": "Application: {app}\nLicence: {tier}\nDuration: {duration}\n\nJustification:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Hardware problem: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Device: {model}\nAsset tag: {tag}\nSerial number: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "New tool request: {name}",
-  "desk.domain.ticket.toolBody": "Requested tool: {name}\n\nWhy:\n{why}",
 
   /* Notification emails. */
   "desk.domain.mail.greeting": "Hello {name},",

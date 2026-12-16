@@ -59,9 +59,8 @@ export const desk_portal_ga: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "I mo rochtain",
   "desk.portal.catalogue.ctaPending": "Iarratas ar feitheamh",
   "desk.portal.catalogue.ctaRequest": "Iarr →",
-  "desk.portal.catalogue.noMatch": "Níl aon fheidhmchlár ag teacht leis sin. Bain triail as focal eile, nó iarr uirlis nua.",
-  "desk.portal.catalogue.emptyCatalogue": "Tá an chatalóg folamh faoi láthair. Is féidir leat uirlis nua a iarraidh fós.",
-  "desk.portal.catalogue.newTool": "Ní féidir leat do bhogearra a aimsiú? Iarr uirlis nua →",
+  "desk.portal.catalogue.noMatch": "Níl aon fheidhmchlár ag teacht leis sin.",
+  "desk.portal.catalogue.emptyCatalogue": "Tá an chatalóg folamh faoi láthair.",
   "desk.portal.badge.immediate": "Rochtain láithreach",
   "desk.portal.badge.one": "1 faomhadh",
   "desk.portal.badge.two": "2 fhaomhadh",
@@ -118,15 +117,6 @@ export const desk_portal_ga: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Cealaigh",
   "desk.portal.drawer.activate": "Gníomhachtaigh anois",
   "desk.portal.drawer.send": "Seol an t-iarratas",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Iarr uirlis nua",
-  "desk.portal.newTool.intro": "Déanann an fhoireann TF measúnú ar an tslándáil, ar chosaint sonraí agus ar an mbuiséad sula gcuirtear uirlis leis an gcatalóg.",
-  "desk.portal.newTool.name": "Ainm na huirlise",
-  "desk.portal.newTool.why": "Cad chuige a bhfuil sí uait?",
-  "desk.portal.newTool.whyPlaceholder": "An úsáid, an fhoireann lena mbaineann, na roghanna eile a thriail tú…",
-  "desk.portal.newTool.submit": "Seol chuig an bhfoireann TF",
-  "desk.portal.newTool.sent": "Iarratas uimh. {number} seolta — beidh an fhoireann TF i dteagmháil leat.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "Mo rochtain",

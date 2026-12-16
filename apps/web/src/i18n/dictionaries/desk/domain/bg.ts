@@ -75,7 +75,6 @@ export const desk_domain_bg: Record<DeskDomainKey, Message> = {
   "desk.domain.audit.hardwareUnassigned": "Устройството {tag} вече не е зачислено",
   "desk.domain.audit.hardwareProblem": "Проблем с {tag}, докладван от {person}",
   "desk.domain.audit.hardwareImported": "Импорт на хардуер — създадени: {created}, обновени: {updated}, отхвърлени редове: {errors}",
-  "desk.domain.audit.toolRequested": "Заявка за нов инструмент от {person}: {name}",
   "desk.domain.audit.configUpdated": "Конфигурацията на service desk е променена от {actor}",
   "desk.domain.audit.budgetSet": "Бюджетът на екип {department} е зададен на {amount} € от {actor}",
   "desk.domain.audit.budgetSetMonthly": "Бюджетът на екип {department} е зададен на {amount} € на месец от {actor}",
@@ -193,8 +192,6 @@ export const desk_domain_bg: Record<DeskDomainKey, Message> = {
   "desk.domain.ticket.accessBody": "Приложение: {app}\nЛиценз: {tier}\nПродължителност: {duration}\n\nОбосновка:\n{justification}",
   "desk.domain.ticket.hardwareSubject": "Проблем с хардуер: {model} ({tag})",
   "desk.domain.ticket.hardwareBody": "Устройство: {model}\nИнвентарен номер: {tag}\nСериен номер: {serial}\n\n{message}",
-  "desk.domain.ticket.toolSubject": "Заявка за нов инструмент: {name}",
-  "desk.domain.ticket.toolBody": "Заявен инструмент: {name}\n\nЗащо:\n{why}",
 
   "desk.domain.mail.greeting": "Здравейте, {name},",
   "desk.domain.mail.quote": "„{text}“",

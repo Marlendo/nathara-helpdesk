@@ -112,7 +112,6 @@ export const ACTION_SIGNATURES: Record<string, ActionKind> = {
   "portal/cancelRequestAction": "object",
   "portal/returnAccessAction": "object",
   "portal/reportHardwareAction": "object",
-  "portal/requestToolAction": "object",
   "portal/startAbsenceAction": "object",
   "portal/endAbsenceAction": "object",
   "portal-login/requestDeskMagicLink": "formdata",

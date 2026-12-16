@@ -59,9 +59,8 @@ export const desk_portal_mt: Record<DeskPortalKey, Message> = {
   "desk.portal.catalogue.ctaHeld": "Fl-aċċessi tiegħi",
   "desk.portal.catalogue.ctaPending": "Talba pendenti",
   "desk.portal.catalogue.ctaRequest": "Itlob →",
-  "desk.portal.catalogue.noMatch": "L-ebda applikazzjoni ma taqbel. Ipprova kelma oħra, jew itlob għodda ġdida.",
-  "desk.portal.catalogue.emptyCatalogue": "Għalissa l-katalgu huwa vojt. Xorta tista' titlob għodda ġdida.",
-  "desk.portal.catalogue.newTool": "Ma ssibx is-software tiegħek? Itlob għodda ġdida →",
+  "desk.portal.catalogue.noMatch": "L-ebda applikazzjoni ma taqbel.",
+  "desk.portal.catalogue.emptyCatalogue": "Għalissa l-katalgu huwa vojt.",
   "desk.portal.badge.immediate": "Aċċess immedjat",
   "desk.portal.badge.one": "1 approvazzjoni",
   "desk.portal.badge.two": "2 approvazzjonijiet",
@@ -118,15 +117,6 @@ export const desk_portal_mt: Record<DeskPortalKey, Message> = {
   "desk.portal.drawer.cancel": "Ikkanċella",
   "desk.portal.drawer.activate": "Attiva issa",
   "desk.portal.drawer.send": "Ibgħat it-talba",
-
-  /* ---------- New tool ---------- */
-  "desk.portal.newTool.title": "Itlob għodda ġdida",
-  "desk.portal.newTool.intro": "It-tim tal-IT jirrevedi s-sigurtà, il-protezzjoni tad-data u l-baġit qabel ma jżid għodda mal-katalgu.",
-  "desk.portal.newTool.name": "Isem l-għodda",
-  "desk.portal.newTool.why": "Għal xiex għandek bżonnha?",
-  "desk.portal.newTool.whyPlaceholder": "L-użu, it-tim ikkonċernat, l-alternattivi li ppruvajt…",
-  "desk.portal.newTool.submit": "Ibgħat lit-tim tal-IT",
-  "desk.portal.newTool.sent": "It-talba Nru {number} intbagħtet — it-tim tal-IT se jikkuntattjak.",
 
   /* ---------- SD-E2 My access ---------- */
   "desk.portal.mine.title": "L-aċċessi tiegħi",
