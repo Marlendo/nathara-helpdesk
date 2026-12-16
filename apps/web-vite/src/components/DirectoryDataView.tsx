@@ -11,10 +11,11 @@
  * boolean/enum, tanggal id-ID, array domain digabung ", ". Panel detail hanya
  * dirender bila URL memuat `?selected=` DAN id itu masih ada di `rows` (R4).
  *
- * FIX BONUS: aksi baris contacts/organizations dibaca dari `rowActions.contacts`
- * / `.organizations` (kunci `form.table`), bukan dari kunci section `rows` —
- * jadi tombol Blokir/Buka, Gabungkan, Hapus GDPR, Tambah/Hapus domain, Catatan
- * dan Tiket bersama yang sebelumnya mati kini tampil lagi.
+ * FIX BONUS: aksi baris organizations dibaca dari `rowActions.organizations`
+ * (kunci `form.table`), bukan dari kunci section `rows` — jadi tombol
+ * Tambah/Hapus domain, Catatan dan Tiket bersama yang sebelumnya mati kini
+ * tampil lagi. Tabel kontak sengaja tanpa kolom Aksi (keputusan human);
+ * ketiga aksi baris kontak dihapus permanen dari UI, form, dan backend.
  */
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
@@ -187,14 +188,13 @@ function TiketTable({ tickets }: { tickets: unknown }) {
 
 /* ------------------------------- Kontak ---------------------------------- */
 
-export function ContactsDataView({ value, rowActions }: DirectoryDataViewProps) {
+export function ContactsDataView({ value }: DirectoryDataViewProps) {
   const data = obj(value);
   const daftar = rows(ambil(data, "rows"));
   const detail = obj(ambil(data, "detail"));
   const kontak = obj(ambil(detail, "contact"));
   const orgs = rows(ambil(detail, "orgs"));
   const tiket = ambil(detail, "tickets");
-  const actions = rowActions.contacts ?? [];
   const { selected, pilih, tutup } = gunakanSelected();
 
   const dipilih = daftar.find((row) => String(ambil(row, "id") ?? "") === selected);
@@ -218,13 +218,12 @@ export function ContactsDataView({ value, rowActions }: DirectoryDataViewProps) 
               <th>Status</th>
               <th>Jumlah tiket</th>
               <th>Tiket terakhir</th>
-              <th>Aksi</th>
             </tr>
           </thead>
           <tbody>
             {daftar.length === 0 ? (
               <tr>
-                <td colSpan={7} className="nh-muted">{COPY.kontakKosong}</td>
+                <td colSpan={6} className="nh-muted">{COPY.kontakKosong}</td>
               </tr>
             ) : (
               daftar.map((row, i) => {
@@ -245,13 +244,6 @@ export function ContactsDataView({ value, rowActions }: DirectoryDataViewProps) 
                     <td>{badge(status.label, status.tone)}</td>
                     <td>{angka(ambil(row, "ticketCount"))}</td>
                     <td className="nh-cell-muted">{tanggal(ambil(row, "lastTicketAt"))}</td>
-                    <td className="nh-row-actions">
-                      {aksiRow(actions, row, (action) =>
-                        action.key === "contacts/toggleContactBlocked"
-                          ? (status.label === "Diblokir" ? "Buka" : "Blokir")
-                          : action.label,
-                      )}
-                    </td>
                   </tr>
                 );
               })

@@ -923,7 +923,6 @@ function buildPaths() {
                   name: { type: "string", nullable: true },
                   phone: { type: "string", nullable: true },
                   locale: { type: "string", nullable: true },
-                  blocked: { type: "boolean" },
                   custom_fields: jsonObject,
                 },
               },
@@ -931,23 +930,6 @@ function buildPaths() {
           },
         },
         responses: { 200: ok("Contact"), 409: { $ref: "#/components/responses/Conflict" }, ...ERRORS },
-      },
-      delete: {
-        tags: ["Contacts"],
-        summary: "Delete a contact (GDPR erasure)",
-        description:
-          "Refused with 409 while the person still has tickets, unless `delete_tickets=true` is passed — " +
-          "erasing a support history should be asked for, not inferred. To merely stop someone writing in, " +
-          "set `blocked` instead.",
-        security: [{ ApiKey: ["write"] }],
-        parameters: [
-          { name: "delete_tickets", in: "query", schema: { type: "boolean" }, description: "Also erase their tickets." },
-        ],
-        responses: {
-          204: { description: "Deleted." },
-          409: { $ref: "#/components/responses/Conflict" },
-          ...ERRORS,
-        },
       },
     },
     "/organizations": {

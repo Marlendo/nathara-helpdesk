@@ -1,7 +1,7 @@
 /**
  * Action bridge — SA-0010 §5/§6 "port bertahap, kontrak FormData/guard identik".
  *
- * The 118 original server actions are invoked VERBATIM through the web-compat
+ * The original server actions are invoked VERBATIM through the web-compat
  * layer (apps/hono-be/src/webshim). No business rule, FormData field, mail,
  * rule, push or R2 call is rewritten: each `POST /v1/actions/<domain>/<name>`
  * passes the same FormData the Next action received, under the same
@@ -26,7 +26,11 @@ import {
 } from "../webshim/context";
 import { ACTION_SIGNATURES } from "../webshim/action-manifest";
 
-/** 28 action modules — exact set of the 118 exported actions (SA-0010 §5). */
+/**
+ * 28 action modules — exact set of exported actions (SA-0010 §5).
+ * Tiga aksi baris kontak dihapus permanen: export-nya dicabut dari modul
+ * `contacts`, jadi rute bridge-nya ikut 404 (bukan sekadar disembunyikan).
+ */
 const ACTION_MODULES = {
   tickets: "app/app/tickets/actions.ts",
   "tickets-new": "app/app/tickets/views/new/actions.ts",

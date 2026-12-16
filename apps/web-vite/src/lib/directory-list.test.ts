@@ -106,16 +106,15 @@ describe("petaKategori + hitungArtikel — FE-only, dua bentuk kunci", () => {
 });
 
 describe("Form 0021 — ID baris hidden, kategori select nama, validasi inline", () => {
-  it("contacts/organizations: 3 + 4 aksi baris, ID baris selalu hidden", () => {
+  it("contacts: 0 aksi baris (dihapus permanen), organizations: 4 aksi baris, ID baris selalu hidden", () => {
     const baris = (forms: typeof CONTACT_FORMS) => forms.filter((f) => f.table);
     const kontak = baris(CONTACT_FORMS);
     const org = baris(ORGANIZATION_FORMS);
-    expect(kontak).toHaveLength(3);
+    expect(kontak).toHaveLength(0);
     expect(org).toHaveLength(4);
-    for (const form of [...kontak, ...org]) {
+    for (const form of org) {
       for (const field of form.fields) {
-        // `sourceId` (merge) sengaja tertunda ke P2 — bukan ID baris yang diklik.
-        if (/id$/i.test(field.name) && field.name !== "sourceId") {
+        if (/id$/i.test(field.name)) {
           expect(field.type).toBe("hidden");
         }
       }

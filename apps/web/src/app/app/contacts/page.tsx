@@ -5,14 +5,12 @@ import { getContact, listContacts } from "@/lib/directory";
 import { getT } from "@/i18n/server";
 import { Avatar, StatusChip } from "@/components/ticket-bits";
 import { card, secondaryAction } from "@/components/v2-page";
-import { toggleContactBlocked } from "./actions";
-import { DeleteRgpdButton, MergeContactButton, NewContactButton } from "./contact-drawers";
+import { NewContactButton } from "./contact-drawers";
 
 /**
  * AG-07 — Contacts (agent space design): master-detail layout — toolbar, table grid
  * `minmax(200px,1fr) 240px 200px 90px 120px`, 340 px detail panel (selection via
- * ?selected=, first row by default) with Merge / Block / Delete
- * (GDPR) chips and Tickets / Infos / Activity tabs.
+ * ?selected=, first row by default) with Tickets / Infos / Activity tabs.
  */
 
 const GRID = "minmax(200px,1fr) 240px 200px 90px 120px";
@@ -25,15 +23,6 @@ const TOOL_BTN: React.CSSProperties = {
   border: "1px solid var(--line)",
   borderRadius: 6,
   fontSize: 12.5,
-  color: "var(--ink-2)",
-};
-
-/** Detail panel chip — padding 4px 9px, radius 5, 12px ink-2. */
-const PANEL_CHIP: React.CSSProperties = {
-  padding: "4px 9px",
-  border: "1px solid var(--line)",
-  borderRadius: 5,
-  fontSize: 12,
   color: "var(--ink-2)",
 };
 
@@ -254,25 +243,6 @@ export default async function ContactsPage({
                   {detail.contact.email}
                 </p>
               </div>
-            </div>
-
-            <div className="flex flex-wrap items-center" style={{ gap: 6 }}>
-              <MergeContactButton
-                keepId={detail.contact.id}
-                keepLabel={detail.contact.name ?? detail.contact.email}
-                candidates={rows
-                  .filter((c) => c.id !== detail.contact.id)
-                  .map((c) => ({ id: c.id, label: c.name ? `${c.name} — ${c.email}` : c.email }))}
-              />
-              <form action={toggleContactBlocked}>
-                <input type="hidden" name="contactId" value={detail.contact.id} />
-                <button type="submit" style={PANEL_CHIP}>
-                  {detail.contact.blocked
-                    ? t("app.contacts.unblock")
-                    : t("app.contacts.block")}
-                </button>
-              </form>
-              <DeleteRgpdButton contactId={detail.contact.id} />
             </div>
           </div>
 

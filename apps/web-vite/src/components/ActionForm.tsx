@@ -97,9 +97,6 @@ function barisDari(root: unknown, path: string): Record<string, unknown>[] {
   );
 }
 
-/** ID tidak boleh diketik ulang: ambil dari baris yang diklik (§3.1). */
-const NO_ROW_FALLBACK = new Set(["sourceId"]);
-
 function initialFor(
   field: FieldSpec,
   values: Record<string, unknown>,
@@ -117,10 +114,10 @@ function initialFor(
     const value = row[field.name];
     if (value !== undefined && value !== null) return String(value);
   }
+  // ID tidak boleh diketik ulang: ambil dari baris yang diklik (§3.1).
   if (
     row &&
     field.name.endsWith("Id") &&
-    !NO_ROW_FALLBACK.has(field.name) &&
     row.id !== undefined &&
     row.id !== null
   ) {

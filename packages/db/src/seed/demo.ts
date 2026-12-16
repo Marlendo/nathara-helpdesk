@@ -709,18 +709,6 @@ async function ensureKb(tenantId: string) {
         "Prefer a “Read only” key for reporting integrations.",
     },
     {
-      cat: "security-compliance",
-      title: "Exercising a GDPR right (deletion)",
-      slug: "exercising-a-gdpr-right",
-      views: 154,
-      up: 6,
-      author: "Marie Dupont",
-      body:
-        "## Deleting a contact\n\nFrom the contact page, the “Delete (GDPR)” action " +
-        "anonymises the tickets and removes the personal data. The operation is " +
-        "recorded in the audit log.",
-    },
-    {
       cat: "troubleshooting",
       title: "Emails no longer reach the inbox",
       slug: "emails-no-longer-arrive",

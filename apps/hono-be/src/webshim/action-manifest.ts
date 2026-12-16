@@ -22,10 +22,7 @@ export const ACTION_SIGNATURES: Record<string, ActionKind> = {
   // Addendum 0022. Nilai eksplisit = fallback `formdata` dari bridge; tidak
   // mengubah kontrak, hanya mendokumentasikan action baru di manifest.
   "kb/setArticleStatus": "formdata",
-  "contacts/toggleContactBlocked": "formdata",
   "contacts/createContact": "formdata",
-  "contacts/mergeContacts": "formdata",
-  "contacts/deleteContactRgpd": "formdata",
   "organizations/addOrgDomain": "formdata",
   "organizations/removeOrgDomain": "formdata",
   "organizations/toggleOrgSharedTickets": "formdata",

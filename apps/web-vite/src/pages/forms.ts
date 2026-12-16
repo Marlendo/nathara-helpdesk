@@ -42,34 +42,6 @@ export const CONTACT_FORMS = [
     successMessage: "Kontak tersimpan.",
     failureMessage: "Kontak gagal disimpan. Coba lagi.",
   }),
-  form("contacts", "toggleContactBlocked", "Blokir / buka blokir", [
-    f("contactId", { type: "hidden", bind: "detail.contact.id" }),
-  ], {
-    submit: "Ubah status",
-    table: "contacts",
-    rowLabel: "Blokir/Buka",
-    successMessage: "Status blokir kontak diubah.",
-    failureMessage: "Gagal mengubah status. Coba lagi.",
-  }),
-  form("contacts", "mergeContacts", "Gabungkan kontak", [
-    f("keepId", { type: "hidden", bind: "detail.contact.id" }),
-    f("sourceId", { label: "ID kontak sumber", required: true }),
-  ], {
-    table: "contacts",
-    rowLabel: "Gabungkan",
-    successMessage: "Kontak digabungkan.",
-    failureMessage: "Penggabungan gagal. Coba lagi.",
-  }),
-  form("contacts", "deleteContactRgpd", "Hapus data (GDPR)", [
-    f("contactId", { type: "hidden", bind: "detail.contact.id" }),
-  ], {
-    submit: "Hapus",
-    table: "contacts",
-    rowLabel: "Hapus GDPR",
-    confirm: true,
-    successMessage: "Data kontak dihapus.",
-    failureMessage: "Penghapusan gagal. Coba lagi.",
-  }),
 ];
 
 export const ORGANIZATION_FORMS = [

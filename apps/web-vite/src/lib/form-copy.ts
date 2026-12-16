@@ -18,7 +18,6 @@ export const COPY = {
   domainInvalid: "Domain tidak valid (contoh: divisi.nathara.ac.id).",
   titleRequired: "Judul wajib diisi.",
   ticketRequired: "Pilih tiket dahulu.",
-  sourceRequired: "Pilih kontak sumber.",
   jobInvalid: "ID pekerjaan tidak valid.",
   fileType: "Tipe lampiran tidak didukung.",
   fileTooLarge: "Lampiran melebihi batas 10 MB.",
@@ -156,7 +155,6 @@ export function actionFieldError(field: ValidatableField, raw: string): string {
       case "reason": return COPY.reasonRequired;
       case "domain": return COPY.domainInvalid;
       case "title": return COPY.titleRequired;
-      case "sourceId": return COPY.sourceRequired;
       case "requestId": return COPY.ticketRequired;
       case "jobId": return COPY.jobInvalid;
       case "grantId": return COPY.ticketRequired;
